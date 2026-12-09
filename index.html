@@ -435,7 +435,7 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 @media (prefers-reduced-motion:reduce){.sc .flashv{animation:fadeonly 2s linear forwards!important}.sc .flashv::after,.sc .flashv .spk{display:none}.sc.gain,.sc.loss{animation:none}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+</style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
 <div class="wrap">
   <section id="start">
     <span class="brand">COMBAT CRIBBAGE</span>
@@ -1247,6 +1247,11 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   if (settings.coachOn === undefined) settings.coachOn = false;
   delete settings.coach;
   const coachOn = () => settings.coachOn || (G && G.trial);
+  // Analytics (Umami, cookie-free). The script only reports on combatcribbage.com, so testing elsewhere isn't counted.
+  const MODE = () => !G ? 'none' : G.trial ? 'trial' : G.n === 3 ? 'cutthroat' : 'vs-colonel';
+  function track(name, data) { try { if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, data); } catch (e) { /* never let analytics break the game */ } }
+  function trackQuit(how) { if (G && !G.ended && G.phase !== 'start') { G.ended = true; track('game-quit', { mode: MODE(), hand: G.handNo, how }); } }
+  window.addEventListener('pagehide', () => trackQuit('closed'));
   const whose = p => p === 'you' ? 'your' : POSS[p], Whose = p => p === 'you' ? 'Your' : POSS[p];
   const COLOR = { you: '#e0503c', cpu: '#5b8cf0', shark: '#3fae6a' };
   let G = null, game = null, logLines = [], seen = {}, UIS = { mode: null, sel: [], resolve: null };
@@ -1540,6 +1545,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     },
     cardPlay(p, key, act) {
       const d = ACTION[key], fx = $('#fx');
+      track('card-played', { card: d.name, by: p === 'you' ? 'you' : 'computer' });
       const who = p === 'you' ? 'You play' : `${NAME[p]} plays`;
       const sub = act === 'block' ? 'Blocks the attack. ' + d.text : act === 'reflect' ? 'Turns the attack back. ' + d.text : act === 'redirect' ? 'Sends the attack to another player. ' + d.text : d.text;
       // The computers' cards wait for a tap so you can read them; yours close on their own after a few seconds
@@ -1680,6 +1686,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     lastN = G.n;
     G.pushKey = PUSH_RULES[settings.push] ? settings.push : 'perHand';
     const pr = PUSH_RULES[G.pushKey];
+    track('game-start', { mode: MODE(), push: G.pushKey });
     G.rules = Object.assign({}, pr.rules); if (G.rules.push === 'tokens') G.tokens = Object.fromEntries(G.players.map(p => [p, G.rules.n]));
     game = makeGame(G, ui); logLines = []; seen = {}; ui.log(trial ? 'Guided trial hand: you deal first' : `New game${G.n === 3 ? ' (3-player cutthroat)' : ''}: ${G.dealer === 'you' ? 'you deal' : NAME[G.dealer] + ' deals'} first`); ui.log(`Pushing rule: ${pr.label}`);
     settings.split = (store('settings') || {}).split || 'big';
@@ -1700,6 +1707,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   function handOver() {
     const rows = G.summary.map(s => `<li><span>${Whose(s.who)} ${s.what}${s.scorer !== s.who ? ` (taken by ${OBJ[s.scorer]})` : ''}${s.radio ? ' (radioactive)' : ''}</span><b>${s.pts}</b></li>`).join('');
     const trialEnd = G.trial && G.handNo === 1;
+    if (trialEnd && !G.trialTracked) { G.trialTracked = true; track('trial-finished', { score: G.scores.you }); }
     return new Promise(res => sheet(`<div class="sh-h"><h2>${trialEnd ? 'That’s a full hand!' : `Hand ${G.handNo} done`}</h2><span>${G.players.map(p => `${p === 'you' ? 'You' : SHORT[p]} ${G.scores[p]}`).join(' · ')}</span></div><ul class="sum">${rows}</ul>${trialEnd ? '<p>You’ve seen the whole loop: discard, the cut, pegging with Attack Scoring, then counting with Action Cards. Your remaining Action Cards carry on if you keep going.</p>' : ''}<div class="col">${btn(trialEnd ? 'Keep playing to 121' : 'Next hand', 'id="nh"', 'primary')}${trialEnd ? btn('Replay the trial hand', 'id="rp"', 'ghost') : ''}${btn('Show the log', 'id="lg"', 'ghost')}</div>`, el => {
       el.querySelector('#nh').onclick = () => { clearSheet(); res(); };
       const rp = el.querySelector('#rp'); if (rp) rp.onclick = () => { clearSheet(); startGame(true); };
@@ -1711,6 +1719,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   function gameOver(w) {
     G.phase = 'over'; render(); clearSheet();
     const won = w === 'you', S = G.stats, P = G.players, opps = P.filter(p => p !== 'you');
+    if (!G.ended) { G.ended = true; track('game-end', { mode: MODE(), result: won ? 'win' : 'loss', hands: G.handNo }); }
     const skunkOf = s => s < 61 ? 'double' : s < 91 ? 'single' : '';
     let skunk = '';
     if (won) { const low = opps.slice().sort((a, b) => G.scores[a] - G.scores[b])[0]; const k = skunkOf(G.scores[low]); if (k) skunk = (k === 'double' ? 'Double skunk' : 'Skunk') + (G.n === 3 ? ` on ${OBJ[low]}!` : '!'); }
@@ -1744,7 +1753,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   $('#go-trial').onclick = () => startGame(true);
   $('#go-full').onclick = () => startGame(false, 2);
   $('#go-three').onclick = () => startGame(false, 3);
-  $('#go-rules').onclick = showRules;
+  $('#go-rules').onclick = () => { track('open-rules'); showRules(); };
   $('#go-set').onclick = showSettings;
   const closeMenu = () => { $('#menu').hidden = true; $('#b-menu').setAttribute('aria-expanded', 'false'); };
   $('#b-menu').onclick = e => { e.stopPropagation(); const m = $('#menu'); m.hidden = !m.hidden; $('#b-menu').setAttribute('aria-expanded', String(!m.hidden)); };
@@ -1761,9 +1770,9 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   syncCoach();
   $('#b-log').onclick = () => { closeMenu(); $('#log').hidden = false; };
   $('#b-cards').onclick = () => { closeMenu(); showGallery(); };
-  $('#go-cards').onclick = () => showGallery();
+  $('#go-cards').onclick = () => { track('open-cards'); showGallery(); };
   $('#log-x').onclick = () => { $('#log').hidden = true; };
-  $('#b-quit').onclick = () => { if ($('#game').hidden) return; backToStart(); };
+  $('#b-quit').onclick = () => { if ($('#game').hidden) return; trackQuit('quit-button'); backToStart(); };
 })();
 
 </script>
