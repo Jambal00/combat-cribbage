@@ -1071,7 +1071,7 @@ function makeGame(G, ui) {
   async function cut() {
     G.phase = 'cut';
     G.starter = G.deck.splice(Math.floor(Math.random() * (G.deck.length - 4)) + 2, 1)[0];
-    log(`Starter: ${cardLabel(G.starter)}`);
+    log(`Cut card: ${cardLabel(G.starter)}`);
     ui.render(); await ui.sleep(900);
     if (G.starter.r === 11) await award(G.dealer, 2, 'His Heels (a Jack cut)');
     ui.coach('cut');
@@ -1256,7 +1256,7 @@ const ICONS = {"missile": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAAC
 
   function tableHTML() {
     if (G.phase === 'discard') return `<div class="msg">Choose ${G.n === 2 ? '2 cards' : '1 card'} for ${whose(G.dealer)} crib</div><div class="crib">${backHTML(G.crib.length || 0)}</div>`;
-    const starter = G.starter ? `<div class="starter">${cardHTML(G.starter, 'sm')}<small>Starter</small></div>` : '';
+    const starter = G.starter ? `<div class="starter">${cardHTML(G.starter, 'sm')}<small>Cut card</small></div>` : '';
     if (G.phase === 'cut') return `<div class="center">${starter}</div>`;
     if (G.phase === 'peg') {
       const P = G.peg;
@@ -1274,7 +1274,7 @@ const ICONS = {"missile": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAAC
       else cards = w.what === 'crib' ? backHTML(4) : c.hands[w.who].map(x => cardHTML(x, 'sm')).join('');
       const pre = !v && w.what === 'hand' && c.stolenBy[w.who] ? `<p class="note">${c.stolenBy[w.who] === 'you' ? 'Stolen: when this hand is counted, the points go to you' : `Stolen: when this hand is counted, the points go to ${OBJ[c.stolenBy[w.who]]}`}</p>` : '';
       const brk = v ? `<div class="brk"><div class="tot">${v.res.total} point${v.res.total === 1 ? '' : 's'}</div>${v.res.items.length ? '<ul>' + v.res.items.map(i => `<li><span>${esc(i.kind)}${i.cards ? ' · ' + i.cards.map(cardLabel).join(' ') : ''}</span><b>${i.pts}</b></li>`).join('') + '</ul>' : '<p class="msg">Nothing scores. Zero!</p>'}${v.note ? `<p class="note">${esc(v.note)}</p>` : ''}</div>` : `<p class="msg">Not counted yet</p>${pre}`;
-      return `<ol class="order">${order}</ol><div class="countbox"><div class="cb-h">${title}</div><div class="cards">${cards}<div class="starter">${cardHTML(G.starter, 'sm')}<small>Starter</small></div></div>${brk}</div>`;
+      return `<ol class="order">${order}</ol><div class="countbox"><div class="cb-h">${title}</div><div class="cards">${cards}<div class="starter">${cardHTML(G.starter, 'sm')}<small>Cut card</small></div></div>${brk}</div>`;
     }
     if (G.phase === 'handover') return `<div class="msg">Hand ${G.handNo} done</div>`;
     if (G.phase === 'over') return `<div class="msg" style="font:700 28px var(--nar);color:var(--gold)">Game over</div><div class="msg">${G.handNo} hands played</div>`;
