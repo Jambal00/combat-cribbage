@@ -465,6 +465,9 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 .sidebtn{flex:1;font:700 15px var(--nar);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:18px;padding:10px;cursor:pointer}
 .sidebtn:hover{background:rgba(255,255,255,.12)}
 #start h1{margin-top:0}
+#away{position:fixed;left:50%;transform:translateX(-50%);top:116px;z-index:15;width:min(92vw,420px);background:#f2c75c;color:#2a2112;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.35);font:600 14px var(--nar)}
+#away i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#2a2112;margin-right:2px;animation:blink 1.2s infinite}#away i:nth-child(2){animation-delay:.2s}#away i:nth-child(3){animation-delay:.4s}
+#away button{flex-shrink:0;font:700 13px var(--nar);background:#2a2112;color:#f2c75c;border:0;border-radius:999px;padding:7px 11px;cursor:pointer}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
@@ -475,14 +478,15 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
     <p>Cribbage, with a deck that fights back. Play a friend online, take on The Colonel one-on-one, or add Card Shark for three-player cutthroat.</p>
     <div class="demorow"><div class="choice demo"><h2>New here?</h2><p>One coached hand that shows off the game.</p><button type="button" class="b primary" id="go-trial">Start the demo</button></div>
       <div class="side"><button type="button" class="sidebtn" id="go-rules">How to play</button><button type="button" class="sidebtn" id="go-cards">Action Cards</button></div></div>
-    <div class="choice"><h2>Full game to 121</h2><p>Random deal and random Action Cards. Pick your opponents.</p><div class="row2"><button type="button" class="b ghost" id="go-full">vs The Colonel</button><button type="button" class="b ghost" id="go-three">3-player cutthroat</button></div><p class="fine">Cutthroat adds Card Shark, who holds Defenses and waits for big moments.</p></div>
-    <div class="choice" id="online"><h2>Play a friend online</h2><p>Head-to-head, each on your own phone or computer. One of you starts a game and shares the code.</p>
+    <div class="choice"><h2>Play the computer</h2><p>A full game to 121 with a random deal and random Action Cards. Pick your computer opponents.</p><div class="row2"><button type="button" class="b ghost" id="go-full">vs The Colonel</button><button type="button" class="b ghost" id="go-three">3-player cutthroat</button></div><p class="fine">Cutthroat adds Card Shark, who holds Defenses and waits for big moments.</p></div>
+    <div class="choice" id="online"><h2>Play a friend online</h2><p>A full game to 121, head-to-head with a real person, each on your own phone or computer. One of you starts a game and shares the code.</p>
       <label class="fld"><span>Your name</span><input id="on-name" maxlength="14" autocomplete="nickname" placeholder="e.g. Pete"></label>
       <button type="button" class="b primary" id="go-host">Start an online game</button>
       <div class="joinrow"><input id="on-code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Game code"><button type="button" class="b ghost" id="go-join">Join</button></div>
       <p class="fine" id="on-msg" role="status"></p></div>
   </section>
   <section id="game" hidden>
+    <div id="away" role="status" hidden></div>
     <header>
       <button type="button" class="ib" id="b-quit">Quit</button>
       <div class="t"><div id="hdr-title"></div><div id="hdr-sub"></div></div>
@@ -1352,9 +1356,17 @@ const NET = (() => {
     if (local) { let last; const f = () => { const v = JSON.stringify(LS.get(path)); if (v !== last) { last = v; cb(LS.get(path)); } }; LS.watch(f); f(); return; }
     db.ref(path).on('value', s => cb(s.val()));
   }
+  // Presence: true while connected, false when the connection drops (phone asleep, app switched),
+  // 'left' only when the player quits on purpose. Firebase marks us back as true when we reconnect.
   function presence(path) {
-    if (local) { set(path, true); window.addEventListener('pagehide', () => LS.set(path, false)); return; }
-    const r = db.ref(path); r.onDisconnect().set(false); r.set(true);
+    if (local) {
+      const on = () => LS.set(path, true), off = () => { if (LS.get(path) !== 'left') LS.set(path, false); };
+      on(); window.addEventListener('pagehide', off);
+      document.addEventListener('visibilitychange', () => document.hidden ? off() : on());
+      return;
+    }
+    const r = db.ref(path);
+    db.ref('.info/connected').on('value', s => { if (s.val() === true) r.onDisconnect().set(false).then(() => r.set(true)); });
   }
 
   async function newCode() {
@@ -1392,8 +1404,9 @@ const NET = (() => {
           if (queue.length) take(queue.shift()); else waiters.push(take);
         });
       },
-      onLeft(cb) { let was = false; watchValue('rooms/' + code + '/presence/' + (role === 'host' ? 'guest' : 'host'), v => { if (v) was = true; else if (was) cb(); }); },
-      leave() { set('rooms/' + code + '/presence/' + role, false); }
+      // cb('here' | 'away' | 'left') for the other player
+      onPresence(cb) { let was = false; watchValue('rooms/' + code + '/presence/' + (role === 'host' ? 'guest' : 'host'), v => { if (v === 'left') cb('left'); else if (v) { if (was) cb('here'); was = true; } else if (was) cb('away'); }); },
+      leave() { if (!local) db.ref('rooms/' + code + '/presence/' + role).onDisconnect().cancel(); return set('rooms/' + code + '/presence/' + role, 'left'); }
     };
   }
 
@@ -1890,8 +1903,19 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     for (const p of G.players) B[p] = { front: 0, back: 0 };
     boardObserver.observe($('#btrack')); drawBoard();
     render();
-    if (online) online.net.onLeft(() => { if (G.phase === 'over' || G.ended) return; G.ended = true; track('online-left', { hand: G.handNo });
-      const m = $('#modal'); m.innerHTML = `<div class="mbox"><h2>${esc(NAME.cpu)} left the game</h2><p>Their connection closed. Online games can\u2019t be picked back up yet.</p>${btn('Back to start', 'id="mx"', 'primary')}</div>`; m.hidden = false; $('#mx').onclick = backToStart; });
+    if (online) online.net.onPresence(st => {
+      if (G.phase === 'over' || G.ended) return;
+      const bar = $('#away');
+      if (st === 'away') {
+        bar.innerHTML = `<span><i></i><i></i><i></i> ${esc(NAME.cpu)} dropped off. Waiting for them to come back\u2026</span><button type="button" id="aw-x">End game</button>`;
+        bar.hidden = false; $('#aw-x').onclick = () => { trackQuit('ended-waiting'); backToStart(); };
+        track('online-away', { hand: G.handNo });
+      } else if (st === 'here') bar.hidden = true;
+      else {
+        bar.hidden = true; G.ended = true; track('online-left', { hand: G.handNo });
+        const m = $('#modal'); m.innerHTML = `<div class="mbox"><h2>${esc(NAME.cpu)} left the game</h2><p>They quit this game.</p>${btn('Back to start', 'id="mx"', 'primary')}</div>`; m.hidden = false; $('#mx').onclick = backToStart;
+      }
+    });
     try {
       for (;;) {
         await game.playHand();
@@ -1948,7 +1972,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     else $('#ng').onclick = () => { el.hidden = true; startGame(false, G.n); };
     $('#bs').onclick = backToStart;
   }
-  function backToStart() { if (G && G.online) { try { G.online.net.leave(); } catch (e) { /* closing anyway */ } location.href = location.pathname; } else location.reload(); }
+  function backToStart() { if (G && G.online) { const go = () => { location.href = location.pathname; }; try { Promise.resolve(G.online.net.leave()).then(go, go); setTimeout(go, 1500); } catch (e) { go(); } } else location.reload(); }
 
   // ---- Online lobby ----
   const onMsg = (t, err) => { const m = $('#on-msg'); m.textContent = t || ''; m.classList.toggle('err', !!err); };
