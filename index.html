@@ -489,6 +489,39 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 .lobby .who li{padding:9px 12px;border-radius:10px;border:1.5px dashed #d8d0c2;color:#8a8275;font:600 15px var(--nar)}
 .lobby .who li.in{border:1.5px solid #c9bfae;background:#fff;color:#1d1a16}
 .lobby .who li.in::before{content:'\2713  ';color:#2f8f5b;font-weight:800}
+#menu .fbk{display:flex;align-items:center;gap:8px;color:#b5301f;font-weight:700;border-bottom:1px solid #e3dccd}
+#menu .fbk::before{content:'\1F4AC'}
+.fbline{text-align:center;font:600 14px var(--nar);color:#c8d4ce;margin:4px 0 0}
+.fbline button{background:none;border:0;color:#f2c75c;font:700 14px var(--nar);text-decoration:underline;cursor:pointer;padding:0}
+.fbm h2{margin-bottom:4px}
+.fbm .lead{font-size:14px;color:#5d574d;margin:0 0 12px;line-height:1.4}
+.fbm .kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.fbm .kinds button{border:1.5px solid #d8d0c2;border-radius:12px;padding:10px 6px;font:700 14px var(--nar);background:#fff;color:#1d1a16;cursor:pointer}
+.fbm .kinds button.on{border-color:#b5301f;background:#fbe9e5;color:#b5301f}
+.fbm textarea,.fbm input[type=text]{width:100%;box-sizing:border-box;border:1.5px solid #d8d0c2;border-radius:12px;padding:11px 12px;font:16px var(--body);background:#fff;color:#1d1a16;resize:none}
+.fbm textarea{height:92px;margin-bottom:10px}
+.fbm .ctx{display:flex;gap:10px;align-items:flex-start;background:#f1ebdd;border-radius:12px;padding:10px 12px;margin:10px 0 8px;font-size:12.5px;color:#4a453d;line-height:1.4;cursor:pointer}
+.fbm .ctx input{width:20px;height:20px;accent-color:#2f8f5b;flex-shrink:0;margin:1px 0 0}
+.fbm .ctx b{color:#1d1a16}
+.fbm .lnk{background:none;border:0;padding:0;color:#b5301f;text-decoration:underline;font:inherit;cursor:pointer}
+.fbm pre{max-height:180px;overflow:auto;background:#1d1a16;color:#e8e2d6;border-radius:10px;padding:10px;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;margin:0 0 8px}
+.fbm .err:empty{display:none}.fbm .err{color:#b5301f}
+.fbm .tick{width:64px;height:64px;border-radius:50%;background:#2f8f5b;color:#fff;display:grid;place-items:center;font:800 34px var(--body);margin:6px auto 12px}
+.fbchk{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 14px 12px;text-align:left;color:#f4f1e8}
+.fbchk .ck-h{display:flex;justify-content:space-between;align-items:center;font:700 17px var(--nar);margin-bottom:10px}
+.fbchk .ck-h button{background:none;border:0;color:#a9bab1;font:600 13px var(--nar);text-decoration:underline;cursor:pointer}
+.fbchk .faces{display:flex;justify-content:space-between;gap:6px;margin-bottom:12px}
+.fbchk .faces button{flex:1;max-width:58px;aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.08);font-size:27px;border:2px solid transparent;cursor:pointer;padding:0}
+.fbchk .faces button.on{border-color:#f2c75c;background:rgba(242,199,92,.18)}
+.fbchk .q{font:600 13px var(--nar);color:#c8d4ce;margin-bottom:6px}
+.fbchk .len{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.fbchk .len button{border:1.5px solid rgba(255,255,255,.22);background:none;border-radius:10px;padding:8px 4px;font:700 13px var(--nar);color:#f4f1e8;cursor:pointer}
+.fbchk .len button.on{background:#f2c75c;color:#2a2112;border-color:#f2c75c}
+.fbchk .cm{display:flex;gap:8px}
+.fbchk .cm input{flex:1;min-width:0;border:1.5px solid rgba(255,255,255,.22);background:rgba(0,0,0,.15);border-radius:10px;padding:9px 10px;font:15px var(--body);color:#f4f1e8}
+.fbchk .cm input::placeholder{color:#8fa39a}
+.fbchk .cm button{background:#b5301f;color:#fff;border:0;border-radius:10px;padding:9px 16px;font:700 14px var(--nar);cursor:pointer}
+.fbchk .ck-done{font:700 15px var(--nar);color:#f2c75c;text-align:center;padding:4px 0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
@@ -508,6 +541,7 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
       <button type="button" class="b primary" id="go-host">Start an online game</button>
       <div class="joinrow"><input id="on-code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Game code"><button type="button" class="b ghost" id="go-join">Join</button></div>
       <p class="fine" id="on-msg" role="status"></p></div>
+    <p class="fbline">Ideas, bugs or questions? <button type="button" id="go-fb">Send feedback</button></p>
   </section>
   <section id="game" hidden>
     <div id="away" role="status" hidden></div>
@@ -516,7 +550,7 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
       <div class="t"><div id="hdr-title"></div><div id="hdr-sub"></div></div>
       <button type="button" class="ib" id="b-menu" aria-label="Menu: log, rules, settings" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </header>
-    <div id="menu" hidden><button type="button" id="b-log">Log: what happened</button><button type="button" id="b-cards">Action Card gallery</button><button type="button" id="b-rules">Rules</button><button type="button" id="b-coach" role="switch" aria-checked="false"><span>Coach tips</span><span class="sw"><i></i></span><span class="st">Off</span></button><button type="button" id="b-set">Settings</button></div>
+    <div id="menu" hidden><button type="button" id="b-fb" class="fbk">Send feedback</button><button type="button" id="b-log">Log: what happened</button><button type="button" id="b-cards">Action Card gallery</button><button type="button" id="b-rules">Rules</button><button type="button" id="b-coach" role="switch" aria-checked="false"><span>Coach tips</span><span class="sw"><i></i></span><span class="st">Off</span></button><button type="button" id="b-set">Settings</button></div>
     <div id="main">
       <div id="opp"></div>
       <div id="ticker" aria-live="polite"></div>
@@ -1508,6 +1542,13 @@ const NET = (() => {
       return Object.assign({ code, seat }, await get('rooms/' + code));
     },
     channel,
+    // Feedback and post-game check-ins: write-only for players; only Pete can read them (see the database rules)
+    async sendFeedback(entry) {
+      if (local) { const k = 'cc-feedback-local'; const all = JSON.parse(localStorage.getItem(k) || '[]'); all.push(Object.assign({ t: Date.now() }, entry)); localStorage.setItem(k, JSON.stringify(all)); return; }
+      await init();
+      entry.t = firebase.database.ServerValue.TIMESTAMP; entry.uid = uid;
+      await db.ref('feedback').push(entry);
+    },
     // Say no to rejoining: tell the others this game is over
     async abandon(code, seat) { await init(); return set('rooms/' + code + '/presence/s' + seat, 'left'); },
     // Come back to a game this phone was in (after the page closed or reloaded)
@@ -2109,6 +2150,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
         ${skunk ? `<span class="skunk">${skunk}</span>` : ''}
       </div>
       <div class="wstats"><div><b>${G.handNo}</b><small>hands</small></div><div><b>${S.best.you}</b><small>your best count</small></div><div><b>${P.map(p => S.pushes[p]).join(' · ')}</b><small>pushes (${P.map(nm).join(' · ').replace('Colonel', G.n === 2 ? 'him' : 'Colonel').replace('You', 'you')})</small></div><div><b>${P.map(p => S.played[p]).join(' · ')}</b><small>Action Cards played</small></div></div>
+      ${G.trial ? '' : checkinHTML()}
       ${held}
       ${G.action.you.length ? `<h3>You still had</h3><div class="wcards small">${G.action.you.map(a => mini(a, k++)).join('')}</div>` : ''}
       <div class="row2">${btn('Back to start', 'id="bs"', 'ghost')}${btn('Play again', 'id="ng"', 'primary')}</div>
@@ -2117,6 +2159,75 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     if (G.online) { $('#ng').textContent = 'New online game'; $('#ng').onclick = () => { location.href = location.pathname; }; }
     else $('#ng').onclick = () => { el.hidden = true; startGame(false, G.n); };
     $('#bs').onclick = backToStart;
+    if (!G.trial) wireCheckin();
+  }
+
+  // ---- Feedback ----
+  // What's attached to feedback so Pete can see where the player was (shown to the player before sending)
+  function feedbackContext() {
+    const c = { page: location.host || 'claude.ai', when: new Date().toISOString(), device: navigator.userAgent, screen: innerWidth + 'x' + innerHeight,
+      settings: { pushing: settings.push, game: settings.classic ? 'classic' : 'combat', whenYouScore: settings.split, pace: settings.speed, autoContinue: settings.auto, coach: !!settings.coachOn } };
+    if (G) Object.assign(c, { mode: MODE(), hand: G.handNo, phase: G.phase, pushRule: G.pushKey,
+      scores: Object.fromEntries(G.players.map(p => [p === 'you' ? 'you' : NAME[p], G.scores[p]])),
+      yourActionCards: G.action.you.map(a => ACTION[a.key].name), recentLog: logLines.slice(0, 20).map(l => l.t) });
+    return c;
+  }
+  const KINDS = [['bug', '\u{1F41E} Something broke'], ['confusing', '\u{1F914} Confusing'], ['idea', '\u{1F4A1} Idea'], ['love', '\u2764\uFE0F Love it']];
+  function showFeedback() {
+    const m = $('#modal'); let kind = null;
+    const ctx = feedbackContext();
+    const summary = G ? `${MODE() === 'trial' ? 'the demo hand' : 'hand ' + G.handNo}, scores ${G.players.map(p => G.scores[p]).join('\u2013')}${G.online ? ', online' : ''}, your settings, the last 20 moves and your phone type` : 'your settings and phone type';
+    m.innerHTML = `<div class="mbox fbm"><h2>Send feedback</h2><p class="lead">Something confusing, broken, or fun? Tell Pete. It takes a minute.</p>
+      <div class="kinds">${KINDS.map(([k, l]) => `<button type="button" data-k="${k}">${l}</button>`).join('')}</div>
+      <textarea id="fb-text" maxlength="1500" placeholder="What happened? What would make it better?"></textarea>
+      <input type="text" id="fb-who" maxlength="80" placeholder="Your name or email (optional, if you\u2019d like a reply)">
+      <label class="ctx"><input type="checkbox" id="fb-ctx" checked><span><b>Include game details</b> so Pete can see what happened: ${esc(summary)}. <button type="button" class="lnk" id="fb-see">See exactly what\u2019s sent</button></span></label>
+      <pre id="fb-raw" hidden></pre>
+      <p class="fine err" id="fb-msg" role="status"></p>
+      <div class="row2">${btn('Cancel', 'id="fb-x"', 'ghost')}${btn('Send feedback', 'id="fb-go"', 'primary')}</div></div>`;
+    m.hidden = false;
+    const who = store('fbwho'); if (who) $('#fb-who').value = who;
+    m.querySelectorAll('.kinds button').forEach(b => { b.onclick = () => { kind = b.dataset.k; m.querySelectorAll('.kinds button').forEach(x => x.classList.toggle('on', x === b)); }; });
+    $('#fb-see').onclick = e => { e.preventDefault(); const r = $('#fb-raw'); r.textContent = JSON.stringify(ctx, null, 2); r.hidden = !r.hidden; };
+    $('#fb-x').onclick = () => { m.hidden = true; };
+    $('#fb-go').onclick = async () => {
+      const text = $('#fb-text').value.trim(), contact = $('#fb-who').value.trim();
+      if (!text && !kind) { $('#fb-msg').textContent = 'Pick a type or write a few words first.'; return; }
+      $('#fb-go').disabled = true; $('#fb-msg').textContent = '';
+      if (contact) store('fbwho', contact);
+      try {
+        await NET.sendFeedback({ type: 'feedback', kind: kind || 'other', text, contact, ctx: $('#fb-ctx').checked ? ctx : null });
+        track('feedback-sent', { kind: kind || 'other', mode: MODE() });
+        m.innerHTML = `<div class="mbox fbm" style="text-align:center"><div class="tick">\u2713</div><h2>Thanks, that\u2019s sent</h2><p class="lead" style="margin:6px 0 16px">Pete reads every note.${contact ? ' You may hear back.' : ''}</p>${btn(G && G.phase !== 'over' ? 'Back to the game' : 'Close', 'id="fb-ok"', 'primary')}</div>`;
+        $('#fb-ok').onclick = () => { m.hidden = true; };
+      } catch (e) {
+        $('#fb-go').disabled = false;
+        $('#fb-msg').textContent = /combatcribbage/.test(e.message || '') ? 'Feedback can only be sent from combatcribbage.com.' : 'Couldn\u2019t send it. Check your connection and try again.';
+      }
+    };
+  }
+  const FACES = ['\u{1F616}', '\u{1F615}', '\u{1F642}', '\u{1F604}', '\u{1F929}'];
+  function checkinHTML() {
+    return `<div class="fbchk" id="ck"><div class="ck-h"><span>How was that game?</span><button type="button" id="ck-skip">Skip</button></div>
+      <div class="faces">${FACES.map((f, i) => `<button type="button" data-f="${i + 1}" aria-label="${i + 1} of 5">${f}</button>`).join('')}</div>
+      <div class="q">How long did it feel?</div>
+      <div class="len">${[['short', 'Too short'], ['right', 'About right'], ['long', 'Too long']].map(([k, l]) => `<button type="button" data-l="${k}">${l}</button>`).join('')}</div>
+      <div class="cm"><input type="text" id="ck-text" maxlength="500" placeholder="Anything else? (optional)"><button type="button" id="ck-go">Send</button></div></div>`;
+  }
+  function wireCheckin() {
+    const box = $('#ck'); if (!box) return;
+    let fun = 0, len = null;
+    box.querySelectorAll('.faces button').forEach(b => { b.onclick = () => { fun = +b.dataset.f; box.querySelectorAll('.faces button').forEach(x => x.classList.toggle('on', x === b)); }; });
+    box.querySelectorAll('.len button').forEach(b => { b.onclick = () => { len = b.dataset.l; box.querySelectorAll('.len button').forEach(x => x.classList.toggle('on', x === b)); }; });
+    $('#ck-skip').onclick = () => { box.remove(); track('checkin-skipped', { mode: MODE() }); };
+    $('#ck-go').onclick = async () => {
+      if (!fun && !len && !$('#ck-text').value.trim()) { box.querySelector('.q').textContent = 'Tap a face or a length first.'; return; }
+      $('#ck-go').disabled = true;
+      const entry = { type: 'checkin', fun, length: len, text: $('#ck-text').value.trim(), ctx: Object.assign(feedbackContext(), { result: G.scores.you >= 121 ? 'win' : 'loss' }) };
+      try { await NET.sendFeedback(entry); } catch (e) { /* offline or off-site: still thank them */ }
+      track('checkin', { mode: MODE(), fun, length: len || 'none' });
+      box.innerHTML = '<div class="ck-done">\u2713 Thanks! That helps Pete tune the game.</div>';
+    };
   }
   function backToStart() { if (G && G.online) { store('online', null); const go = () => { location.href = location.pathname; }; try { Promise.resolve(G.online.net.leave()).then(go, go); setTimeout(go, 1500); } catch (e) { go(); } } else location.reload(); }
 
@@ -2215,6 +2326,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   $('#b-coach').onclick = e => { e.stopPropagation(); settings.coachOn = !settings.coachOn; store('settings', settings); if (settings.coachOn) seen = {}; syncCoach(); };
   syncCoach();
   $('#b-log').onclick = () => { closeMenu(); $('#log').hidden = false; };
+  $('#b-fb').onclick = () => { closeMenu(); showFeedback(); };
+  $('#go-fb').onclick = () => showFeedback();
   $('#b-cards').onclick = () => { closeMenu(); showGallery(); };
   $('#go-cards').onclick = () => { track('open-cards'); showGallery(); };
   $('#log-x').onclick = () => { $('#log').hidden = true; };

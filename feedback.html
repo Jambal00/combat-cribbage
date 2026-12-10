@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Combat Cribbage · Feedback</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--felt:#14302a;--red:#b5301f;--gold:#f2c75c;--ink:#1d1a16;--mut:#6b655b;--paper:#f6f1e6;--line:#e2d9c7}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+header{background:var(--felt);color:#f4f1e8;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:19px}
+header small{color:#a9bab1}
+main{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+button{font:inherit;cursor:pointer}
+.b{border:0;border-radius:10px;padding:9px 14px;font-weight:700;background:var(--red);color:#fff}
+.b.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#f4f1e8}
+.msg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;text-align:center}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.sum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.sum b{display:block;font-size:24px}
+.sum small{color:var(--mut)}
+.tabs{display:flex;gap:6px;margin:6px 0 14px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:600}
+.tabs button.on{background:var(--felt);border-color:var(--felt);color:#fff}
+.it{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.it .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-weight:700;font-size:12px;background:#eee;color:#333;margin-right:6px}
+.tag.bug{background:#fbe1dc;color:#a12a17}.tag.confusing{background:#fff1cc;color:#7a5a00}.tag.idea{background:#e1ecff;color:#1f4a9c}.tag.love{background:#fde3ef;color:#a3215c}.tag.checkin{background:#dff3e7;color:#1d6b40}
+.it .txt{font-size:16px;margin:8px 0 4px;white-space:pre-wrap}
+.it .who{font-size:13px;color:var(--red);font-weight:600}
+details{margin-top:8px;font-size:13px}
+summary{color:var(--mut);cursor:pointer}
+pre{background:#1d1a16;color:#e8e2d6;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
+.face{font-size:22px;vertical-align:-3px;margin-right:4px}
+.empty{color:var(--mut);text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<header><div><h1>Combat Cribbage feedback</h1><small id="who">Private: only Pete can read this.</small></div><div id="hdr-btn"></div></header>
+<main id="main"><div class="msg">Loading…</div></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({ apiKey: 'AIzaSyCOVCIkAN9HXNUlY9A76xio4Zv8fQHWOPA', authDomain: 'combat-cribbage.firebaseapp.com', databaseURL: 'https://combat-cribbage-default-rtdb.firebaseio.com', projectId: 'combat-cribbage', appId: '1:165209142280:web:b56e514f7a0a620e79cdbd' });
+const OWNER = 'pbapottery1971@gmail.com';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const FACES = ['', '\u{1F616}', '\u{1F615}', '\u{1F642}', '\u{1F604}', '\u{1F929}'];
+const KIND = { bug: 'Something broke', confusing: 'Confusing', idea: 'Idea', love: 'Love it', other: 'Note', checkin: 'Post-game' };
+const LEN = { short: 'Too short', right: 'About right', long: 'Too long' };
+let all = [], tab = 'all';
+function signIn() { firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => { $('#main').innerHTML = `<div class="msg">Sign-in didn’t work: ${esc(e.message)}</div>`; }); }
+function signedOut() {
+  $('#hdr-btn').innerHTML = '';
+  $('#main').innerHTML = `<div class="msg"><p>Sign in with the Google account that owns the game (${OWNER}).</p><button class="b" id="si">Sign in with Google</button></div>`;
+  $('#si').onclick = signIn;
+}
+function render() {
+  const fb = all.filter(e => e.type !== 'checkin'), ck = all.filter(e => e.type === 'checkin');
+  const rated = ck.filter(e => e.fun), avg = rated.length ? (rated.reduce((a, e) => a + e.fun, 0) / rated.length).toFixed(1) : '–';
+  const lens = { short: 0, right: 0, long: 0 }; ck.forEach(e => { if (lens[e.length] != null) lens[e.length]++; });
+  const shown = all.filter(e => tab === 'all' || (tab === 'checkin' ? e.type === 'checkin' : e.type !== 'checkin' && (tab === 'feedback' || e.kind === tab)));
+  $('#main').innerHTML = `
+    <div class="sum"><div><b>${fb.length}</b><small>feedback notes</small></div><div><b>${ck.length}</b><small>post-game check-ins</small></div>
+      <div><b>${avg}${rated.length ? ' / 5' : ''}</b><small>average fun (${rated.length} rated)</small></div>
+      <div><b>${lens.short} · ${lens.right} · ${lens.long}</b><small>too short · about right · too long</small></div></div>
+    <div class="tabs">${[['all', 'Everything'], ['feedback', 'All notes'], ['bug', 'Broke'], ['confusing', 'Confusing'], ['idea', 'Ideas'], ['love', 'Love it'], ['checkin', 'Post-game']].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${shown.length ? shown.map(item).join('') : '<div class="empty">Nothing here yet.</div>'}`;
+  document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => { tab = b.dataset.t; render(); }; });
+}
+function item(e) {
+  const c = e.ctx || {}, when = e.t ? new Date(e.t).toLocaleString() : '';
+  const kind = e.type === 'checkin' ? 'checkin' : (e.kind || 'other');
+  const where = [c.mode, c.hand ? 'hand ' + c.hand : '', c.scores ? Object.entries(c.scores).map(([k, v]) => `${k} ${v}`).join(', ') : '', c.result].filter(Boolean).join(' · ');
+  const body = e.type === 'checkin'
+    ? `<div class="txt">${e.fun ? `<span class="face">${FACES[e.fun]}</span>${e.fun}/5` : ''}${e.length ? ` · ${LEN[e.length] || e.length}` : ''}${e.text ? `\n“${esc(e.text)}”` : ''}</div>`
+    : `<div class="txt">${esc(e.text) || '<i>(no text)</i>'}</div>${e.contact ? `<div class="who">Reply to: ${esc(e.contact)}</div>` : ''}`;
+  return `<div class="it"><div class="top"><span><span class="tag ${kind}">${KIND[kind] || kind}</span>${esc(where)}</span><span>${esc(when)}</span></div>${body}
+    ${e.ctx ? `<details><summary>Game details</summary><pre>${esc(JSON.stringify(e.ctx, null, 2))}</pre></details>` : '<details><summary>No game details (the player turned them off)</summary></details>'}</div>`;
+}
+firebase.auth().onAuthStateChanged(u => {
+  if (!u || u.isAnonymous) return signedOut();
+  $('#who').textContent = 'Signed in as ' + u.email;
+  $('#hdr-btn').innerHTML = '<button class="b ghost" id="so">Sign out</button>'; $('#so').onclick = () => firebase.auth().signOut();
+  if (u.email !== OWNER) { $('#main').innerHTML = `<div class="msg">This page is only for the game’s owner.</div>`; return; }
+  firebase.database().ref('feedback').orderByChild('t').limitToLast(500).on('value', s => {
+    all = []; s.forEach(c => { all.push(Object.assign({ id: c.key }, c.val())); }); all.reverse(); render();
+  }, err => { $('#main').innerHTML = `<div class="msg">Can’t read feedback: ${esc(err.message)}</div>`; });
+});
+</script>
+</body>
+</html>
