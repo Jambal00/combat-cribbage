@@ -285,7 +285,7 @@ body.shake .wrap{animation:shake .45s ease-in-out .15s}
 #tray{height:auto}
 @media (max-height:620px){.fxic{width:72px;height:72px}.gic{width:84px;height:84px}}
 
-/* Legendary cards: 29er, Nuclear Swap, Pee-ewww, David! */
+/* Legendary cards: 29er, Nuclear Swap */
 .gcard{position:relative}
 .gcard.legend{box-shadow:0 0 0 4px #f2c75c,0 0 0 7px #b07d14,0 0 60px 12px rgba(242,199,92,.55)}
 .gcard.legend::after,.act.legend::after,.fx.legend .fxcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.4) 48%,rgba(255,240,190,.25) 52%,transparent 65%);background-size:260% 100%;animation:shimmer 2.8s ease-in-out infinite}
@@ -706,7 +706,7 @@ const ACTION = {
   bonus5: { name: 'Bonus Five', type: 'Upgrade', qty: 2, text: 'Before your hand is counted, add a 5 of any suit to it.' },
   bonusFace: { name: 'Bonus Face Card', type: 'Upgrade', qty: 2, text: 'Before your hand is counted, add a J, Q or K to it.' },
   flushFix: { name: 'Feeling Flush', type: 'Upgrade', qty: 2, text: 'Before your hand is counted, every card in it counts as one suit.' },
-  capJack: { name: 'Captain Jack', type: 'Upgrade', qty: 2, text: 'Before your hand is counted, every Jack in it scores His Nobs, whatever its suit.' },
+  capJack: { name: 'Captain Jack', type: 'Upgrade', qty: 2, text: 'Before your hand is counted, every Jack in it scores 3 points.' },
   t29: { name: '29er', type: 'Upgrade', qty: 1, text: 'Your hand counts as 29, the best hand in cribbage.' },
   nineteen: { name: 'Nineteen Be Gone', type: 'Upgrade', qty: 2, text: 'Your hand or crib just counted 0? Peg 19 instead.' },
   pickCut: { name: 'New Cut Card', type: 'Upgrade', qty: 2, text: 'Pick any card you want for this hand’s cut card. Make your hand the best you can.' },
@@ -716,7 +716,7 @@ const ACTION = {
   radioCrib: { name: 'Radioactive Crib', type: 'Attack', qty: 2, text: 'When an opponent owns the crib: its points move them back instead.' },
   skipDeal: { name: 'Skip the Deal', type: 'Attack', qty: 2, text: 'You deal the next hand and get its crib.' },
   nuke: { name: 'Nuclear Swap', type: 'Attack', qty: 1, text: 'Swap places on the board with an opponent who is ahead of you.' },
-  peew: { name: 'Pee-ewww, David!', type: 'Attack', qty: 1, text: 'Every player moves to 90, the skunk line.' },
+  peew: { name: 'Pee-ewww, David!', type: 'Attack', qty: 1, text: 'Send an opponent who is past 90 back to 90, the skunk line.' },
   missile: { name: 'Missile Defense', type: 'Defense', qty: 4, text: 'When you are attacked: cancel the attack.' },
   sticks: { name: 'Sticks & Stones', type: 'Defense', qty: 2, text: 'When you are attacked: turn it back on the attacker.' },
   redirect: { name: 'Redirect', type: 'Defense', qty: 2, text: 'When you are attacked: send it to another player. With two players it works like Sticks & Stones.' },
@@ -754,7 +754,7 @@ const CARD_INFO = {
  },
  "capJack": {
   "when": "Before your own hand is counted · uses your one card",
-  "tip": "Each Jack in your hand is worth 1 extra point, or 2 with a pair of Jacks. Cheap, but it still uses your one card for the hand."
+  "tip": "Every Jack in your hand scores 3. One Jack is a small boost; two or more is a big one. It still uses your one card for the hand."
  },
  "bonusFace": {
   "when": "Right before your own hand is counted",
@@ -797,8 +797,8 @@ const CARD_INFO = {
   "tip": "The comeback card. Save it for a big gap."
  },
  "peew": {
-  "when": "While counting",
-  "tip": "Resets the race: everyone to 90. Great when you’re far behind."
+  "when": "While counting, when an opponent is past 90",
+  "tip": "Pulls a runaway leader back to 90. Best when they’re close to winning."
  },
  "missile": {
   "when": "When you’re attacked · doesn’t use your one card",
@@ -818,7 +818,7 @@ const CARD_INFO = {
  }
 };
 const REFLECTABLE = { steal: true, skipDeal: true };
-const REDIRECTABLE = { steal: true, skipDeal: true, prisoner: true, nuke: true };
+const REDIRECTABLE = { steal: true, skipDeal: true, prisoner: true, nuke: true, peew: true };
 const opp = p => (p === 'you' ? 'cpu' : 'you');
 const NAME = { you: 'You', cpu: 'The Colonel', shark: 'Card Shark' };
 const OBJ = { you: 'you', cpu: 'The Colonel', shark: 'Card Shark' };
@@ -918,8 +918,9 @@ function makeGame(G, ui) {
     for (const s of SUITS) { const t = scoreCards(hand.map(x => ({ r: x.r, s })), G.starter).total + (G.starter && G.starter.s === s ? 0.1 : 0); if (!best || t > best.t) best = { s, t }; }
     return best.s;
   };
-  // Captain Jack: Jacks that don't already score His Nobs
-  const capJackBonus = hand => hand.filter(x => x.r === 11 && !(G.starter && x.s === G.starter.s)).length;
+  // Captain Jack: every Jack in the hand scores 3 (a Jack already scoring His Nobs gets 2 more)
+  const nobsJack = x => !!(G.starter && x.s === G.starter.s);
+  const capJackBonus = hand => hand.filter(x => x.r === 11).reduce((t, x) => t + (nobsJack(x) ? 2 : 3), 0);
   const handVal = p => (G.counting ? scoreCards(G.counting.hands[p], G.starter).total : 6);
 
   // Pushing: keep the points, or send some at ONE opponent
@@ -975,15 +976,18 @@ function makeGame(G, ui) {
 
   async function boost(p, card) {
     const n = ACTION[card.key].n;
+    // In the per-game push modes, using a +/- card on an opponent spends one of your pushes.
+    const costs = R().push === 'tokens', canHit = !costs || (G.tokens && G.tokens[p] > 0);
     let tgt = null;
     if (human(p)) {
-      tgt = await decide(p, 'boost', () => ui.choose({ title: ACTION[card.key].name, text: 'Use it on yourself, or on an opponent?', card,
-        options: [{ label: `Peg ${n} for me`, value: null, primary: true }].concat(others('you').map(q => ({ label: G.scores[q] >= n ? `Move ${OBJ[q]} back ${n}` : `Move ${OBJ[q]} back ${n} (only has ${G.scores[q]})`, value: q }))) }));
+      const uses = costs ? ' · uses a push' : '';
+      tgt = await decide(p, 'boost', () => ui.choose({ title: ACTION[card.key].name, text: !canHit ? 'You’re out of pushes, so it can only peg for you.' : costs ? `Use it on yourself, or on an opponent? Using it on an opponent uses one of your pushes (${G.tokens[p]} left).` : 'Use it on yourself, or on an opponent?', card,
+        options: [{ label: `Peg ${n} for me`, value: null, primary: true }].concat(!canHit ? [] : others('you').map(q => ({ label: (G.scores[q] >= n ? `Move ${OBJ[q]} back ${n}` : `Move ${OBJ[q]} back ${n} (only has ${G.scores[q]})`) + uses, value: q }))) }));
     } else {
       const lead = byScore(others(p))[0];
-      tgt = G.scores[lead] >= G.scores[p] && G.scores[lead] >= n ? lead : null;
+      tgt = canHit && G.scores[lead] >= G.scores[p] && G.scores[lead] >= n ? lead : null;
     }
-    if (tgt) { G.scores[tgt] = Math.max(0, G.scores[tgt] - n); log(`${NAME[p]} played ${ACTION[card.key].name}: ${OBJ[tgt]} back ${n}`, p); }
+    if (tgt) { if (costs) { G.tokens[p]--; G.stats.pushes[p]++; } G.scores[tgt] = Math.max(0, G.scores[tgt] - n); log(`${NAME[p]} played ${ACTION[card.key].name}: ${OBJ[tgt]} back ${n}${costs ? ' (used a push)' : ''}`, p); }
     else { G.scores[p] += n; log(`${NAME[p]} played ${ACTION[card.key].name} on ${p === 'you' ? 'yourself' : 'themself'}: +${n}`, p); }
     ui.render(); checkWin();
   }
@@ -993,7 +997,7 @@ function makeGame(G, ui) {
     if (key === 'steal') return `If it lands, ${owner === 'you' ? 'you take' : who + ' takes'} the points for ${whom} hand.`;
     if (key === 'skipDeal') return `If it lands, ${owner === 'you' ? 'you deal' : who + ' deals'} next hand and ${owner === 'you' ? 'get' : 'gets'} the crib.`;
     if (key === 'nuke') return `If it lands, ${owner === 'you' ? 'you' : who} and ${target === 'you' ? 'you' : OBJ[target]} swap places on the board.`;
-    if (key === 'peew') return 'If it lands, every player moves to 90.';
+    if (key === 'peew') return `If it lands, ${target === 'you' ? 'you go' : OBJ[target] + ' goes'} back to 90.`;
     if (key === 'blindCrib') return `If it lands, ${who} takes ${whom} crib and its points.`;
     if (key === 'radioCrib') return `If it lands, ${whom} crib’s points move ${target === 'you' ? 'you' : OBJ[target]} backward.`;
     if (key === 'prisoner') return `If it lands, ${target === 'you' ? 'you' : OBJ[target]} and ${owner === 'you' ? 'you' : who} swap hands before counting.`;
@@ -1006,7 +1010,7 @@ function makeGame(G, ui) {
     if (key === 'blindCrib') return scoreCards(G.crib, G.starter, true).total;
     if (key === 'radioCrib') return 2 * scoreCards(G.crib, G.starter, true).total;
     if (key === 'nuke') return G.scores[target] - G.scores[owner];
-    if (key === 'peew') return G.scores[target] - 90;
+    if (key === 'peew') return Math.max(0, G.scores[target] - 90);
     if (key === 'skipDeal') return 3;
     return 4;
   }
@@ -1021,22 +1025,6 @@ function makeGame(G, ui) {
   // An attack and its responses. An attack never hits the same player twice.
   async function resolveAttack(attacker, card, firstTarget) {
     const key = card.key;
-    if (key === 'peew') {
-      log(`${NAME[attacker]} played ${ACTION[key].name}`, attacker); ui.render();
-      for (const q of others(attacker)) {
-        const mis = has(q, 'missile'); if (!mis) continue;
-        let use;
-        if (human(q)) use = await decide(q, 'respond', () => ui.respond(attacker, key, [{ card: mis, act: 'block' }], describeAttack(key, attacker, 'you'), false));
-        else use = attackCost(key, q, attacker) >= (q === 'shark' ? 3 : 5) ? { card: mis, act: 'block' } : null;
-        if (use) {
-          spend(q, mis); await played(q, 'missile', 'block');
-          log(`${NAME[q]} blocked it with Missile Defense`, q); ui.render();
-          if (attacker === 'you' && ui.notice) await ui.notice({ tone: 'bad', title: `${NAME[q]} blocked your ${ACTION[key].name}`, text: 'Missile Defense cancels it for everyone. Your card is spent.', card: mis });
-          return null;
-        }
-      }
-      return { owner: attacker, target: null };
-    }
     let owner = attacker, target = firstTarget;
     const hit = [target];
     log(`${NAME[attacker]} played ${ACTION[key].name} on ${OBJ[target]}`, attacker);
@@ -1100,7 +1088,7 @@ function makeGame(G, ui) {
     if (key === 'radioCrib') { c.cribRadio = true; log('The crib is radioactive', owner); }
     if (key === 'skipDeal') { G.nextDealer = owner; log(`${NAME[owner]} will deal next hand`, owner); }
     if (key === 'nuke') { const t = G.scores[owner]; G.scores[owner] = G.scores[target]; G.scores[target] = t; log(`${NAME[owner]} and ${OBJ[target]} swapped places on the board`, owner); }
-    if (key === 'peew') { for (const p of P) G.scores[p] = 90; log('Everyone moved to 90', owner); }
+    if (key === 'peew') { if (G.scores[target] > 90) { G.scores[target] = 90; log(`${cap(OBJ[target])} went back to 90`, owner); } else log(`${cap(OBJ[target])} wasn’t past 90, so it misses`, owner); }
     ui.render(); checkWin();
   }
 
@@ -1117,7 +1105,7 @@ function makeGame(G, ui) {
       if (k === 'blindCrib' || k === 'radioCrib') return w.what === 'crib' && G.dealer !== p && !c.cribTo && !c.cribRadio;
       if (k === 'skipDeal') return nextP(G.dealer) !== p && !G.nextDealer;
       if (k === 'nuke') return others(p).some(q => G.scores[q] > G.scores[p]);
-      if (k === 'peew') return true;
+      if (k === 'peew') return others(p).some(q => G.scores[q] > 90);
       return false;
     });
   }
@@ -1126,12 +1114,11 @@ function makeGame(G, ui) {
     if (key === 'steal') return w.who;
     if (key === 'blindCrib' || key === 'radioCrib') return G.dealer;
     if (key === 'skipDeal') return nextP(G.dealer);
-    if (key === 'peew') return null;
-    const cands = key === 'nuke' ? others(p).filter(q => G.scores[q] > G.scores[p]) : others(p);
+    const cands = key === 'nuke' ? others(p).filter(q => G.scores[q] > G.scores[p]) : key === 'peew' ? others(p).filter(q => G.scores[q] > 90) : others(p);
     if (choice && choice.target) return choice.target;
     if (cands.length === 1) return cands[0];
-    if (human(p)) return decide(p, 'target', () => ui.choose({ title: ACTION[key].name, text: key === 'nuke' ? 'Swap places with whom?' : 'Swap hands with whom?', options: cands.map(q => ({ label: key === 'nuke' ? `${NAME[q]} (${G.scores[q]})` : NAME[q], value: q, primary: false })) }));
-    return key === 'nuke' ? byScore(cands)[0] : cands.slice().sort((a, b) => handVal(b) - handVal(a))[0];
+    if (human(p)) return decide(p, 'target', () => ui.choose({ title: ACTION[key].name, text: key === 'nuke' ? 'Swap places with whom?' : key === 'peew' ? 'Send whom back to 90?' : 'Swap hands with whom?', options: cands.map(q => ({ label: key === 'nuke' || key === 'peew' ? `${NAME[q]} (${G.scores[q]})` : NAME[q], value: q, primary: false })) }));
+    return key === 'nuke' || key === 'peew' ? byScore(cands)[0] : cands.slice().sort((a, b) => handVal(b) - handVal(a))[0];
   }
 
   async function playShowCard(p, card, w, choice) {
@@ -1152,7 +1139,7 @@ function makeGame(G, ui) {
       c.hands[p] = c.hands[p].map(x => ({ r: x.r, s }));
       log(`${NAME[p]} played Feeling Flush: every card in the hand counts as ${SYM[s]}`, p);
     }
-    if (k === 'capJack') { c.capJack[p] = true; log(`${NAME[p]} played Captain Jack: every Jack scores His Nobs`, p); }
+    if (k === 'capJack') { c.capJack[p] = true; log(`${NAME[p]} played Captain Jack: every Jack scores 3`, p); }
     if (k === 'bonus5' || k === 'bonusFace') {
       const ch = choice || await decide(p, 'bonus', () => ui.pickCard({ title: ACTION[k].name, ranks: k === 'bonus5' ? [5] : [11, 12, 13], base: c.hands[p] }));
       c.hands[p] = c.hands[p].concat([ch]);
@@ -1189,12 +1176,12 @@ function makeGame(G, ui) {
     }
     const lead = byScore(others(p))[0];
     if (pick('nuke') && G.scores[lead] - G.scores[p] >= 15) return { card: pick('nuke'), choice: { target: lead } };
-    if (pick('peew') && G.scores[lead] >= 91 && G.scores[p] < 80) return { card: pick('peew') };
+    if (pick('peew') && G.scores[lead] > 90 && (G.scores[lead] >= 100 || G.scores[lead] >= G.scores[p])) return { card: pick('peew'), choice: { target: lead } };
     if (w.what === 'hand' && w.who === p) {
       const v = handVal(p);
       if (pick('t29') && v < 18) return { card: pick('t29') };
       if (pick('flushFix')) { const s = bestFlushSuit(c.hands[p]); const gain = scoreCards(c.hands[p].map(x => ({ r: x.r, s })), G.starter).total - v; if (gain >= 4) return { card: pick('flushFix') }; }
-      if (pick('capJack') && capJackBonus(c.hands[p]) >= (aggressive ? 1 : 2)) return { card: pick('capJack') };
+      if (pick('capJack') && capJackBonus(c.hands[p]) >= (aggressive ? 3 : 5)) return { card: pick('capJack') };
       for (const k of ['wild', 'bonus5', 'bonusFace']) if (pick(k)) { const b = bestReplace(c.hands[p], k); if (b.gain >= 4) return { card: pick(k), choice: b.choice }; }
       const b = ['boost10', 'boost8', 'boost6', 'boost4'].map(pick).find(Boolean);
       if (b) return { card: b };
@@ -1332,8 +1319,8 @@ function makeGame(G, ui) {
         cards = c.hands[owner];
         res = c.fixed29[owner] ? { total: 29, items: [{ kind: '29er', pts: 29 }] } : scoreCards(cards, G.starter);
         if (!c.fixed29[owner] && c.capJack[owner]) {
-          const extra = cards.filter(x => x.r === 11 && !(G.starter && x.s === G.starter.s));
-          if (extra.length) res = { total: res.total + extra.length, items: res.items.concat(extra.map(j => ({ kind: 'Captain Jack', pts: 1, cards: [j] }))) };
+          const jacks = cards.filter(x => x.r === 11), bonus = capJackBonus(cards);
+          if (jacks.length) res = { total: res.total + bonus, items: res.items.concat(jacks.map(j => ({ kind: 'Captain Jack', pts: nobsJack(j) ? 2 : 3, cards: [j] }))) };
         }
       } else { cards = G.crib; res = scoreCards(G.crib, G.starter, true); }
       let scorer = owner, note = '';
@@ -1592,7 +1579,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
   const cardHTML = (c, extra = '', attrs = '') => `<div class="card ${isRed(c) ? 'red' : ''} ${extra}" ${attrs}><span class="r">${RANKS[c.r]}</span><span class="s">${SYM[c.s]}</span></div>`;
   const backHTML = (n, small) => Array.from({ length: n }, () => `<div class="back ${small ? 'sm' : ''}"></div>`).join('');
-  const LEGEND = { t29: true, nuke: true, peew: true };
+  const LEGEND = { t29: true, nuke: true };
   const sparkles = n => Array.from({ length: n }, (_, i) => `<i class="spk" style="--i:${i};--x:${(i * 37) % 100}%;--y:${(i * 53 + 11) % 100}%"></i>`).join('');
   const iconHTML = (key, cls) => ICONS[key] ? `<img class="${cls}" src="${ICONS[key]}" alt="">` : (ACTION[key].n ? `<span class="${cls} num">\u00b1${ACTION[key].n}</span>` : '');
   const actHTML = (a, extra = '', attrs = '') => { const d = ACTION[a.key]; const tag = extra.includes('mini') ? 'span' : 'button'; return `<${tag} ${tag === 'button' ? 'type="button"' : 'aria-hidden="true"'} class="act ${extra} ${LEGEND[a.key] ? 'legend' : ''}" ${attrs} style="--t:${TYPE_COLOR[d.type]}"><span class="ty">${d.type}</span><span class="nm">${esc(d.name)}</span>${tag === 'button' ? iconHTML(a.key, 'aic') : ''}</${tag}>`; };
@@ -1869,7 +1856,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     respond(owner, key, opts, desc, reflected) {
       coach('respond');
       const lbl = o => o.act === 'block' ? 'Block it' : o.act === 'reflect' ? `Turn it back on ${G.n === 2 ? 'him' : OBJ[owner]}` : `Redirect it at ${OBJ[o.cands[0]]}`;
-      return new Promise(res => sheet(`<div class="alert"><span>INCOMING ATTACK</span><h2>${reflected ? `${NAME[owner]} turned your ${esc(ACTION[key].name)} back on you` : `${NAME[owner]} played ${esc(ACTION[key].name)}${key === 'peew' ? '' : ' on you'}`}</h2></div><p>${esc(desc)}</p><div class="col">${opts.map((o, i) => `<button type="button" class="opt" data-o="${i}">${actHTML(o.card, 'mini')}<span><b>${lbl(o)}</b><small>${esc(ACTION[o.card.key].text)}</small></span></button>`).join('')}${btn('Let it happen', 'data-o="-1"', 'ghost')}</div><p class="fine">An attack never hits the same player twice.</p>`, el => {
+      return new Promise(res => sheet(`<div class="alert"><span>INCOMING ATTACK</span><h2>${reflected ? `${NAME[owner]} turned your ${esc(ACTION[key].name)} back on you` : `${NAME[owner]} played ${esc(ACTION[key].name)} on you`}</h2></div><p>${esc(desc)}</p><div class="col">${opts.map((o, i) => `<button type="button" class="opt" data-o="${i}">${actHTML(o.card, 'mini')}<span><b>${lbl(o)}</b><small>${esc(ACTION[o.card.key].text)}</small></span></button>`).join('')}${btn('Let it happen', 'data-o="-1"', 'ghost')}</div><p class="fine">An attack never hits the same player twice.</p>`, el => {
         el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { clearSheet(); const i = +b.dataset.o; const o = i < 0 ? null : opts[i]; res(o && o.act === 'redirect' ? Object.assign({}, o, { to: o.cands[0] }) : o); });
       }));
     },
@@ -2005,7 +1992,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   // Display order for the gallery and the rules list: grouped by type (Attack, Upgrade, Defense, Special, Boost),
   // strongest first within each type; the two Legendary Attacks lead together (Pete, Dec 9).
   // (Only how cards are shown; the deck itself is unchanged.)
-  const SHOW_ORDER = ['nuke', 'peew', 'steal', 'prisoner', 'radioCrib', 'blindCrib', 'skipDeal', 't29', 'wild', 'pickCut', 'nineteen', 'flushFix', 'bonusFace', 'bonus5', 'capJack', 'sticks', 'redirect', 'missile', 'twofer', 'boost10', 'boost8', 'boost6', 'boost4'];
+  const SHOW_ORDER = ['nuke', 'steal', 'peew', 'prisoner', 'radioCrib', 'blindCrib', 'skipDeal', 't29', 'wild', 'pickCut', 'nineteen', 'flushFix', 'bonusFace', 'bonus5', 'capJack', 'sticks', 'redirect', 'missile', 'twofer', 'boost10', 'boost8', 'boost6', 'boost4'];
   const shownKeys = () => SHOW_ORDER.filter(k => ACTION[k]).concat(Object.keys(ACTION).filter(k => !SHOW_ORDER.includes(k)));
   function showGallery(startKey) {
     const el = $('#gallery');
@@ -2031,7 +2018,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
   function showRules() {
     const m = $('#modal');
-    m.innerHTML = `<div class="mbox tall"><h2>How Combat Cribbage works</h2><p>It’s cribbage to 121, with two additions. Play with friends online, go one-on-one against The Colonel, or play three-player cutthroat against The Colonel and Card Shark.</p><h3>1. Peg against them</h3><p>When you score, keep the points or send some at one opponent to move them back. Nobody goes below the start. This game\u2019s rule: <b>${esc((PUSH_RULES[G ? G.pushKey : settings.push]).label)}</b>. ${esc(PUSH_RULES[G ? G.pushKey : settings.push].text)} Change it in Settings.</p><h3>2. Action Cards</h3><p>You start with 5. Each is used once. Cards come out at two moments: right after the cut (New Cut Card), and while hands are counted (one card per hand). Defense cards answer attacks and don’t count toward your one card.</p><h3>3-player cutthroat</h3><p>Everyone gets 5 cards and throws 1 into the crib, plus 1 from the deck. Play and the deal pass to the left. Hands are counted starting left of the dealer, then the crib. Each push picks one target. Redirect sends an attack at the other opponent instead of back at the attacker. Pee-ewww, David! hits everyone; any one Missile Defense cancels it.</p><h3>Every card</h3><ul class="glos">${shownKeys().map(k => `<li><b style="color:${TYPE_COLOR[ACTION[k].type]}">${esc(ACTION[k].name)}</b> ×${ACTION[k].qty}: ${esc(ACTION[k].text)}</li>`).join('')}</ul>${btn('Close', 'id="mx"', 'primary')}</div>`;
+    m.innerHTML = `<div class="mbox tall"><h2>How Combat Cribbage works</h2><p>It’s cribbage to 121, with two additions. Play with friends online, go one-on-one against The Colonel, or play three-player cutthroat against The Colonel and Card Shark.</p><h3>1. Peg against them</h3><p>When you score, keep the points or send some at one opponent to move them back. Nobody goes below the start. This game\u2019s rule: <b>${esc((PUSH_RULES[G ? G.pushKey : settings.push]).label)}</b>. ${esc(PUSH_RULES[G ? G.pushKey : settings.push].text)} Change it in Settings.</p><h3>2. Action Cards</h3><p>You start with 5. Each is used once. Cards come out at two moments: right after the cut (New Cut Card), and while hands are counted (one card per hand). Defense cards answer attacks and don’t count toward your one card.</p><h3>3-player cutthroat</h3><p>Everyone gets 5 cards and throws 1 into the crib, plus 1 from the deck. Play and the deal pass to the left. Hands are counted starting left of the dealer, then the crib. Each push picks one target. Redirect sends an attack at the other opponent instead of back at the attacker.</p><h3>Every card</h3><ul class="glos">${shownKeys().map(k => `<li><b style="color:${TYPE_COLOR[ACTION[k].type]}">${esc(ACTION[k].name)}</b> ×${ACTION[k].qty}: ${esc(ACTION[k].text)}</li>`).join('')}</ul>${btn('Close', 'id="mx"', 'primary')}</div>`;
     m.hidden = false; $('#mx').onclick = () => { m.hidden = true; };
   }
 
