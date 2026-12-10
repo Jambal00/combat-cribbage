@@ -476,6 +476,13 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 #opp.n3 .sc .pd span{display:none}
 .classic-note{margin:0;padding:9px 12px;border-radius:12px;background:rgba(242,199,92,.14);border:1px solid rgba(242,199,92,.45);color:#f3e7c4;font:600 13px var(--nar);line-height:1.35}
 .classic-note button{background:none;border:0;color:#f2c75c;font:700 13px var(--nar);text-decoration:underline;padding:0;cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#e9e1d3;border-radius:12px;padding:4px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:9px 6px;font:700 14px var(--nar);color:#5d574d;cursor:pointer}
+.seg button.on{background:#fff;color:#1d1a16;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.lobby .who{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
+.lobby .who li{padding:9px 12px;border-radius:10px;border:1.5px dashed #d8d0c2;color:#8a8275;font:600 15px var(--nar)}
+.lobby .who li.in{border:1.5px solid #c9bfae;background:#fff;color:#1d1a16}
+.lobby .who li.in::before{content:'\2713  ';color:#2f8f5b;font-weight:800}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
@@ -489,7 +496,8 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
     <div class="demorow"><div class="choice demo"><h2>New here?</h2><p>One coached hand that shows off the game.</p><button type="button" class="b primary" id="go-trial">Start the demo</button></div>
       <div class="side"><button type="button" class="sidebtn" id="go-rules">How to play</button><button type="button" class="sidebtn" id="go-cards">Action Cards</button></div></div>
     <div class="choice"><h2>Play the computer</h2><p>A full game to 121 with a random deal and random Action Cards. Pick your computer opponents.</p><div class="row2"><button type="button" class="b ghost" id="go-full">vs The Colonel</button><button type="button" class="b ghost" id="go-three">3-player cutthroat</button></div><p class="fine">Cutthroat adds Card Shark, who holds Defenses and waits for big moments.</p></div>
-    <div class="choice" id="online"><h2>Play a friend online</h2><p>A full game to 121, head-to-head with a real person, each on your own phone or computer. One of you starts a game and shares the code.</p>
+    <div class="choice" id="online"><h2>Play a friend online</h2><p>A full game to 121 against real people, each on your own phone or computer: head-to-head, or three-player cutthroat. One of you starts a game and shares the code.</p>
+      <div class="seg" id="on-n" role="group" aria-label="Players"><button type="button" data-n="2" class="on">Head-to-head</button><button type="button" data-n="3">3-player cutthroat</button></div>
       <label class="fld"><span>Your name</span><input id="on-name" maxlength="14" autocomplete="nickname" placeholder="e.g. Pete"></label>
       <button type="button" class="b primary" id="go-host">Start an online game</button>
       <div class="joinrow"><input id="on-code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Game code"><button type="button" class="b ghost" id="go-join">Join</button></div>
@@ -794,7 +802,7 @@ class GameOver extends Error { constructor(w) { super('game over'); this.winner 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 function newGame(trial, n, online) {
-  n = trial || online ? 2 : (n === 3 ? 3 : 2);
+  n = trial ? 2 : online ? (online.n === 3 ? 3 : 2) : (n === 3 ? 3 : 2);
   const players = n === 3 ? ['you', 'cpu', 'shark'] : ['you', 'cpu'];
   const per = f => Object.fromEntries(players.map(p => [p, f(p)]));
   const G = {
@@ -804,11 +812,14 @@ function newGame(trial, n, online) {
     peg: null, counting: null, usedShow: per(() => false), summary: [], seen: {},
     stats: { best: per(() => 0), played: per(() => 0), pushes: per(() => 0) }
   };
-  // Online: both phones use the same seed. Seats are dealt in a fixed order ("order"), so the host's
-  // 'you' is the guest's 'cpu' and both phones still deal the same cards to the same person.
+  // Online: every phone uses the same seed and walks the seats in the same fixed order (seat 0 = host).
+  // Each phone sees itself as 'you'; the seats are rotated so play still passes the same way on every screen.
+  // order[seat] = this phone's name for that seat, e.g. seat 1's phone: order = ['shark', 'you', 'cpu'].
   G.rng = online ? seededRandom(online.seed) : Math.random;
   G.online = online || null;
-  G.order = online ? (online.role === 'host' ? ['you', 'cpu'] : ['cpu', 'you']) : players.slice();
+  const mySeat = online ? online.seat : 0;
+  G.order = players.map((_, s) => players[(s - mySeat + n) % n]);
+  G.seatOf = id => (players.indexOf(id) + mySeat) % n;
   let id = 0;
   for (const k in ACTION) for (let i = 0; i < ACTION[k].qty; i++) G.actionDeck.push({ id: 'a' + (id++), key: k });
   shuffle(G.actionDeck, G.rng);
@@ -824,7 +835,7 @@ function newGame(trial, n, online) {
 }
 
 function makeGame(G, ui) {
-  const P = G.players;
+  const P = G.order || G.players;   // canonical seat order (same as players offline)
   const others = p => P.filter(q => q !== p);
   const nextP = p => P[(P.indexOf(p) + 1) % P.length];
   const has = (p, k) => G.action[p].find(c => c.key === k);
@@ -836,28 +847,27 @@ function makeGame(G, ui) {
   const isCpu = p => p !== 'you';
   const ORDER = G.order || P;
   // Who decides for player p: this phone ('you'), the other phone (online 'cpu'), or the computer.
-  const human = p => p === 'you' || (G.online && p === 'cpu');
-  // Online: decisions travel between phones. 'you' on one phone is 'cpu' on the other.
-  const sw = p => p === 'you' ? 'cpu' : p === 'cpu' ? 'you' : p;
+  const human = p => p === 'you' || !!G.online;
+  // Online: decisions travel between phones. Players named inside a move travel as seat numbers.
+  const toS = id => id == null ? null : G.seatOf(id), fromS = s => s == null ? null : G.order[s];
   const WIRE = {
-    split: [v => v && { send: v.send, target: v.target }, (v, p, s) => v && { send: v.send, target: s(v.target) }],
-    boost: [v => v, (v, p, s) => s(v)],
-    target: [v => v, (v, p, s) => s(v)],
-    respond: [v => v && { id: v.card.id, act: v.act, to: v.to || null }, (v, p, s) => v && { card: G.action[p].find(c => c.id === v.id), act: v.act, to: s(v.to) }],
+    split: [v => v && { send: v.send, target: toS(v.target) }, v => v && { send: v.send, target: fromS(v.target) }],
+    boost: [v => toS(v), v => fromS(v)],
+    target: [v => toS(v), v => fromS(v)],
+    respond: [v => v && { id: v.card.id, act: v.act, to: toS(v.to) }, (v, p) => v && { card: G.action[p].find(c => c.id === v.id), act: v.act, to: fromS(v.to) }],
     show: [v => v ? v.id : null, (v, p) => v ? G.action[p].find(c => c.id === v) : null],
     peg: [v => ({ r: v.r, s: v.s }), (v, p) => G.hands[p].find(c => c.r === v.r && c.s === v.s)]
   };
-  const same = x => x;
   async function decide(p, tag, local) {
     if (p === 'you') {
       // Rejoining: my own earlier choices are replayed from the game's move list instead of asked again
-      if (G.online && G.online.net.hasMine && G.online.net.hasMine()) { const v = G.online.net.takeMine(tag); return WIRE[tag] ? WIRE[tag][1](v, p, same) : v; }
+      if (G.online && G.online.net.hasMine && G.online.net.hasMine()) { const v = G.online.net.takeMine(tag); return WIRE[tag] ? WIRE[tag][1](v, p) : v; }
       const v = await local();
       if (G.online) G.online.net.send(tag, WIRE[tag] ? WIRE[tag][0](v) : v);
       return v;
     }
     if (ui.think) ui.think(true, p);
-    try { const v = await G.online.net.recv(tag); return WIRE[tag] ? WIRE[tag][1](v, p, sw) : v; }
+    try { const v = await G.online.net.recv(tag, G.seatOf(p)); return WIRE[tag] ? WIRE[tag][1](v, p) : v; }
     finally { if (ui.think) ui.think(false, p); }
   }
   const think = async (p, ms) => { if (ui.think) ui.think(true, p); await ui.sleep(ms); if (ui.think) ui.think(false, p); };
@@ -1393,82 +1403,115 @@ const NET = (() => {
     throw new Error('Could not find a free game code. Try again.');
   }
 
-  // Moves from the other phone arrive in order; recv() hands them out one at a time.
+  // Moves from the other phones arrive in order, one queue per seat; recv(tag, seat) hands them out one at a time.
   // past = the game's move list so far, when rejoining (replayed to catch this phone up)
-  function channel(code, role, past) {
+  function channel(code, seat, n, past) {
     const base = 'rooms/' + code + '/moves';
-    const queue = [], waiters = [];
+    const queues = {}, waiters = {};
+    for (let s = 0; s < n; s++) { queues[s] = []; waiters[s] = []; }
     const list = past ? Object.values(past) : [];
-    const mine = list.filter(m => m.by === role).sort((a, b) => a.n - b.n);
+    const mine = list.filter(m => m.by === seat).sort((a, b) => a.n - b.n);
     let theirsBacklog = list.length - mine.length;
-    let sent = mine.length, seenRemote = 0;
-    const deliver = m => { if (waiters.length) waiters.shift()(m); else queue.push(m); };
+    let sent = mine.length;
+    const seen = {};
+    const deliver = m => { if (waiters[m.by].length) waiters[m.by].shift()(m); else queues[m.by].push(m); };
     if (local) {
       const pull = () => {
         const moves = LS.get(base) || {};
-        const theirs = Object.keys(moves).filter(k => moves[k].by !== role).sort((a, b) => moves[a].n - moves[b].n);
-        while (seenRemote < theirs.length) deliver(moves[theirs[seenRemote++]]);
+        Object.keys(moves).filter(k => moves[k].by !== seat && !seen[k]).sort((a, b) => moves[a].n - moves[b].n).forEach(k => { seen[k] = 1; deliver(moves[k]); });
       };
       LS.watch(pull); pull();
     } else {
-      db.ref(base).on('child_added', s => { const m = s.val(); if (m.by !== role) deliver(m); });
+      db.ref(base).on('child_added', s => { const m = s.val(); if (m.by !== seat) deliver(m); });
     }
+    const pres = s => 'rooms/' + code + '/presence/s' + s;
     return {
       send(tag, v) {
-        const m = { by: role, n: ++sent, tag, v: JSON.stringify(v === undefined ? null : v) };
-        if (local) LS.set(base + '/' + role + '-' + String(m.n).padStart(5, '0'), m);
+        const m = { by: seat, n: ++sent, tag, v: JSON.stringify(v === undefined ? null : v) };
+        if (local) LS.set(base + '/s' + seat + '-' + String(m.n).padStart(5, '0'), m);
         else db.ref(base).push(m);
       },
       hasMine() { return mine.length > 0; },
       takeMine(tag) { const m = mine.shift(); if (m.tag !== tag) throw new Error(`Out of sync: expected ${tag}, got ${m.tag}`); return JSON.parse(m.v); },
       // true while this phone is still catching up on moves made before it came back
       replaying() { return mine.length > 0 || theirsBacklog > 0; },
-      recv(tag) {
+      recv(tag, from) {
         return new Promise((res, rej) => {
           const take = m => { if (theirsBacklog > 0) theirsBacklog--; if (m.tag !== tag) rej(new Error(`Out of sync: expected ${tag}, got ${m.tag}`)); else res(JSON.parse(m.v)); };
-          if (queue.length) take(queue.shift()); else waiters.push(take);
+          if (queues[from].length) take(queues[from].shift()); else waiters[from].push(take);
         });
       },
-      // cb('here' | 'away' | 'left') for the other player
-      onPresence(cb) { let was = false; watchValue('rooms/' + code + '/presence/' + (role === 'host' ? 'guest' : 'host'), v => { if (v === 'left') cb('left'); else if (v) { if (was) cb('here'); was = true; } else if (was) cb('away'); }); },
-      leave() { if (!local) db.ref('rooms/' + code + '/presence/' + role).onDisconnect().cancel(); return set('rooms/' + code + '/presence/' + role, 'left'); }
+      // cb(seat, 'here' | 'away' | 'left') for each other player
+      onPresence(cb) {
+        for (let s = 0; s < n; s++) {
+          if (s === seat) continue;
+          let was = false;
+          watchValue(pres(s), v => { if (v === 'left') cb(s, 'left'); else if (v) { if (was) cb(s, 'here'); was = true; } else if (was) cb(s, 'away'); });
+        }
+      },
+      leave() { if (!local) db.ref(pres(seat)).onDisconnect().cancel(); return set(pres(seat), 'left'); }
     };
+  }
+
+  // Seats are stored as s0 (host), s1, s2 so the database never turns them into a list.
+  const seatsOf = room => { const out = []; for (let s = 0; s < (room.n || 2); s++) out.push(room.players && room.players['s' + s] || null); return out; };
+  function claimSeat(code, me) {
+    const path = 'rooms/' + code + '/players';
+    const pick = players => { players = players || {}; for (let s = 1; s < 3; s++) if (!players['s' + s]) return s; return -1; };
+    if (local) {
+      const room = LS.get('rooms/' + code) || {}; const s = pick(room.players);
+      if (s < 0 || s >= (room.n || 2)) return Promise.resolve(-1);
+      LS.set(path + '/s' + s, me); return Promise.resolve(s);
+    }
+    // a transaction, so two friends joining at the same moment never get the same seat
+    let got = -1;
+    return db.ref('rooms/' + code).transaction(room => {
+      if (!room) return room;
+      room.players = room.players || {};
+      got = -1;
+      for (let s = 1; s < (room.n || 2); s++) if (!room.players['s' + s]) { got = s; break; }
+      if (got < 0) return; // full: abort
+      room.players['s' + got] = me;
+      return room;
+    }).then(r => r.committed ? got : -1);
   }
 
   return {
     available: true,
-    async create(name, rules, classic) {
+    seatsOf,
+    // n = 2 (head-to-head) or 3 (cutthroat)
+    async create(name, rules, classic, n) {
       await init();
       const code = await newCode();
       const seed = Math.floor(Math.random() * 4294967295);
-      await set('rooms/' + code, { status: 'waiting', created: Date.now(), rules, classic: !!classic, seed, host: { uid, name } });
-      presence('rooms/' + code + '/presence/host');
-      return { code, seed };
+      await set('rooms/' + code, { status: 'waiting', created: Date.now(), n: n === 3 ? 3 : 2, rules, classic: !!classic, seed, players: { s0: { uid, name } } });
+      presence('rooms/' + code + '/presence/s0');
+      return { code, seed, n: n === 3 ? 3 : 2 };
     },
-    waitForGuest(code, cb) { watchValue('rooms/' + code + '/guest', g => { if (g) cb(g); }); },
+    // cb(players) whenever someone joins (watches only the player list, not the moves)
+    watchPlayers(code, cb) { watchValue('rooms/' + code + '/players', p => { if (p) cb(p); }); },
     async join(code, name) {
       await init();
       code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (code.length !== 4) throw new Error('Game codes are 4 letters or numbers.');
       const room = await get('rooms/' + code);
-      if (!room || !room.host) throw new Error('No game with that code. Check it with your friend.');
-      if (room.guest && room.guest.uid !== uid) throw new Error('That game already has two players.');
-      await set('rooms/' + code + '/guest', { uid, name });
-      await set('rooms/' + code + '/status', 'playing');
-      presence('rooms/' + code + '/presence/guest');
-      return Object.assign({ code }, room);
+      if (!room || !room.players) throw new Error('No game with that code. Check it with your friend.');
+      const seat = await claimSeat(code, { uid, name });
+      if (seat < 0) throw new Error(`That game already has ${room.n || 2} players.`);
+      presence('rooms/' + code + '/presence/s' + seat);
+      return Object.assign({ code, seat }, await get('rooms/' + code));
     },
     channel,
-    // Say no to rejoining: tell the other player this game is over
-    async abandon(code, role) { await init(); return set('rooms/' + code + '/presence/' + role, 'left'); },
+    // Say no to rejoining: tell the others this game is over
+    async abandon(code, seat) { await init(); return set('rooms/' + code + '/presence/s' + seat, 'left'); },
     // Come back to a game this phone was in (after the page closed or reloaded)
-    async rejoin(code, role) {
+    async rejoin(code, seat) {
       await init();
       const room = await get('rooms/' + code);
-      if (!room || !room.guest) throw new Error('That game isn\u2019t available any more.');
+      if (!room || !room.players) throw new Error('That game isn\u2019t available any more.');
       const p = room.presence || {};
-      if (p.host === 'left' || p.guest === 'left') throw new Error('That game has ended.');
-      presence('rooms/' + code + '/presence/' + role);
+      if (Object.values(p).includes('left')) throw new Error('That game has ended.');
+      presence('rooms/' + code + '/presence/s' + seat);
       return room;
     }
   };
@@ -1490,7 +1533,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   delete settings.coach;
   const coachOn = () => settings.coachOn || (G && G.trial);
   // Analytics (Umami, cookie-free). The script only reports on combatcribbage.com, so testing elsewhere isn't counted.
-  const MODE = () => !G ? 'none' : G.trial ? 'trial' : G.online ? 'online' : G.n === 3 ? 'cutthroat' : 'vs-colonel';
+  const MODE = () => !G ? 'none' : G.trial ? 'trial' : G.online ? (G.n === 3 ? 'online3' : 'online') : G.n === 3 ? 'cutthroat' : 'vs-colonel';
   function track(name, data) { try { if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, data); } catch (e) { /* never let analytics break the game */ } }
   function trackQuit(how) { if (G && !G.ended && G.phase !== 'start') { G.ended = true; track('game-quit', { mode: MODE(), hand: G.handNo, how }); } }
   window.addEventListener('pagehide', () => trackQuit('closed'));
@@ -1951,13 +1994,28 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     $('#mx').onclick = () => { settings.classic = $('#st-game').value === 'classic'; syncClassic(); settings.push = $('#st-push').value; settings.split = $('#st-split').value; settings.coachOn = $('#st-coach').checked; syncCoach(); settings.speed = $('#st-speed').value; settings.auto = $('#st-auto').value; store('settings', settings); m.hidden = true; };
   }
 
-  // Online: the other player sits in the 'cpu' seat, under their own name.
-  function setOpponentName(nm) {
-    NAME.cpu = nm || 'The Colonel'; OBJ.cpu = NAME.cpu; SHORT.cpu = nm || 'Colonel'; POSS.cpu = NAME.cpu + '\u2019s';
+  // Online: friends sit in the 'cpu' and 'shark' seats, under their own names.
+  const DEF_NAMES = { cpu: ['The Colonel', 'Colonel'], shark: ['Card Shark', 'Shark'] };
+  function setNames(names) {
+    for (const id of ['cpu', 'shark']) {
+      const nm = names && names[id];
+      NAME[id] = nm || DEF_NAMES[id][0]; OBJ[id] = NAME[id]; SHORT[id] = nm || DEF_NAMES[id][1]; POSS[id] = NAME[id] + '\u2019s';
+    }
+  }
+  // This phone's name for each seat: seat 'seat' is 'you', the next is 'cpu', then 'shark'
+  const localId = (s, seat, n) => ['you', 'cpu', 'shark'][(s - seat + n) % n];
+  function namesFor(room, seat) {
+    const n = room.n || 2, out = {}; NET.seatsOf(room).forEach((p, s) => { if (s !== seat) out[localId(s, seat, n)] = p ? p.name : 'Friend'; });
+    return out;
+  }
+  const friendList = names => { const v = Object.values(names); return v.length > 1 ? v.slice(0, -1).join(', ') + ' and ' + v[v.length - 1] : v[0] || 'your friend'; };
+  function onlineGame(room, seat, extra) {
+    const n = room.n || 2;
+    return Object.assign({ seat, n, seed: room.seed, rules: room.rules, classic: !!room.classic, names: namesFor(room, seat), code: room.code }, extra);
   }
   async function startGame(trial, n, online) {
     $('#start').hidden = true; $('#game').hidden = false; $('#modal').hidden = true;
-    setOpponentName(online ? online.them : null);
+    setNames(online ? online.names : null);
     G = newGame(trial, n, online);
     // Classic cribbage (Settings): no Action Cards and no pushing. The demo hand always plays Combat Cribbage.
     G.classic = !trial && !!(online ? online.classic : settings.classic);
@@ -1970,7 +2028,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     lastN = G.n;
     G.pushKey = G.classic ? 'none' : online && PUSH_RULES[online.rules] ? online.rules : PUSH_RULES[settings.push] ? settings.push : 'perHand';
     const pr = PUSH_RULES[G.pushKey];
-    if (online) store('online', { code: online.code, role: online.role, them: online.them, t: Date.now() });
+    if (online) store('online', { code: online.code, seat: online.seat, them: friendList(online.names), t: Date.now() });
     if (!(online && online.resume)) track('game-start', { mode: MODE(), push: G.classic ? 'classic' : G.pushKey });
     G.rules = Object.assign({}, pr.rules); if (G.rules.push === 'tokens') G.tokens = Object.fromEntries(G.players.map(p => [p, G.rules.n]));
     game = makeGame(G, ui); logLines = []; seen = {}; ui.log(trial ? 'Demo hand: you deal first' : `New ${online ? 'online game vs ' + NAME.cpu : 'game'}${G.n === 3 ? ' (3-player cutthroat)' : ''}: ${G.dealer === 'you' ? 'you deal' : NAME[G.dealer] + ' deals'} first`); ui.log(G.classic ? 'Classic cribbage: no Action Cards, no pushing' : `Pushing rule: ${pr.label}`);
@@ -1978,19 +2036,23 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     for (const p of G.players) B[p] = { front: 0, back: 0 };
     boardObserver.observe($('#btrack')); drawBoard();
     render();
-    if (online) online.net.onPresence(st => {
-      if (G.phase === 'over' || G.ended) return;
-      const bar = $('#away');
-      if (st === 'away') {
-        bar.innerHTML = `<span><i></i><i></i><i></i> ${esc(NAME.cpu)} dropped off. Waiting for them to come back\u2026</span><button type="button" id="aw-x">End game</button>`;
+    if (online) {
+      const away = new Set();
+      online.net.onPresence((s, st) => {
+        if (G.phase === 'over' || G.ended) return;
+        const who = G.order[s], bar = $('#away');
+        if (st === 'left') {
+          bar.hidden = true; G.ended = true; track('online-left', { hand: G.handNo, players: G.n });
+          const m = $('#modal'); m.innerHTML = `<div class="mbox"><h2>${esc(NAME[who])} left the game</h2><p>They quit, so this game is over${G.n === 3 ? ' for everyone' : ''}.</p>${btn('Back to start', 'id="mx"', 'primary')}</div>`; m.hidden = false; $('#mx').onclick = backToStart;
+          return;
+        }
+        if (st === 'away') { away.add(who); track('online-away', { hand: G.handNo }); } else away.delete(who);
+        if (!away.size) { bar.hidden = true; return; }
+        const names = [...away].map(p => esc(NAME[p]));
+        bar.innerHTML = `<span><i></i><i></i><i></i> ${names.join(' and ')} dropped off. Waiting for ${away.size > 1 ? 'them' : 'them'} to come back\u2026</span><button type="button" id="aw-x">End game</button>`;
         bar.hidden = false; $('#aw-x').onclick = () => { trackQuit('ended-waiting'); backToStart(); };
-        track('online-away', { hand: G.handNo });
-      } else if (st === 'here') bar.hidden = true;
-      else {
-        bar.hidden = true; G.ended = true; track('online-left', { hand: G.handNo });
-        const m = $('#modal'); m.innerHTML = `<div class="mbox"><h2>${esc(NAME.cpu)} left the game</h2><p>They quit this game.</p>${btn('Back to start', 'id="mx"', 'primary')}</div>`; m.hidden = false; $('#mx').onclick = backToStart;
-      }
-    });
+      });
+    }
     try {
       for (;;) {
         await game.playHand();
@@ -2063,20 +2125,38 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   if (roomParam) { $('#on-code').value = roomParam.toUpperCase().slice(0, 4); setTimeout(() => $('#online').scrollIntoView({ block: 'center' }), 50); onMsg('Add your name, then tap Join.'); }
   function needName() { const n = myName(); if (!n) { onMsg('Add your name first, so your friend knows who they\u2019re playing.', true); $('#on-name').focus(); } return n; }
   function busy(on) { ['#go-host', '#go-join'].forEach(s => { $(s).disabled = on; }); }
+  // Head-to-head or 3-player cutthroat
+  let onN = 2;
+  document.querySelectorAll('#on-n button').forEach(b => { b.onclick = () => { onN = +b.dataset.n; document.querySelectorAll('#on-n button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  // The waiting room: shows who's in, and starts the game on every phone once all seats are filled
+  function lobby(room, seat, host) {
+    const n = room.n || 2;
+    const link = location.origin + location.pathname + '?room=' + room.code + (location.search.includes('net=local') ? '&net=local' : '');
+    const m = $('#modal');
+    const draw = r => {
+      const seats = NET.seatsOf(r), missing = seats.filter(p => !p).length;
+      const rows = seats.map((p, s) => `<li class="${p ? 'in' : ''}">${p ? `${esc(p.name)}${s === seat ? ' (you)' : ''}${s === 0 ? ' \u00b7 host' : ''}` : 'Waiting\u2026'}</li>`).join('');
+      m.innerHTML = `<div class="mbox lobby"><h2>${host ? 'Your game code' : 'You\u2019re in!'}</h2><div class="code">${room.code}</div><p>${n === 3 ? '3-player cutthroat' : 'Head-to-head'}${r.classic ? ' \u00b7 Classic cribbage' : ''}. ${host ? `Send ${n === 3 ? 'two friends' : 'your friend'} this code or the link.` : 'Share the code if someone\u2019s still missing.'} The game starts once everyone has joined.</p><ul class="who">${rows}</ul>${btn('Share the link', 'id="sh"', host ? 'primary' : 'ghost')}${missing ? `<div class="wait"><i></i><i></i><i></i> Waiting for ${missing} more\u2026</div>` : ''}${btn('Cancel', 'id="mx"', 'ghost')}</div>`;
+      m.hidden = false;
+      $('#sh').onclick = async () => { try { if (navigator.share) await navigator.share({ title: 'Combat Cribbage', text: `Play me in Combat Cribbage. Game code ${room.code}`, url: link }); else { await navigator.clipboard.writeText(link); $('#sh').textContent = 'Link copied'; } } catch (e) { /* share sheet closed */ } };
+      $('#mx').onclick = () => { NET.abandon(room.code, seat).catch(() => {}); backToStart(); };
+      return missing;
+    };
+    draw(room);
+    NET.watchPlayers(room.code, players => {
+      if (G) return;
+      const r = Object.assign({}, room, { players });
+      if (draw(r) === 0) startGame(false, n, onlineGame(r, seat, { net: NET.channel(room.code, seat, n) }));
+    });
+  }
   $('#go-host').onclick = async () => {
     const name = needName(); if (!name) return;
     busy(true); onMsg('Setting up a game\u2026');
     try {
       const pushKey = PUSH_RULES[settings.push] ? settings.push : 'perHand';
-      const room = await NET.create(name, pushKey, !!settings.classic);
-      const link = location.origin + location.pathname + '?room=' + room.code + (location.search.includes('net=local') ? '&net=local' : '');
-      const m = $('#modal');
-      m.innerHTML = `<div class="mbox lobby"><h2>Your game code</h2><div class="code">${room.code}</div><p>Send your friend this code or the link. The game starts as soon as they join.</p>${btn('Share the link', 'id="sh"', 'primary')}<div class="wait"><i></i><i></i><i></i> Waiting for your friend\u2026</div>${btn('Cancel', 'id="mx"', 'ghost')}</div>`;
-      m.hidden = false; onMsg('');
-      $('#sh').onclick = async () => { try { if (navigator.share) await navigator.share({ title: 'Combat Cribbage', text: `Play me in Combat Cribbage. Game code ${room.code}`, url: link }); else { await navigator.clipboard.writeText(link); $('#sh').textContent = 'Link copied'; } } catch (e) { /* share sheet closed */ } };
-      $('#mx').onclick = backToStart;
-      track('online-host');
-      NET.waitForGuest(room.code, g => { if (G) return; startGame(false, 2, { role: 'host', seed: room.seed, rules: pushKey, classic: !!settings.classic, them: g.name, code: room.code, net: NET.channel(room.code, 'host') }); });
+      const room = await NET.create(name, pushKey, !!settings.classic, onN);
+      onMsg(''); track('online-host', { players: onN });
+      lobby({ code: room.code, n: room.n, seed: room.seed, rules: pushKey, classic: !!settings.classic, players: { s0: { name } } }, 0, true);
     } catch (e) { busy(false); onMsg(e.message || 'Could not reach the game server. Check your connection.', true); }
   };
   $('#go-join').onclick = async () => {
@@ -2084,8 +2164,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     busy(true); onMsg('Joining\u2026');
     try {
       const room = await NET.join($('#on-code').value, name);
-      track('online-join');
-      startGame(false, 2, { role: 'guest', seed: room.seed, rules: room.rules, classic: !!room.classic, them: room.host.name, code: room.code, net: NET.channel(room.code, 'guest') });
+      onMsg(''); track('online-join', { players: room.n || 2 });
+      lobby(room, room.seat, false);
     } catch (e) { busy(false); onMsg(e.message || 'Could not reach the game server. Check your connection.', true); }
   };
   $('#on-code').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go-join').click(); });
@@ -2096,14 +2176,14 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     const box = $('#rejoin');
     box.innerHTML = `<h2>Your game with ${esc(r.them || 'your friend')}</h2><p>Pick up right where you left off.</p><div class="row2">${btn('No thanks', 'id="rj-no"', 'ghost')}${btn('Rejoin', 'id="rj-go"', 'primary')}</div><p class="fine" id="rj-msg"></p>`;
     box.hidden = false;
-    $('#rj-no').onclick = () => { store('online', null); box.hidden = true; NET.abandon(r.code, r.role).catch(() => {}); };
+    if (typeof r.seat !== 'number') { store('online', null); return; }
+    $('#rj-no').onclick = () => { store('online', null); box.hidden = true; NET.abandon(r.code, r.seat).catch(() => {}); };
     $('#rj-go').onclick = async () => {
       $('#rj-go').disabled = true; $('#rj-msg').textContent = 'Reconnecting\u2026';
       try {
-        const room = await NET.rejoin(r.code, r.role);
-        const them = r.role === 'host' ? room.guest.name : room.host.name;
+        const room = await NET.rejoin(r.code, r.seat); room.code = r.code;
         track('online-rejoin');
-        startGame(false, 2, { role: r.role, seed: room.seed, rules: room.rules, classic: !!room.classic, them, code: r.code, resume: true, net: NET.channel(r.code, r.role, room.moves || {}) });
+        startGame(false, room.n || 2, onlineGame(room, r.seat, { resume: true, net: NET.channel(r.code, r.seat, room.n || 2, room.moves || {}) }));
       } catch (e) { store('online', null); $('#rj-msg').textContent = e.message || 'Could not reach the game server.'; $('#rj-go').disabled = false; }
     };
   })();
