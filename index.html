@@ -792,8 +792,8 @@ const SHORT = { you: 'You', cpu: 'Colonel', shark: 'Shark' };
 const POSS = { you: 'your', cpu: 'The Colonel’s', shark: 'Card Shark’s' };
 
 const PUSH_RULES = {
-  perHand: { label: 'One push per hand', rules: { push: 'perHand' }, text: 'Once per hand, send up to half of a score at one opponent.' },
   tokens5: { label: '5 pushes per game', rules: { push: 'tokens', n: 5 }, text: 'You get 5 pushes for the whole game. Each sends up to half of a score.' },
+  perHand: { label: 'One push per hand', rules: { push: 'perHand' }, text: 'Once per hand, send up to half of a score at one opponent.' },
   tokens3: { label: '3 pushes per game', rules: { push: 'tokens', n: 3 }, text: 'You get 3 pushes for the whole game. Each sends up to half of a score.' },
   any: { label: 'Up to half, any score (original)', rules: { push: 'any' }, text: 'Every score, send up to half of it. Expect very long games.' },
   none: { label: 'No pushing (Classic Scoring)', rules: { push: 'none' }, text: 'All points go to you. Action Cards only.' }
@@ -1530,7 +1530,9 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const TYPE_COLOR = { Boost: '#2f7d4f', Upgrade: '#b07d14', Attack: '#b5301f', Defense: '#2f5fb3', Special: '#5a3fb0' };
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('cc.' + k)); localStorage.setItem('cc.' + k, JSON.stringify(v)); } catch (e) { return null; } };
-  const settings = Object.assign({ split: 'big', speed: 'relaxed', push: 'perHand', auto: 'normal' }, store('settings') || {});
+  const settings = Object.assign({ split: 'big', speed: 'relaxed', push: 'tokens5', auto: 'normal' }, store('settings') || {});
+  // Dec 10: the default pushing rule became 5 pushes per game. Move everyone over once; they can still pick another rule.
+  if (!settings.push5) { settings.push = 'tokens5'; settings.push5 = true; store('settings', settings); }
   // Dec 8: new default for pushing choices. Small scores (4 or less) are kept automatically so your push
   // is saved for a hand or crib worth deciding on; 5 or more always asks. Older saved choices are reset once.
   if (!settings.splitV) { settings.split = 'big'; settings.splitV = 1; store('settings', settings); }
@@ -1994,9 +1996,9 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
   function showSettings() {
     const m = $('#modal');
-    m.innerHTML = `<div class="mbox"><h2>Settings</h2><label class="set">Game (from your next game)<select id="st-game"><option value="combat">Combat Cribbage</option><option value="classic">Classic cribbage (old school)</option></select></label><p class="fine" id="st-game-t"></p><div id="st-combat"><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points, keep smaller scores (recommended)</option><option value="ask">Ask me every time</option><option value="keep">Always keep the points</option><option value="max">Always send the most I can</option></select></label><label class="set">Pushing (from your next game)<select id="st-push">${Object.keys(PUSH_RULES).map(k => `<option value="${k}">${PUSH_RULES[k].label}${k === 'perHand' ? ' (recommended)' : ''}</option>`).join('')}</select></label><p class="fine" id="st-push-t"></p></div><label class="chk"><input type="checkbox" id="st-coach"> Coach tips</label><label class="set">Auto-continue<select id="st-auto"><option value="normal">On: info steps move on after a moment</option><option value="slow">Slow: more time to read</option><option value="off">Off: tap every step</option></select></label><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed: easy to follow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
+    m.innerHTML = `<div class="mbox"><h2>Settings</h2><label class="set">Game (from your next game)<select id="st-game"><option value="combat">Combat Cribbage</option><option value="classic">Classic cribbage (old school)</option></select></label><p class="fine" id="st-game-t"></p><div id="st-combat"><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points, keep smaller scores (recommended)</option><option value="ask">Ask me every time</option><option value="keep">Always keep the points</option><option value="max">Always send the most I can</option></select></label><label class="set">Pushing (from your next game)<select id="st-push">${Object.keys(PUSH_RULES).map(k => `<option value="${k}">${PUSH_RULES[k].label}${k === 'tokens5' ? ' (recommended)' : ''}</option>`).join('')}</select></label><p class="fine" id="st-push-t"></p></div><label class="chk"><input type="checkbox" id="st-coach"> Coach tips</label><label class="set">Auto-continue<select id="st-auto"><option value="normal">On: info steps move on after a moment</option><option value="slow">Slow: more time to read</option><option value="off">Off: tap every step</option></select></label><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed: easy to follow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
     m.hidden = false;
-    $('#st-game').value = settings.classic ? 'classic' : 'combat'; const gt = () => { const c = $('#st-game').value === 'classic'; $('#st-game-t').textContent = c ? 'Straight cribbage to 121: no Action Cards and no pushing.' : 'Cribbage plus Action Cards and pushing.'; $('#st-combat').hidden = c; }; gt(); $('#st-game').onchange = gt; $('#st-push').value = PUSH_RULES[settings.push] ? settings.push : 'perHand'; const pt = () => { $('#st-push-t').textContent = PUSH_RULES[$('#st-push').value].text; }; pt(); $('#st-push').onchange = pt; $('#st-split').value = settings.split; $('#st-coach').checked = settings.coachOn; $('#st-speed').value = settings.speed || 'relaxed'; $('#st-auto').value = settings.auto || 'normal';
+    $('#st-game').value = settings.classic ? 'classic' : 'combat'; const gt = () => { const c = $('#st-game').value === 'classic'; $('#st-game-t').textContent = c ? 'Straight cribbage to 121: no Action Cards and no pushing.' : 'Cribbage plus Action Cards and pushing.'; $('#st-combat').hidden = c; }; gt(); $('#st-game').onchange = gt; $('#st-push').value = PUSH_RULES[settings.push] ? settings.push : 'tokens5'; const pt = () => { $('#st-push-t').textContent = PUSH_RULES[$('#st-push').value].text; }; pt(); $('#st-push').onchange = pt; $('#st-split').value = settings.split; $('#st-coach').checked = settings.coachOn; $('#st-speed').value = settings.speed || 'relaxed'; $('#st-auto').value = settings.auto || 'normal';
     $('#mx').onclick = () => { settings.classic = $('#st-game').value === 'classic'; syncClassic(); settings.push = $('#st-push').value; settings.split = $('#st-split').value; settings.coachOn = $('#st-coach').checked; syncCoach(); settings.speed = $('#st-speed').value; settings.auto = $('#st-auto').value; store('settings', settings); m.hidden = true; };
   }
 
@@ -2032,7 +2034,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     $('#opp').className = 'n' + G.n;
     $('#opp').innerHTML = G.players.map(p => `<div class="sc ${p}" id="sc-${p}" role="group"><div class="l1"><i class="dot"></i><b>${p === 'you' ? 'You' : SHORT[p]}</b><span class="crib">crib</span><em id="bs-${p}"><span class="v">0</span></em></div><div class="sub"></div></div>`).join('');
     lastN = G.n;
-    G.pushKey = G.classic ? 'none' : online && PUSH_RULES[online.rules] ? online.rules : PUSH_RULES[settings.push] ? settings.push : 'perHand';
+    G.pushKey = G.classic ? 'none' : online && PUSH_RULES[online.rules] ? online.rules : PUSH_RULES[settings.push] ? settings.push : 'tokens5';
     const pr = PUSH_RULES[G.pushKey];
     if (online) store('online', { code: online.code, seat: online.seat, them: friendList(online.names), t: Date.now() });
     if (!(online && online.resume)) track('game-start', { mode: MODE(), push: G.classic ? 'classic' : G.pushKey });
@@ -2159,7 +2161,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     const name = needName(); if (!name) return;
     busy(true); onMsg('Setting up a game\u2026');
     try {
-      const pushKey = PUSH_RULES[settings.push] ? settings.push : 'perHand';
+      const pushKey = PUSH_RULES[settings.push] ? settings.push : 'tokens5';
       const room = await NET.create(name, pushKey, !!settings.classic, onN);
       onMsg(''); track('online-host', { players: onN });
       lobby({ code: room.code, n: room.n, seed: room.seed, rules: pushKey, classic: !!settings.classic, players: { s0: { name } } }, 0, true);
