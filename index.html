@@ -474,6 +474,8 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 .sc .pd i{width:7px;height:7px;border-radius:50%;border:1.5px solid #f2c75c;box-sizing:border-box;transition:background .3s}
 .sc .pd i.on{background:#f2c75c}
 #opp.n3 .sc .pd span{display:none}
+.classic-note{margin:0;padding:9px 12px;border-radius:12px;background:rgba(242,199,92,.14);border:1px solid rgba(242,199,92,.45);color:#f3e7c4;font:600 13px var(--nar);line-height:1.35}
+.classic-note button{background:none;border:0;color:#f2c75c;font:700 13px var(--nar);text-decoration:underline;padding:0;cursor:pointer}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
@@ -483,6 +485,7 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
     <h1>Deal me in.</h1>
     <p>Cribbage, with a deck that fights back. Play a friend online, take on The Colonel one-on-one, or add Card Shark for three-player cutthroat.</p>
     <div class="choice" id="rejoin" hidden></div>
+    <p class="classic-note" id="classic-note" hidden>Classic cribbage is on: no Action Cards, no pushing. <button type="button" id="classic-off">Switch back</button></p>
     <div class="demorow"><div class="choice demo"><h2>New here?</h2><p>One coached hand that shows off the game.</p><button type="button" class="b primary" id="go-trial">Start the demo</button></div>
       <div class="side"><button type="button" class="sidebtn" id="go-rules">How to play</button><button type="button" class="sidebtn" id="go-cards">Action Cards</button></div></div>
     <div class="choice"><h2>Play the computer</h2><p>A full game to 121 with a random deal and random Action Cards. Pick your computer opponents.</p><div class="row2"><button type="button" class="b ghost" id="go-full">vs The Colonel</button><button type="button" class="b ghost" id="go-three">3-player cutthroat</button></div><p class="fine">Cutthroat adds Card Shark, who holds Defenses and waits for big moments.</p></div>
@@ -1434,11 +1437,11 @@ const NET = (() => {
 
   return {
     available: true,
-    async create(name, rules) {
+    async create(name, rules, classic) {
       await init();
       const code = await newCode();
       const seed = Math.floor(Math.random() * 4294967295);
-      await set('rooms/' + code, { status: 'waiting', created: Date.now(), rules, seed, host: { uid, name } });
+      await set('rooms/' + code, { status: 'waiting', created: Date.now(), rules, classic: !!classic, seed, host: { uid, name } });
       presence('rooms/' + code + '/presence/host');
       return { code, seed };
     },
@@ -1517,7 +1520,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       c.classList.toggle('dealer', G.dealer === p);
       c.classList.toggle('thinking', thinkingWho === p);
       const n = G.action[p].length, h = p === 'you' ? 0 : held(p);
-      c.querySelector('.sub').innerHTML = `${h ? `<span class="pips" title="${h} card${h === 1 ? '' : 's'} in hand">${'<i></i>'.repeat(h)}</span>` : ''}${G.n === 3 ? `<span class="acn" title="${n} Action Card${n === 1 ? '' : 's'}"><i></i>${n}</span>` : `<span title="Action Cards">${n} Action Card${n === 1 ? '' : 's'}</span>`}`;
+      c.querySelector('.sub').innerHTML = `${h ? `<span class="pips" title="${h} card${h === 1 ? '' : 's'} in hand">${'<i></i>'.repeat(h)}</span>` : ''}${G.classic ? '' : G.n === 3 ? `<span class="acn" title="${n} Action Card${n === 1 ? '' : 's'}"><i></i>${n}</span>` : `<span title="Action Cards">${n} Action Card${n === 1 ? '' : 's'}</span>`}`;
       // Push-limit games: filled dots = pushes left, empty = used
       const tok = G.rules.push === 'tokens';
       let pd = c.querySelector('.pd');
@@ -1535,7 +1538,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     const counting = G.phase === 'count' || G.phase === 'handover';
     $('#hand').hidden = counting && UIS.mode !== 'wild';
     $('#hand').innerHTML = handHTML();
-    $('#tray').innerHTML = G.action.you.length ? `<div class="tray-h">Your Action Cards</div><div class="acts">${G.action.you.map(a => actHTML(a, '', `data-info="${a.id}"`)).join('')}</div>` : '<div class="tray-h">No Action Cards left</div>';
+    $('#tray').innerHTML = G.action.you.length ? `<div class="tray-h">Your Action Cards</div><div class="acts">${G.action.you.map(a => actHTML(a, '', `data-info="${a.id}"`)).join('')}</div>` : G.classic ? '' : '<div class="tray-h">No Action Cards left</div>';
   }
 
   function tableHTML() {
@@ -1942,10 +1945,10 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
   function showSettings() {
     const m = $('#modal');
-    m.innerHTML = `<div class="mbox"><h2>Settings</h2><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points, keep smaller scores (recommended)</option><option value="ask">Ask me every time</option><option value="keep">Always keep the points</option><option value="max">Always send the most I can</option></select></label><label class="set">Pushing (from your next game)<select id="st-push">${Object.keys(PUSH_RULES).map(k => `<option value="${k}">${PUSH_RULES[k].label}${k === 'perHand' ? ' (recommended)' : ''}</option>`).join('')}</select></label><p class="fine" id="st-push-t"></p><label class="chk"><input type="checkbox" id="st-coach"> Coach tips</label><label class="set">Auto-continue<select id="st-auto"><option value="normal">On: info steps move on after a moment</option><option value="slow">Slow: more time to read</option><option value="off">Off: tap every step</option></select></label><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed: easy to follow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
+    m.innerHTML = `<div class="mbox"><h2>Settings</h2><label class="set">Game (from your next game)<select id="st-game"><option value="combat">Combat Cribbage</option><option value="classic">Classic cribbage (old school)</option></select></label><p class="fine" id="st-game-t"></p><div id="st-combat"><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points, keep smaller scores (recommended)</option><option value="ask">Ask me every time</option><option value="keep">Always keep the points</option><option value="max">Always send the most I can</option></select></label><label class="set">Pushing (from your next game)<select id="st-push">${Object.keys(PUSH_RULES).map(k => `<option value="${k}">${PUSH_RULES[k].label}${k === 'perHand' ? ' (recommended)' : ''}</option>`).join('')}</select></label><p class="fine" id="st-push-t"></p></div><label class="chk"><input type="checkbox" id="st-coach"> Coach tips</label><label class="set">Auto-continue<select id="st-auto"><option value="normal">On: info steps move on after a moment</option><option value="slow">Slow: more time to read</option><option value="off">Off: tap every step</option></select></label><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed: easy to follow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
     m.hidden = false;
-    $('#st-push').value = PUSH_RULES[settings.push] ? settings.push : 'perHand'; const pt = () => { $('#st-push-t').textContent = PUSH_RULES[$('#st-push').value].text; }; pt(); $('#st-push').onchange = pt; $('#st-split').value = settings.split; $('#st-coach').checked = settings.coachOn; $('#st-speed').value = settings.speed || 'relaxed'; $('#st-auto').value = settings.auto || 'normal';
-    $('#mx').onclick = () => { settings.push = $('#st-push').value; settings.split = $('#st-split').value; settings.coachOn = $('#st-coach').checked; syncCoach(); settings.speed = $('#st-speed').value; settings.auto = $('#st-auto').value; store('settings', settings); m.hidden = true; };
+    $('#st-game').value = settings.classic ? 'classic' : 'combat'; const gt = () => { const c = $('#st-game').value === 'classic'; $('#st-game-t').textContent = c ? 'Straight cribbage to 121: no Action Cards and no pushing.' : 'Cribbage plus Action Cards and pushing.'; $('#st-combat').hidden = c; }; gt(); $('#st-game').onchange = gt; $('#st-push').value = PUSH_RULES[settings.push] ? settings.push : 'perHand'; const pt = () => { $('#st-push-t').textContent = PUSH_RULES[$('#st-push').value].text; }; pt(); $('#st-push').onchange = pt; $('#st-split').value = settings.split; $('#st-coach').checked = settings.coachOn; $('#st-speed').value = settings.speed || 'relaxed'; $('#st-auto').value = settings.auto || 'normal';
+    $('#mx').onclick = () => { settings.classic = $('#st-game').value === 'classic'; syncClassic(); settings.push = $('#st-push').value; settings.split = $('#st-split').value; settings.coachOn = $('#st-coach').checked; syncCoach(); settings.speed = $('#st-speed').value; settings.auto = $('#st-auto').value; store('settings', settings); m.hidden = true; };
   }
 
   // Online: the other player sits in the 'cpu' seat, under their own name.
@@ -1956,18 +1959,21 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     $('#start').hidden = true; $('#game').hidden = false; $('#modal').hidden = true;
     setOpponentName(online ? online.them : null);
     G = newGame(trial, n, online);
+    // Classic cribbage (Settings): no Action Cards and no pushing. The demo hand always plays Combat Cribbage.
+    G.classic = !trial && !!(online ? online.classic : settings.classic);
+    if (G.classic) { for (const p of G.players) G.action[p] = []; G.actionDeck = []; }
     $('#game').style.setProperty('--bw', G.n === 3 ? '94px' : '72px');
     $('#game').classList.toggle('three', G.n === 3);
     $('.bscore').innerHTML = '';
     $('#opp').className = 'n' + G.n;
     $('#opp').innerHTML = G.players.map(p => `<div class="sc ${p}" id="sc-${p}" role="group"><div class="l1"><i class="dot"></i><b>${p === 'you' ? 'You' : SHORT[p]}</b><span class="crib">crib</span><em id="bs-${p}"><span class="v">0</span></em></div><div class="sub"></div></div>`).join('');
     lastN = G.n;
-    G.pushKey = online && PUSH_RULES[online.rules] ? online.rules : PUSH_RULES[settings.push] ? settings.push : 'perHand';
+    G.pushKey = G.classic ? 'none' : online && PUSH_RULES[online.rules] ? online.rules : PUSH_RULES[settings.push] ? settings.push : 'perHand';
     const pr = PUSH_RULES[G.pushKey];
     if (online) store('online', { code: online.code, role: online.role, them: online.them, t: Date.now() });
-    if (!(online && online.resume)) track('game-start', { mode: MODE(), push: G.pushKey });
+    if (!(online && online.resume)) track('game-start', { mode: MODE(), push: G.classic ? 'classic' : G.pushKey });
     G.rules = Object.assign({}, pr.rules); if (G.rules.push === 'tokens') G.tokens = Object.fromEntries(G.players.map(p => [p, G.rules.n]));
-    game = makeGame(G, ui); logLines = []; seen = {}; ui.log(trial ? 'Demo hand: you deal first' : `New ${online ? 'online game vs ' + NAME.cpu : 'game'}${G.n === 3 ? ' (3-player cutthroat)' : ''}: ${G.dealer === 'you' ? 'you deal' : NAME[G.dealer] + ' deals'} first`); ui.log(`Pushing rule: ${pr.label}`);
+    game = makeGame(G, ui); logLines = []; seen = {}; ui.log(trial ? 'Demo hand: you deal first' : `New ${online ? 'online game vs ' + NAME.cpu : 'game'}${G.n === 3 ? ' (3-player cutthroat)' : ''}: ${G.dealer === 'you' ? 'you deal' : NAME[G.dealer] + ' deals'} first`); ui.log(G.classic ? 'Classic cribbage: no Action Cards, no pushing' : `Pushing rule: ${pr.label}`);
     settings.split = (store('settings') || {}).split || 'big';
     for (const p of G.players) B[p] = { front: 0, back: 0 };
     boardObserver.observe($('#btrack')); drawBoard();
@@ -2044,6 +2050,11 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   }
   function backToStart() { if (G && G.online) { store('online', null); const go = () => { location.href = location.pathname; }; try { Promise.resolve(G.online.net.leave()).then(go, go); setTimeout(go, 1500); } catch (e) { go(); } } else location.reload(); }
 
+  // Start screen note while Classic cribbage is on
+  function syncClassic() { const n = $('#classic-note'); if (n) n.hidden = !settings.classic; }
+  syncClassic();
+  $('#classic-off').onclick = () => { settings.classic = false; store('settings', settings); syncClassic(); };
+
   // ---- Online lobby ----
   const onMsg = (t, err) => { const m = $('#on-msg'); m.textContent = t || ''; m.classList.toggle('err', !!err); };
   const myName = () => { const v = $('#on-name').value.trim().slice(0, 14); if (v) store('name', v); return v; };
@@ -2057,7 +2068,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     busy(true); onMsg('Setting up a game\u2026');
     try {
       const pushKey = PUSH_RULES[settings.push] ? settings.push : 'perHand';
-      const room = await NET.create(name, pushKey);
+      const room = await NET.create(name, pushKey, !!settings.classic);
       const link = location.origin + location.pathname + '?room=' + room.code + (location.search.includes('net=local') ? '&net=local' : '');
       const m = $('#modal');
       m.innerHTML = `<div class="mbox lobby"><h2>Your game code</h2><div class="code">${room.code}</div><p>Send your friend this code or the link. The game starts as soon as they join.</p>${btn('Share the link', 'id="sh"', 'primary')}<div class="wait"><i></i><i></i><i></i> Waiting for your friend\u2026</div>${btn('Cancel', 'id="mx"', 'ghost')}</div>`;
@@ -2065,7 +2076,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       $('#sh').onclick = async () => { try { if (navigator.share) await navigator.share({ title: 'Combat Cribbage', text: `Play me in Combat Cribbage. Game code ${room.code}`, url: link }); else { await navigator.clipboard.writeText(link); $('#sh').textContent = 'Link copied'; } } catch (e) { /* share sheet closed */ } };
       $('#mx').onclick = backToStart;
       track('online-host');
-      NET.waitForGuest(room.code, g => { if (G) return; startGame(false, 2, { role: 'host', seed: room.seed, rules: pushKey, them: g.name, code: room.code, net: NET.channel(room.code, 'host') }); });
+      NET.waitForGuest(room.code, g => { if (G) return; startGame(false, 2, { role: 'host', seed: room.seed, rules: pushKey, classic: !!settings.classic, them: g.name, code: room.code, net: NET.channel(room.code, 'host') }); });
     } catch (e) { busy(false); onMsg(e.message || 'Could not reach the game server. Check your connection.', true); }
   };
   $('#go-join').onclick = async () => {
@@ -2074,7 +2085,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     try {
       const room = await NET.join($('#on-code').value, name);
       track('online-join');
-      startGame(false, 2, { role: 'guest', seed: room.seed, rules: room.rules, them: room.host.name, code: room.code, net: NET.channel(room.code, 'guest') });
+      startGame(false, 2, { role: 'guest', seed: room.seed, rules: room.rules, classic: !!room.classic, them: room.host.name, code: room.code, net: NET.channel(room.code, 'guest') });
     } catch (e) { busy(false); onMsg(e.message || 'Could not reach the game server. Check your connection.', true); }
   };
   $('#on-code').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go-join').click(); });
@@ -2092,7 +2103,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
         const room = await NET.rejoin(r.code, r.role);
         const them = r.role === 'host' ? room.guest.name : room.host.name;
         track('online-rejoin');
-        startGame(false, 2, { role: r.role, seed: room.seed, rules: room.rules, them, code: r.code, resume: true, net: NET.channel(r.code, r.role, room.moves || {}) });
+        startGame(false, 2, { role: r.role, seed: room.seed, rules: room.rules, classic: !!room.classic, them, code: r.code, resume: true, net: NET.channel(r.code, r.role, room.moves || {}) });
       } catch (e) { store('online', null); $('#rj-msg').textContent = e.message || 'Could not reach the game server.'; $('#rj-go').disabled = false; }
     };
   })();
