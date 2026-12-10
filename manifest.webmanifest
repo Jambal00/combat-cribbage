@@ -1,0 +1,14 @@
+{
+  "name": "Combat Cribbage",
+  "short_name": "Combat Crib",
+  "description": "Cribbage, with a deck that fights back.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14302a",
+  "theme_color": "#14302a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
