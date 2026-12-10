@@ -468,6 +468,12 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 #away{position:fixed;left:50%;transform:translateX(-50%);top:116px;z-index:15;width:min(92vw,420px);background:#f2c75c;color:#2a2112;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.35);font:600 14px var(--nar)}
 #away i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#2a2112;margin-right:2px;animation:blink 1.2s infinite}#away i:nth-child(2){animation-delay:.2s}#away i:nth-child(3){animation-delay:.4s}
 #away button{flex-shrink:0;font:700 13px var(--nar);background:#2a2112;color:#f2c75c;border:0;border-radius:999px;padding:7px 11px;cursor:pointer}
+#opp.tok{height:auto!important}
+.sc .pd{display:flex;align-items:center;gap:3px;font:700 9px var(--nar);letter-spacing:.08em;text-transform:uppercase;color:#cfc6b4;line-height:1}
+.sc .pd span{margin-right:2px}
+.sc .pd i{width:7px;height:7px;border-radius:50%;border:1.5px solid #f2c75c;box-sizing:border-box;transition:background .3s}
+.sc .pd i.on{background:#f2c75c}
+#opp.n3 .sc .pd span{display:none}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
@@ -772,7 +778,6 @@ const PUSH_RULES = {
   perHand: { label: 'One push per hand', rules: { push: 'perHand' }, text: 'Once per hand, send up to half of a score at one opponent.' },
   tokens5: { label: '5 pushes per game', rules: { push: 'tokens', n: 5 }, text: 'You get 5 pushes for the whole game. Each sends up to half of a score.' },
   tokens3: { label: '3 pushes per game', rules: { push: 'tokens', n: 3 }, text: 'You get 3 pushes for the whole game. Each sends up to half of a score.' },
-  quarter: { label: 'Up to a quarter, any score', rules: { push: 'quarter' }, text: 'Every score, send up to a quarter of it (rounded down).' },
   any: { label: 'Up to half, any score (original)', rules: { push: 'any' }, text: 'Every score, send up to half of it. Expect very long games.' },
   none: { label: 'No pushing (Classic Scoring)', rules: { push: 'none' }, text: 'All points go to you. Action Cards only.' }
 };
@@ -911,6 +916,8 @@ function makeGame(G, ui) {
     G.scores[p] += pts - send;
     log(`${NAME[p]}: ${reason} for ${pts}${send ? ` (kept ${pts - send}, pushed ${send} at ${G.n === 2 ? OBJ[target] : SHORT[target]})` : ''}`, p);
     ui.render(); checkWin();
+    // let the score pop play out before the screen moves on to the next thing
+    if (ui.settle) await ui.settle();
   }
 
   async function boost(p, card) {
@@ -1284,7 +1291,7 @@ function makeGame(G, ui) {
       const label = scorer === owner ? (w.what === 'crib' ? 'Crib' : 'Hand') : `${POSS[owner]} ${w.what}`;
       if (w.what === 'crib' && c.cribRadio) {
         G.scores[owner] = Math.max(0, G.scores[owner] - res.total);
-        log(`${NAME[owner]}: radioactive crib, back ${res.total}`, owner); ui.render();
+        log(`${NAME[owner]}: radioactive crib, back ${res.total}`, owner); ui.render(); if (ui.settle) await ui.settle();
       } else await award(scorer, res.total, label);
       if (w.what === 'hand') c.counted[owner] = true;
       G.summary.push({ who: owner, what: w.what, pts: res.total, scorer, radio: w.what === 'crib' && c.cribRadio });
@@ -1498,17 +1505,27 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     const pct = s => Math.min(100, s / 121 * 100).toFixed(1) + '%';
     $('#hdr-title').textContent = `Hand ${G.handNo || 1} · ${({ discard: 'Discard', cut: 'The cut', peg: 'Pegging', count: 'Counting', handover: 'Hand over', over: 'Game over' })[G.phase] || ''}`;
     const pst = pushStatus(G, 'you');
-    $('#hdr-sub').textContent = `${Whose(G.dealer)} crib${G.trial && G.handNo <= 1 ? ' \u00b7 trial' : ''}${pst ? ' \u00b7 ' + (G.rules.push === 'tokens' ? pst.replace('left', 'pushes left') : 'push ' + pst) : ''}`;
+    $('#hdr-sub').textContent = `${Whose(G.dealer)} crib${G.trial && G.handNo <= 1 ? ' \u00b7 trial' : ''}${pst && G.rules.push !== 'tokens' ? ' \u00b7 push ' + pst : ''}`;
     updateBoard();
     const held = p => G.phase === 'count' || G.phase === 'handover' || G.phase === 'over' ? 0 : G.hands[p].length;
     const ac = p => `${G.action[p].length} Action Card${G.action[p].length === 1 ? '' : 's'}`;
+    $('#opp').classList.toggle('tok', G.rules.push === 'tokens');
     for (const p of G.players) {
       const c = $('#sc-' + p); if (!c) continue;
       c.classList.toggle('dealer', G.dealer === p);
       c.classList.toggle('thinking', thinkingWho === p);
       const n = G.action[p].length, h = p === 'you' ? 0 : held(p);
       c.querySelector('.sub').innerHTML = `${h ? `<span class="pips" title="${h} card${h === 1 ? '' : 's'} in hand">${'<i></i>'.repeat(h)}</span>` : ''}${G.n === 3 ? `<span class="acn" title="${n} Action Card${n === 1 ? '' : 's'}"><i></i>${n}</span>` : `<span title="Action Cards">${n} Action Card${n === 1 ? '' : 's'}</span>`}`;
-      c.setAttribute('aria-label', `${NAME[p]}: ${G.scores[p]} points, ${n} Action Cards${G.dealer === p ? ', has the crib' : ''}`);
+      // Push-limit games: filled dots = pushes left, empty = used
+      const tok = G.rules.push === 'tokens';
+      let pd = c.querySelector('.pd');
+      if (tok) {
+        if (!pd) { pd = document.createElement('div'); pd.className = 'pd'; c.appendChild(pd); }
+        const left = G.tokens[p], all = G.rules.n;
+        pd.title = `${left} of ${all} pushes left`;
+        pd.innerHTML = `<span>Pushes</span>${Array.from({ length: all }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}`;
+      } else if (pd) pd.remove();
+      c.setAttribute('aria-label', `${NAME[p]}: ${G.scores[p]} points, ${n} Action Cards${tok ? `, ${G.tokens[p]} pushes left` : ''}${G.dealer === p ? ', has the crib' : ''}`);
     }
     $('#table').innerHTML = tableHTML();
     $('#table').classList.toggle('tall', G.phase === 'count' || G.phase === 'handover' || G.phase === 'over');
@@ -1612,6 +1629,14 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       f.style.left = a.x + 'px'; f.style.top = a.y + 'px';
     }
   }
+  // When the last score pop started; settle() waits until it has played out before the game moves on.
+  let popAt = 0;
+  const settle = () => {
+    if (catchingUp()) return Promise.resolve();
+    const hold = settings.speed === 'fast' ? 600 : 1400;
+    const ms = popAt + hold - Date.now();
+    return ms > 0 ? new Promise(r => setTimeout(r, ms)) : Promise.resolve();
+  };
   function updateBoard() {
     if (!G) return;
     for (const p of G.players) {
@@ -1620,6 +1645,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
         const d = s - B[p].front;
         B[p].back = B[p].front; B[p].front = s;
         if (catchingUp()) continue;
+        popAt = Date.now();
         const fx = document.createElement('div');
         fx.className = 'flashv ' + (d > 0 ? 'up' : 'down'); fx.textContent = (d > 0 ? '+' : '−') + Math.abs(d);
         const em = $('#bs-' + p), chip = $('#sc-' + p);
@@ -1708,7 +1734,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   };
 
   const ui = {
-    render, sleep, coach,
+    render, sleep, coach, settle,
     think(on, p) { thinking = on; thinkingWho = on ? (p || 'cpu') : null; const idle = $('#sheet .idle'); if (idle) idle.innerHTML = idleText(); $('#opp').querySelectorAll('.sc').forEach(e => e.classList.toggle('thinking', on && e.id === 'sc-' + thinkingWho)); },
     log(t, who) { logLines.unshift({ t, who }); const el = $('#log-list'); if (el) el.innerHTML = logLines.map(l => `<li class="${l.who || ''}">${esc(l.t)}</li>`).join(''); const last = $('#ticker'); if (last) { last.innerHTML = `<span>${esc(t)}</span>`; last.className = who || ''; void last.offsetWidth; last.classList.add('flash'); } },
     async split(pts, targets, reason) {
@@ -1723,7 +1749,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
         const draw = () => sheet(`<div class="sh-h"><h2>You scored ${pts} · ${esc(reason)}</h2><span>${tgt.max < Math.ceil(pts / 2) && G.rules.push !== 'quarter' ? `${many ? SHORT[tgt.id] : 'He'} only has ${tgt.max} to lose` : `Send up to ${tgt.max}`}</span></div>
           ${many ? `<div class="tgts" role="group" aria-label="Push at">${targets.map(t => `<button type="button" class="tgt ${t.id} ${t.id === tgt.id ? 'on' : ''}" data-t="${t.id}"><i class="dot"></i>${SHORT[t.id]} <small>${G.scores[t.id]}</small></button>`).join('')}</div>` : ''}
           <div class="split"><button type="button" class="b sm ghost" id="sp-m" aria-label="Send fewer">−</button><div class="sp-v"><b>Keep ${pts - send}</b><small>${send ? `send ${send} at ${OBJ[tgt.id]}` : 'send none'}</small></div><button type="button" class="b sm ghost" id="sp-p" aria-label="Send more">+</button></div>
-          ${G.rules.push === 'perHand' ? '<p class="fine">Sending any points uses your one push for this hand.</p>' : G.rules.push === 'tokens' ? `<p class="fine">Sending any points uses 1 of your ${G.tokens.you} pushes left.</p>` : ''}<div class="row2">${btn('Keep all', 'id="sp-k"', 'ghost')}${btn(`Send ${tgt.max}`, 'id="sp-x"', 'ghost')}</div>
+          ${G.rules.push === 'perHand' ? '<p class="fine">Sending any points uses your one push for this hand.</p>' : ''}<div class="row2">${btn('Keep all', 'id="sp-k"', 'ghost')}${btn(`Send ${tgt.max}`, 'id="sp-x"', 'ghost')}</div>
           ${btn('Peg it', 'id="sp-go"', 'primary')}`, el => {
           el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tgt = targets.find(t => t.id === b.dataset.t); send = Math.min(send, tgt.max); draw(); });
           el.querySelector('#sp-m').onclick = () => { send = Math.max(0, send - 1); draw(); };
@@ -1913,7 +1939,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     const m = $('#modal');
     m.innerHTML = `<div class="mbox"><h2>Settings</h2><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points, keep smaller scores (recommended)</option><option value="ask">Ask me every time</option><option value="keep">Always keep the points</option><option value="max">Always send the most I can</option></select></label><label class="set">Pushing (from your next game)<select id="st-push">${Object.keys(PUSH_RULES).map(k => `<option value="${k}">${PUSH_RULES[k].label}${k === 'perHand' ? ' (recommended)' : ''}</option>`).join('')}</select></label><p class="fine" id="st-push-t"></p><label class="chk"><input type="checkbox" id="st-coach"> Coach tips</label><label class="set">Auto-continue<select id="st-auto"><option value="normal">On: info steps move on after a moment</option><option value="slow">Slow: more time to read</option><option value="off">Off: tap every step</option></select></label><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed: easy to follow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
     m.hidden = false;
-    $('#st-push').value = settings.push; const pt = () => { $('#st-push-t').textContent = PUSH_RULES[$('#st-push').value].text; }; pt(); $('#st-push').onchange = pt; $('#st-split').value = settings.split; $('#st-coach').checked = settings.coachOn; $('#st-speed').value = settings.speed || 'relaxed'; $('#st-auto').value = settings.auto || 'normal';
+    $('#st-push').value = PUSH_RULES[settings.push] ? settings.push : 'perHand'; const pt = () => { $('#st-push-t').textContent = PUSH_RULES[$('#st-push').value].text; }; pt(); $('#st-push').onchange = pt; $('#st-split').value = settings.split; $('#st-coach').checked = settings.coachOn; $('#st-speed').value = settings.speed || 'relaxed'; $('#st-auto').value = settings.auto || 'normal';
     $('#mx').onclick = () => { settings.push = $('#st-push').value; settings.split = $('#st-split').value; settings.coachOn = $('#st-coach').checked; syncCoach(); settings.speed = $('#st-speed').value; settings.auto = $('#st-auto').value; store('settings', settings); m.hidden = true; };
   }
 
