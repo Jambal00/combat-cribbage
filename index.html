@@ -1878,7 +1878,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   let galFilter = 'All';
   // Display order for the gallery and the rules list: the creative cards first, the plain ± Boosts last.
   // (Only how cards are shown; the deck itself is unchanged.)
-  const SHOW_ORDER = ['peew', 't29', 'nuke', 'steal', 'prisoner', 'wild', 'pickCut', 'flushFix', 'capJack', 'nineteen', 'blindCrib', 'radioCrib', 'skipDeal', 'bonus5', 'bonusFace', 'missile', 'sticks', 'redirect', 'twofer', 'boost4', 'boost6', 'boost8', 'boost10'];
+  const SHOW_ORDER = ['t29', 'nuke', 'steal', 'prisoner', 'peew', 'wild', 'pickCut', 'flushFix', 'capJack', 'nineteen', 'blindCrib', 'radioCrib', 'skipDeal', 'bonus5', 'bonusFace', 'missile', 'sticks', 'redirect', 'twofer', 'boost4', 'boost6', 'boost8', 'boost10'];
   const shownKeys = () => SHOW_ORDER.filter(k => ACTION[k]).concat(Object.keys(ACTION).filter(k => !SHOW_ORDER.includes(k)));
   function showGallery(startKey) {
     const el = $('#gallery');
