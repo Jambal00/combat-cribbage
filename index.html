@@ -1227,9 +1227,11 @@ function makeGame(G, ui) {
         G.hands[p] = G.hands[p].filter(c => c !== card);
         S.pile.push(card); S.played[p].push(card); S.count += val(card); S.last = p;
         log(`${NAME[p]} played ${cardLabel(card)} (${S.count})`, p);
+        // the turn passes as soon as the card is down, so "thinking" moves to the next player while any score plays out
+        S.turn = nextActive(p) || p;
         ui.render();
         const pts = pegPoints(S.pile);
-        if (pts.total) { if (p !== 'you') await ui.sleep(500); await award(p, pts.total, pts.items.map(i => i.kind).join(' + ')); if (p !== 'you') await ui.sleep(700); }
+        if (pts.total) { if (p !== 'you') await ui.sleep(400); await award(p, pts.total, pts.items.map(i => i.kind).join(' + ')); }
         if (S.count === 31) { await ui.sleep(1000); reset(); S.turn = nextP(p); ui.render(); continue; }
         S.turn = nextActive(p) || p;
         ui.render();   // show whose turn it is now, before they start thinking
