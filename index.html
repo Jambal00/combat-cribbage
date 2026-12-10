@@ -723,8 +723,7 @@ const ACTION = {
   nuke: { name: 'Nuclear Swap', type: 'Attack', qty: 1, text: 'Swap places on the board with an opponent who is ahead of you.' },
   peew: { name: 'Pee-ewww, David!', type: 'Attack', qty: 1, text: 'Send an opponent who is past 90 back to 90, the skunk line.' },
   missile: { name: 'Missile Defense', type: 'Defense', qty: 4, text: 'When you are attacked: cancel the attack.' },
-  sticks: { name: 'Sticks & Stones', type: 'Defense', qty: 2, text: 'When you are attacked: turn it back on the attacker.' },
-  redirect: { name: 'Redirect', type: 'Defense', qty: 2, text: 'When you are attacked: send it to another player. With two players it works like Sticks & Stones.' },
+  sticks: { name: 'Sticks & Stones', type: 'Defense', qty: 4, text: 'When you are attacked: turn it back on the attacker.' },
   twofer: { name: '2-for-1', type: 'Special', qty: 1, text: 'Trade it in the moment you get it for 2 more Action Cards.' }
 };
 
@@ -779,7 +778,7 @@ const CARD_INFO = {
  },
  "steal": {
   "when": "Right before an opponent’s hand is counted",
-  "tip": "Use it on a big hand. They may block it, turn it back on you, or redirect it."
+  "tip": "Use it on a big hand. They may block it or turn it back on you."
  },
  "prisoner": {
   "when": "Before any hand is counted",
@@ -812,10 +811,6 @@ const CARD_INFO = {
  "sticks": {
   "when": "When you’re attacked · doesn’t use your one card",
   "tip": "Bounces Steal a Hand or Skip the Deal back at the attacker. It does nothing to swaps."
- },
- "redirect": {
-  "when": "When you’re attacked · doesn’t use your one card",
-  "tip": "With three players, send it at the other opponent. With two, it works like Sticks & Stones."
  },
  "twofer": {
   "when": "The moment you’re dealt it",
@@ -1822,7 +1817,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     countCpu: G => G.action.you.some(a => a.key === 'steal') ? (G.n === 3 ? 'Hands are counted one at a time, starting left of the dealer. Each one is on the table before it scores.' : 'Counting starts with The Colonel’s hand.') + (G.n === 3 ? '' : ' It’s on the table, so you can see what it’s worth.') + ' <b>Steal a Hand</b> played now takes its points for you.' : null,
     countYou: () => 'Now your hand. Upgrades like <b>Wild Card</b> only work right before your own count. You get <b>one</b> Action Card per hand.',
     crib: G => G.dealer === 'you' ? `Last, your crib. Crib attacks only work on someone else\u2019s crib, so ${G.n === 2 ? 'he' : 'an opponent'} may try one on yours.` : `Last, ${POSS[G.dealer]} crib. Blind Crib Theft or Radioactive Crib would hit it now.`,
-    respond: G => 'You’re under attack. A Defense card answers it right away, and it doesn’t use your one card for the hand.' + (G.n === 3 ? ' With three players, <b>Redirect</b> sends it to the other opponent.' : '')
+    respond: G => 'You’re under attack. A Defense card answers it right away, and it doesn’t use your one card for the hand.'
   };
 
   const ui = {
@@ -1997,7 +1992,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   // Display order for the gallery and the rules list: grouped by type (Attack, Upgrade, Defense, Special, Boost),
   // strongest first within each type; the two Legendary Attacks lead together (Pete, Dec 9).
   // (Only how cards are shown; the deck itself is unchanged.)
-  const SHOW_ORDER = ['nuke', 'steal', 'peew', 'prisoner', 'radioCrib', 'blindCrib', 'skipDeal', 't29', 'wild', 'pickCut', 'nineteen', 'flushFix', 'bonusFace', 'bonus5', 'capJack', 'sticks', 'redirect', 'missile', 'twofer', 'boost10', 'boost8', 'boost6', 'boost4'];
+  const SHOW_ORDER = ['nuke', 'steal', 'peew', 'prisoner', 'radioCrib', 'blindCrib', 'skipDeal', 't29', 'wild', 'pickCut', 'nineteen', 'flushFix', 'bonusFace', 'bonus5', 'capJack', 'sticks', 'missile', 'twofer', 'boost10', 'boost8', 'boost6', 'boost4'];
   const shownKeys = () => SHOW_ORDER.filter(k => ACTION[k]).concat(Object.keys(ACTION).filter(k => !SHOW_ORDER.includes(k)));
   function showGallery(startKey) {
     const el = $('#gallery');
@@ -2023,7 +2018,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
   function showRules() {
     const m = $('#modal');
-    m.innerHTML = `<div class="mbox tall"><h2>How Combat Cribbage works</h2><p>It’s cribbage to 121, with two additions. Play with friends online, go one-on-one against The Colonel, or play three-player cutthroat against The Colonel and Card Shark.</p><h3>1. Peg against them</h3><p>When you score, keep the points or send some at one opponent to move them back. Nobody goes below the start. This game\u2019s rule: <b>${esc((PUSH_RULES[G ? G.pushKey : settings.push]).label)}</b>. ${esc(PUSH_RULES[G ? G.pushKey : settings.push].text)} Change it in Settings.</p><h3>2. Action Cards</h3><p>You start with 5. Each is used once. Cards come out at two moments: right after the cut (New Cut Card), and while hands are counted (one card per hand). Defense cards answer attacks and don’t count toward your one card.</p><h3>3-player cutthroat</h3><p>Everyone gets 5 cards and throws 1 into the crib, plus 1 from the deck. Play and the deal pass to the left. Hands are counted starting left of the dealer, then the crib. Each push picks one target. Redirect sends an attack at the other opponent instead of back at the attacker.</p><h3>Every card</h3><ul class="glos">${shownKeys().map(k => `<li><b style="color:${TYPE_COLOR[ACTION[k].type]}">${esc(ACTION[k].name)}</b> ×${ACTION[k].qty}: ${esc(ACTION[k].text)}</li>`).join('')}</ul>${btn('Close', 'id="mx"', 'primary')}</div>`;
+    m.innerHTML = `<div class="mbox tall"><h2>How Combat Cribbage works</h2><p>It’s cribbage to 121, with two additions. Play with friends online, go one-on-one against The Colonel, or play three-player cutthroat against The Colonel and Card Shark.</p><h3>1. Peg against them</h3><p>When you score, keep the points or send some at one opponent to move them back. Nobody goes below the start. This game\u2019s rule: <b>${esc((PUSH_RULES[G ? G.pushKey : settings.push]).label)}</b>. ${esc(PUSH_RULES[G ? G.pushKey : settings.push].text)} Change it in Settings.</p><h3>2. Action Cards</h3><p>You start with 5. Each is used once. Cards come out at two moments: right after the cut (New Cut Card), and while hands are counted (one card per hand). Defense cards answer attacks and don’t count toward your one card.</p><h3>3-player cutthroat</h3><p>Everyone gets 5 cards and throws 1 into the crib, plus 1 from the deck. Play and the deal pass to the left. Hands are counted starting left of the dealer, then the crib. Each push picks one target.</p><h3>Every card</h3><ul class="glos">${shownKeys().map(k => `<li><b style="color:${TYPE_COLOR[ACTION[k].type]}">${esc(ACTION[k].name)}</b> ×${ACTION[k].qty}: ${esc(ACTION[k].text)}</li>`).join('')}</ul>${btn('Close', 'id="mx"', 'primary')}</div>`;
     m.hidden = false; $('#mx').onclick = () => { m.hidden = true; };
   }
 
