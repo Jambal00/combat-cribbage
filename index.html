@@ -136,6 +136,7 @@ header .t{text-align:center;flex:1}
 
 /* phone tightening */
 .pile .card:last-child{box-shadow:0 0 0 2px var(--gold),0 2px 6px rgba(0,0,0,.35)}
+.pile{min-width:0}.pegarea .count{position:relative;z-index:2}
 header{padding:6px 6px 2px}
 .ib{min-width:40px;height:40px}
 #hdr-title{font-size:15px}#hdr-sub{font-size:11px}
@@ -1612,6 +1613,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       c.setAttribute('aria-label', `${NAME[p]}: ${G.scores[p]} points, ${n} Action Cards${tok ? `, ${G.tokens[p]} pushes left` : ''}${G.dealer === p ? ', has the crib' : ''}`);
     }
     $('#table').innerHTML = tableHTML();
+    fitPile();
     $('#table').classList.toggle('tall', G.phase === 'count' || G.phase === 'handover' || G.phase === 'over');
     const idle = $('#sheet .idle'); if (idle) idle.innerHTML = idleText();
     const counting = G.phase === 'count' || G.phase === 'handover';
@@ -1619,6 +1621,19 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     $('#hand').innerHTML = handHTML();
     $('#tray').innerHTML = G.action.you.length ? `<div class="tray-h">Your Action Cards</div><div class="acts">${G.action.you.map(a => actHTML(a, '', `data-info="${a.id}"`)).join('')}</div>` : G.classic ? '' : '<div class="tray-h">No Action Cards left</div>';
   }
+
+  // Pegging pile: squeeze the cards closer as more are played so the count beside them always shows.
+  function fitPile() {
+    const pile = $('#table .pile'); if (!pile) return;
+    const cards = [...pile.querySelectorAll('.card')]; if (cards.length < 2) return;
+    cards.forEach(c => { c.style.marginLeft = ''; });
+    const cw = cards[0].offsetWidth, step = cw + parseFloat(getComputedStyle(cards[1]).marginLeft);
+    const avail = pile.clientWidth - 16; // room for the tilt of the last card, plus a little air before the count
+    if (cw + (cards.length - 1) * step <= avail) return;
+    const fit = Math.max(4, (avail - cw) / (cards.length - 1));
+    cards.slice(1).forEach(c => { c.style.marginLeft = (fit - cw) + 'px'; });
+  }
+  window.addEventListener('resize', () => { if (G && G.phase === 'peg') fitPile(); });
 
   function tableHTML() {
     if (G.phase === 'discard') return `<div class="msg">Choose ${G.n === 2 ? '2 cards' : '1 card'} for ${whose(G.dealer)} crib</div><div class="crib">${backHTML(G.crib.length || 0)}</div>`;
