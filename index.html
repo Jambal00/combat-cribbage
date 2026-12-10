@@ -1874,12 +1874,16 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
 
   // the card gallery: a swipeable carousel of every Action Card
-  const GTYPES = ['All', 'Boost', 'Upgrade', 'Attack', 'Defense', 'Special'];
+  const GTYPES = ['All', 'Attack', 'Upgrade', 'Defense', 'Special', 'Boost'];
   let galFilter = 'All';
+  // Display order for the gallery and the rules list: the creative cards first, the plain ± Boosts last.
+  // (Only how cards are shown; the deck itself is unchanged.)
+  const SHOW_ORDER = ['peew', 't29', 'nuke', 'steal', 'prisoner', 'wild', 'pickCut', 'flushFix', 'capJack', 'nineteen', 'blindCrib', 'radioCrib', 'skipDeal', 'bonus5', 'bonusFace', 'missile', 'sticks', 'redirect', 'twofer', 'boost4', 'boost6', 'boost8', 'boost10'];
+  const shownKeys = () => SHOW_ORDER.filter(k => ACTION[k]).concat(Object.keys(ACTION).filter(k => !SHOW_ORDER.includes(k)));
   function showGallery(startKey) {
     const el = $('#gallery');
     if (startKey) galFilter = 'All';
-    const keys = Object.keys(ACTION).filter(k => galFilter === 'All' || ACTION[k].type === galFilter);
+    const keys = shownKeys().filter(k => galFilter === 'All' || ACTION[k].type === galFilter);
     const mine = G ? G.action.you.map(a => a.key) : [];
     el.innerHTML = `<div class="gal-h"><div><h2>Action Cards</h2><small>54 in the deck \u00b7 swipe to browse</small></div><button type="button" class="b sm ghost" id="gal-x">Close</button></div>
       <div class="gal-f" role="group" aria-label="Filter by type">${GTYPES.map(t => `<button type="button" class="chipf ${t === galFilter ? 'on' : ''}" data-f="${t}" ${t !== 'All' ? `style="--t:${TYPE_COLOR[t]}"` : ''}>${t}</button>`).join('')}</div>
@@ -1900,7 +1904,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
   function showRules() {
     const m = $('#modal');
-    m.innerHTML = `<div class="mbox tall"><h2>How Combat Cribbage works</h2><p>It’s cribbage to 121, with two additions. Play a friend online, go one-on-one against The Colonel, or play three-player cutthroat against The Colonel and Card Shark.</p><h3>1. Peg against them</h3><p>When you score, keep the points or send some at one opponent to move them back. Nobody goes below the start. This game\u2019s rule: <b>${esc((PUSH_RULES[G ? G.pushKey : settings.push]).label)}</b>. ${esc(PUSH_RULES[G ? G.pushKey : settings.push].text)} Change it in Settings.</p><h3>2. Action Cards</h3><p>You start with 5. Each is used once. Cards come out at two moments: right after the cut (New Cut Card), and while hands are counted (one card per hand). Defense cards answer attacks and don’t count toward your one card.</p><h3>3-player cutthroat</h3><p>Everyone gets 5 cards and throws 1 into the crib, plus 1 from the deck. Play and the deal pass to the left. Hands are counted starting left of the dealer, then the crib. Each push picks one target. Redirect sends an attack at the other opponent instead of back at the attacker. Pee-ewww, David! hits everyone; any one Missile Defense cancels it.</p><h3>Every card</h3><ul class="glos">${Object.keys(ACTION).map(k => `<li><b style="color:${TYPE_COLOR[ACTION[k].type]}">${esc(ACTION[k].name)}</b> ×${ACTION[k].qty}: ${esc(ACTION[k].text)}</li>`).join('')}</ul>${btn('Close', 'id="mx"', 'primary')}</div>`;
+    m.innerHTML = `<div class="mbox tall"><h2>How Combat Cribbage works</h2><p>It’s cribbage to 121, with two additions. Play a friend online, go one-on-one against The Colonel, or play three-player cutthroat against The Colonel and Card Shark.</p><h3>1. Peg against them</h3><p>When you score, keep the points or send some at one opponent to move them back. Nobody goes below the start. This game\u2019s rule: <b>${esc((PUSH_RULES[G ? G.pushKey : settings.push]).label)}</b>. ${esc(PUSH_RULES[G ? G.pushKey : settings.push].text)} Change it in Settings.</p><h3>2. Action Cards</h3><p>You start with 5. Each is used once. Cards come out at two moments: right after the cut (New Cut Card), and while hands are counted (one card per hand). Defense cards answer attacks and don’t count toward your one card.</p><h3>3-player cutthroat</h3><p>Everyone gets 5 cards and throws 1 into the crib, plus 1 from the deck. Play and the deal pass to the left. Hands are counted starting left of the dealer, then the crib. Each push picks one target. Redirect sends an attack at the other opponent instead of back at the attacker. Pee-ewww, David! hits everyone; any one Missile Defense cancels it.</p><h3>Every card</h3><ul class="glos">${shownKeys().map(k => `<li><b style="color:${TYPE_COLOR[ACTION[k].type]}">${esc(ACTION[k].name)}</b> ×${ACTION[k].qty}: ${esc(ACTION[k].text)}</li>`).join('')}</ul>${btn('Close', 'id="mx"', 'primary')}</div>`;
     m.hidden = false; $('#mx').onclick = () => { m.hidden = true; };
   }
 
