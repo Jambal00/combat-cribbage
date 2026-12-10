@@ -479,6 +479,11 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 .sc .pd span{margin-right:2px}
 .sc .pd i{width:7px;height:7px;border-radius:50%;border:1.5px solid #f2c75c;box-sizing:border-box;transition:background .3s}
 .sc .pd i.on{background:#f2c75c}
+/* Keep the chip icons at full size: they never shrink when a chip is narrow */
+.sc .sub>*{flex:none}
+.sc .pips i,.sc .acn i,.sc .pd i{flex:none;display:block}
+.sc .sub .acn{margin-left:auto}
+#opp.n3 .sc .pd{grid-column:1 / -1}
 #opp.n3 .sc .pd span{display:none}
 .classic-note{margin:0;padding:9px 12px;border-radius:12px;background:rgba(242,199,92,.14);border:1px solid rgba(242,199,92,.45);color:#f3e7c4;font:600 13px var(--nar);line-height:1.35}
 .classic-note button{background:none;border:0;color:#f2c75c;font:700 13px var(--nar);text-decoration:underline;padding:0;cursor:pointer}
@@ -1599,7 +1604,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       c.classList.toggle('dealer', G.dealer === p);
       c.classList.toggle('thinking', thinkingWho === p);
       const n = G.action[p].length, h = p === 'you' ? 0 : held(p);
-      c.querySelector('.sub').innerHTML = `${h ? `<span class="pips" title="${h} card${h === 1 ? '' : 's'} in hand">${'<i></i>'.repeat(h)}</span>` : ''}${G.classic ? '' : G.n === 3 ? `<span class="acn" title="${n} Action Card${n === 1 ? '' : 's'}"><i></i>${n}</span>` : `<span title="Action Cards">${n} Action Card${n === 1 ? '' : 's'}</span>`}`;
+      c.querySelector('.sub').innerHTML = `${h ? `<span class="pips" title="${h} card${h === 1 ? '' : 's'} in hand">${'<i></i>'.repeat(h)}</span>` : ''}${G.classic ? '' : (G.n === 3 || h) ? `<span class="acn" title="${n} Action Card${n === 1 ? '' : 's'}"><i></i>${n}</span>` : `<span title="Action Cards">${n} Action Card${n === 1 ? '' : 's'}</span>`}`;
       // Push-limit games: filled dots = pushes left, empty = used
       const tok = G.rules.push === 'tokens';
       let pd = c.querySelector('.pd');
