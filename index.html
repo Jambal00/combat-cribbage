@@ -1587,13 +1587,14 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   }
 
 
-  // the vertical peg board: each player has two rows, up (1-60) and back down (61-120), game hole at the bottom
+  // the vertical peg board: each player goes up one row (1-60) and back down another (61-120), game hole at the bottom.
+  // 3 players: a 3-track board, all three racing up side by side on the left and back down on the right.
   const B = { h: 0 };
   const layout = () => G && G.n === 3
-    ? { W: 86, L: { you: { out: 9, inn: 19 }, cpu: { out: 38, inn: 48 }, shark: { out: 77, inn: 67 } }, div: [28.5, 57.5] }
+    ? { W: 86, track: true, L: { you: { out: 9, inn: 77 }, cpu: { out: 20, inn: 66 }, shark: { out: 31, inn: 55 } }, div: [43] }
     : { W: 64, L: { you: { out: 9, inn: 21 }, cpu: { out: 55, inn: 43 } }, div: [32] };
   function geo() {
-    const top = 12, bot = B.h - 30;
+    const top = layout().track ? 22 : 12, bot = B.h - 30;
     const step = (bot - top) / (59 + 11 * 0.9), gap = step * 0.9;
     const yk = k => bot - (k - 1) * step - Math.floor((k - 1) / 5) * gap;
     return { top, bot, yk };
@@ -1609,7 +1610,9 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     const el = $('#btrack'); if (!el || !G) return;
     const H = el.clientHeight; if (!H) return; B.h = H;
     const g = geo(), Y = layout(), W = Y.W, dots = [], arcs = [], cols = [];
-    for (const p of G.players) { const L = Y.L[p]; cols.push(L.out, L.inn); const a = Math.min(L.out, L.inn), b = Math.max(L.out, L.inn); arcs.push(`<path d="M${a} ${g.top - 6} Q${(a + b) / 2} ${g.top - 12} ${b} ${g.top - 6}" fill="none" stroke="#8d5d37" stroke-width="1.2"/><line x1="${(a + b) / 2}" x2="${(a + b) / 2}" y1="10" y2="${g.bot + 4}" stroke="#5a3820" stroke-width="1"/><line x1="${a - 3}" x2="${b + 3}" y1="${g.yk(1) + 7}" y2="${g.yk(1) + 7}" stroke="${COLOR[p]}" stroke-width="2" opacity=".7"/>`); }
+    for (const p of G.players) { const L = Y.L[p]; cols.push(L.out, L.inn); const a = Math.min(L.out, L.inn), b = Math.max(L.out, L.inn);
+      if (Y.track) { const lift = 4 + (b - a) / 9; arcs.push(`<path d="M${a} ${g.top - 4} Q${(a + b) / 2} ${g.top - 4 - lift} ${b} ${g.top - 4}" fill="none" stroke="${COLOR[p]}" stroke-width="1.3" opacity=".75"/><line x1="${L.out - 3}" x2="${L.out + 3}" y1="${g.yk(1) + 7}" y2="${g.yk(1) + 7}" stroke="${COLOR[p]}" stroke-width="2" opacity=".8"/><line x1="${L.inn - 3}" x2="${L.inn + 3}" y1="${g.yk(1) + 7}" y2="${g.yk(1) + 7}" stroke="${COLOR[p]}" stroke-width="2" opacity=".8"/>`); continue; }
+      arcs.push(`<path d="M${a} ${g.top - 6} Q${(a + b) / 2} ${g.top - 12} ${b} ${g.top - 6}" fill="none" stroke="#8d5d37" stroke-width="1.2"/><line x1="${(a + b) / 2}" x2="${(a + b) / 2}" y1="10" y2="${g.bot + 4}" stroke="#5a3820" stroke-width="1"/><line x1="${a - 3}" x2="${b + 3}" y1="${g.yk(1) + 7}" y2="${g.yk(1) + 7}" stroke="${COLOR[p]}" stroke-width="2" opacity=".7"/>`); }
     for (let k = 1; k <= 60; k++) { const y = g.yk(k).toFixed(1); for (const x of cols) dots.push(`<circle cx="${x}" cy="${y}" r="1.7"/>`); }
     const y90 = g.yk(31);
     el.style.width = W + 'px';
