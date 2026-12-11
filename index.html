@@ -537,11 +537,11 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
     <h1>Deal me in.</h1>
     <p>Cribbage, with a deck that fights back. Play with friends online, take on The Colonel one-on-one, or add Card Shark for three-player cutthroat.</p>
     <div class="choice" id="rejoin" hidden></div>
-    <p class="classic-note" id="classic-note" hidden>Classic cribbage is on: no Action Cards, no pushing. <button type="button" id="classic-off">Switch back</button></p>
+    <p class="classic-note" id="classic-note" hidden><span id="cn-t">Classic cribbage is on: no Action Cards, no pushing.</span> <button type="button" id="classic-off">Switch back</button></p>
     <div class="demorow"><div class="choice demo"><h2>New here?</h2><p>One coached hand that shows off the game.</p><button type="button" class="b primary" id="go-trial">Start the demo</button></div>
       <div class="side"><button type="button" class="sidebtn" id="go-rules">How to play</button><button type="button" class="sidebtn" id="go-cards">Action Cards</button></div></div>
-    <div class="choice"><h2>Play the computer</h2><p>A full game to 121 with a random deal and random Action Cards. Pick your computer opponents.</p><div class="row2"><button type="button" class="b ghost" id="go-full">vs The Colonel</button><button type="button" class="b ghost" id="go-three">3-player cutthroat</button></div><p class="fine">Cutthroat adds Card Shark, who holds Defenses and waits for big moments.</p></div>
-    <div class="choice" id="online"><h2>Play with friends online</h2><p>A full game to 121 against real people, each on your own phone or computer: head-to-head, or three-player cutthroat. One of you starts a game and shares the code.</p>
+    <div class="choice"><h2>Play the computer</h2><p><span class="glen">A full game to 121</span> with a random deal and random Action Cards. Pick your computer opponents.</p><div class="row2"><button type="button" class="b ghost" id="go-full">vs The Colonel</button><button type="button" class="b ghost" id="go-three">3-player cutthroat</button></div><p class="fine">Cutthroat adds Card Shark, who holds Defenses and waits for big moments.</p></div>
+    <div class="choice" id="online"><h2>Play with friends online</h2><p><span class="glen">A full game to 121</span> against real people, each on your own phone or computer: head-to-head, or three-player cutthroat. One of you starts a game and shares the code.</p>
       <div class="seg" id="on-n" role="group" aria-label="Players"><button type="button" data-n="2" class="on">Head-to-head</button><button type="button" data-n="3">3-player cutthroat</button></div>
       <label class="fld"><span>Your name</span><input id="on-name" maxlength="14" autocomplete="nickname" placeholder="e.g. Pete"></label>
       <button type="button" class="b primary" id="go-host">Start an online game</button>
@@ -722,7 +722,7 @@ const ACTION = {
   radioCrib: { name: 'Radioactive Crib', type: 'Attack', qty: 2, text: 'When an opponent owns the crib: its points move them back instead.' },
   skipDeal: { name: 'Skip the Deal', type: 'Attack', qty: 2, text: 'You deal the next hand and get its crib.' },
   nuke: { name: 'Nuclear Swap', type: 'Attack', qty: 1, text: 'Swap places on the board with an opponent who is ahead of you.' },
-  peew: { name: 'Pee-ewww, David!', type: 'Attack', qty: 1, text: 'Send an opponent who is past 90 back to 90, the skunk line.' },
+  peew: { name: 'Pee-ewww, David!', type: 'Attack', qty: 1, text: 'Send an opponent who is past the skunk line back to it: 90 in a full game, 45 in a Sprint.' },
   missile: { name: 'Missile Defense', type: 'Defense', qty: 4, text: 'When you are attacked: cancel the attack.' },
   sticks: { name: 'Sticks & Stones', type: 'Defense', qty: 4, text: 'When you are attacked: turn it back on the attacker.' },
   twofer: { name: '2-for-1', type: 'Special', qty: 1, text: 'Trade it in the moment you get it for 2 more Action Cards.' }
@@ -802,8 +802,8 @@ const CARD_INFO = {
   "tip": "The comeback card. Save it for a big gap."
  },
  "peew": {
-  "when": "While counting, when an opponent is past 90",
-  "tip": "Pulls a runaway leader back to 90. Best when they’re close to winning."
+  "when": "While counting, when an opponent is past the skunk line (90, or 45 in a Sprint)",
+  "tip": "Pulls a runaway leader back to the skunk line. Best when they’re close to winning."
  },
  "missile": {
   "when": "When you’re attacked · doesn’t use your one card",
@@ -884,7 +884,9 @@ function makeGame(G, ui) {
   const spend = (p, card) => { G.action[p] = G.action[p].filter(c => c.id !== card.id); };
   const log = (t, cls) => ui.log(t, cls);
   const byScore = list => list.slice().sort((a, b) => G.scores[b] - G.scores[a]);
-  const checkWin = () => { for (const p of P) if (G.scores[p] >= 121) { G.scores[p] = 121; throw new GameOver(p); } };
+  // Game length: 121 (full) or 61 (Sprint). The skunk line Pee-ewww uses moves with it.
+  const WIN = G.target || 121, LINE = WIN === 61 ? 45 : 90;
+  const checkWin = () => { for (const p of P) if (G.scores[p] >= WIN) { G.scores[p] = WIN; throw new GameOver(p); } };
   const R = () => G.rules || {};
   const isCpu = p => p !== 'you';
   const ORDER = G.order || P;
@@ -945,7 +947,7 @@ function makeGame(G, ui) {
     const t = byScore(targets)[0]; if (!t) return null;
     const amt = pushCap(p, pts, t);
     const worth = r === 'perHand' ? (amt >= 3 || G.phase === 'count') : r === 'tokens' ? amt >= 4 : amt >= 1;
-    const threat = G.scores[t] >= G.scores[p] - (p === 'shark' ? 4 : 12) || G.scores[t] >= 100;
+    const threat = G.scores[t] >= G.scores[p] - (p === 'shark' ? 4 : 12) || G.scores[t] >= WIN - 21;
     return worth && threat ? t : null;
   }
   async function award(p, pts, reason, canSplit = true) {
@@ -999,7 +1001,7 @@ function makeGame(G, ui) {
     if (key === 'steal') return `If it lands, ${owner === 'you' ? 'you take' : who + ' takes'} the points for ${whom} hand.`;
     if (key === 'skipDeal') return `If it lands, ${owner === 'you' ? 'you deal' : who + ' deals'} next hand and ${owner === 'you' ? 'get' : 'gets'} the crib.`;
     if (key === 'nuke') return `If it lands, ${owner === 'you' ? 'you' : who} and ${target === 'you' ? 'you' : OBJ[target]} swap places on the board.`;
-    if (key === 'peew') return `If it lands, ${target === 'you' ? 'you go' : OBJ[target] + ' goes'} back to 90.`;
+    if (key === 'peew') return `If it lands, ${target === 'you' ? 'you go' : OBJ[target] + ' goes'} back to ${LINE}.`;
     if (key === 'blindCrib') return `If it lands, ${who} takes ${whom} crib and its points.`;
     if (key === 'radioCrib') return `If it lands, ${whom} crib’s points move ${target === 'you' ? 'you' : OBJ[target]} backward.`;
     if (key === 'prisoner') return `If it lands, ${target === 'you' ? 'you' : OBJ[target]} and ${owner === 'you' ? 'you' : who} swap hands before counting.`;
@@ -1012,7 +1014,7 @@ function makeGame(G, ui) {
     if (key === 'blindCrib') return scoreCards(G.crib, G.starter, true).total;
     if (key === 'radioCrib') return 2 * scoreCards(G.crib, G.starter, true).total;
     if (key === 'nuke') return G.scores[target] - G.scores[owner];
-    if (key === 'peew') return Math.max(0, G.scores[target] - 90);
+    if (key === 'peew') return Math.max(0, G.scores[target] - LINE);
     if (key === 'skipDeal') return 3;
     return 4;
   }
@@ -1090,7 +1092,7 @@ function makeGame(G, ui) {
     if (key === 'radioCrib') { c.cribRadio = true; log('The crib is radioactive', owner); }
     if (key === 'skipDeal') { G.nextDealer = owner; log(`${NAME[owner]} will deal next hand`, owner); }
     if (key === 'nuke') { const t = G.scores[owner]; G.scores[owner] = G.scores[target]; G.scores[target] = t; log(`${NAME[owner]} and ${OBJ[target]} swapped places on the board`, owner); }
-    if (key === 'peew') { if (G.scores[target] > 90) { G.scores[target] = 90; log(`${cap(OBJ[target])} went back to 90`, owner); } else log(`${cap(OBJ[target])} wasn’t past 90, so it misses`, owner); }
+    if (key === 'peew') { if (G.scores[target] > LINE) { G.scores[target] = LINE; log(`${cap(OBJ[target])} went back to ${LINE}`, owner); } else log(`${cap(OBJ[target])} wasn’t past ${LINE}, so it misses`, owner); }
     ui.render(); checkWin();
   }
 
@@ -1107,7 +1109,7 @@ function makeGame(G, ui) {
       if (k === 'blindCrib' || k === 'radioCrib') return w.what === 'crib' && G.dealer !== p && !c.cribTo && !c.cribRadio;
       if (k === 'skipDeal') return nextP(G.dealer) !== p && !G.nextDealer;
       if (k === 'nuke') return others(p).some(q => G.scores[q] > G.scores[p]);
-      if (k === 'peew') return others(p).some(q => G.scores[q] > 90);
+      if (k === 'peew') return others(p).some(q => G.scores[q] > LINE);
       return false;
     });
   }
@@ -1116,10 +1118,10 @@ function makeGame(G, ui) {
     if (key === 'steal') return w.who;
     if (key === 'blindCrib' || key === 'radioCrib') return G.dealer;
     if (key === 'skipDeal') return nextP(G.dealer);
-    const cands = key === 'nuke' ? others(p).filter(q => G.scores[q] > G.scores[p]) : key === 'peew' ? others(p).filter(q => G.scores[q] > 90) : others(p);
+    const cands = key === 'nuke' ? others(p).filter(q => G.scores[q] > G.scores[p]) : key === 'peew' ? others(p).filter(q => G.scores[q] > LINE) : others(p);
     if (choice && choice.target) return choice.target;
     if (cands.length === 1) return cands[0];
-    if (human(p)) return decide(p, 'target', () => ui.choose({ title: ACTION[key].name, text: key === 'nuke' ? 'Swap places with whom?' : key === 'peew' ? 'Send whom back to 90?' : 'Swap hands with whom?', options: cands.map(q => ({ label: key === 'nuke' || key === 'peew' ? `${NAME[q]} (${G.scores[q]})` : NAME[q], value: q, primary: false })) }));
+    if (human(p)) return decide(p, 'target', () => ui.choose({ title: ACTION[key].name, text: key === 'nuke' ? 'Swap places with whom?' : key === 'peew' ? `Send whom back to ${LINE}?` : 'Swap hands with whom?', options: cands.map(q => ({ label: key === 'nuke' || key === 'peew' ? `${NAME[q]} (${G.scores[q]})` : NAME[q], value: q, primary: false })) }));
     return key === 'nuke' || key === 'peew' ? byScore(cands)[0] : cands.slice().sort((a, b) => handVal(b) - handVal(a))[0];
   }
 
@@ -1178,7 +1180,7 @@ function makeGame(G, ui) {
     }
     const lead = byScore(others(p))[0];
     if (pick('nuke') && G.scores[lead] - G.scores[p] >= 15) return { card: pick('nuke'), choice: { target: lead } };
-    if (pick('peew') && G.scores[lead] > 90 && (G.scores[lead] >= 100 || G.scores[lead] >= G.scores[p])) return { card: pick('peew'), choice: { target: lead } };
+    if (pick('peew') && G.scores[lead] > LINE && (G.scores[lead] >= WIN - 21 || G.scores[lead] >= G.scores[p])) return { card: pick('peew'), choice: { target: lead } };
     if (w.what === 'hand' && w.who === p) {
       const v = handVal(p);
       if (pick('t29') && v < 18) return { card: pick('t29') };
@@ -1509,11 +1511,11 @@ const NET = (() => {
     available: true,
     seatsOf,
     // n = 2 (head-to-head) or 3 (cutthroat)
-    async create(name, rules, classic, n) {
+    async create(name, rules, classic, n, sprint) {
       await init();
       const code = await newCode();
       const seed = Math.floor(Math.random() * 4294967295);
-      await set('rooms/' + code, { status: 'waiting', created: Date.now(), n: n === 3 ? 3 : 2, rules, classic: !!classic, seed, players: { s0: { uid, name } } });
+      await set('rooms/' + code, { status: 'waiting', created: Date.now(), n: n === 3 ? 3 : 2, rules, classic: !!classic, sprint: !!sprint, seed, players: { s0: { uid, name } } });
       presence('rooms/' + code + '/presence/s0');
       return { code, seed, n: n === 3 ? 3 : 2 };
     },
@@ -1588,7 +1590,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
   function render() {
     if (!G) return;
-    const pct = s => Math.min(100, s / 121 * 100).toFixed(1) + '%';
+    const pct = s => Math.min(100, s / (G.target || 121) * 100).toFixed(1) + '%';
     $('#hdr-title').textContent = `Hand ${G.handNo || 1} · ${({ discard: 'Discard', cut: 'The cut', peg: 'Pegging', count: 'Counting', handover: 'Hand over', over: 'Game over' })[G.phase] || ''}`;
     const pst = pushStatus(G, 'you');
     $('#hdr-sub').textContent = `${Whose(G.dealer)} crib${G.trial && G.handNo <= 1 ? ' \u00b7 trial' : ''}${pst && G.rules.push !== 'tokens' ? ' \u00b7 push ' + pst : ''}`;
@@ -1691,18 +1693,20 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const layout = () => G && G.n === 3
     ? { W: 86, track: true, L: { you: { out: 9, inn: 77 }, cpu: { out: 20, inn: 66 }, shark: { out: 31, inn: 55 } }, div: [43] }
     : { W: 64, L: { you: { out: 9, inn: 21 }, cpu: { out: 55, inn: 43 } }, div: [32] };
+  const rowLen = () => G && G.target === 61 ? 30 : 60;
   function geo() {
     const top = layout().track ? 22 : 12, bot = B.h - 30;
-    const step = (bot - top) / (59 + 11 * 0.9), gap = step * 0.9;
+    const R = rowLen(), step = (bot - top) / (R - 1 + (R / 5 - 1) * 0.9), gap = step * 0.9;
     const yk = k => bot - (k - 1) * step - Math.floor((k - 1) / 5) * gap;
     return { top, bot, yk };
   }
+  // A full game runs 60 holes up and 60 back; a Sprint (to 61) runs 30 up and 30 back.
   function pos(p, s) {
-    const g = geo(), Y = layout(), L = Y.L[p];
+    const g = geo(), Y = layout(), L = Y.L[p], R = rowLen(), W = 2 * R + 1;
     if (s <= 0) return { x: L.out, y: B.h - 14 };
-    if (s >= 121) return { x: Y.W / 2, y: B.h - 14 };
-    if (s <= 60) return { x: L.out, y: g.yk(s) };
-    return { x: L.inn, y: g.yk(121 - s) };
+    if (s >= W) return { x: Y.W / 2, y: B.h - 14 };
+    if (s <= R) return { x: L.out, y: g.yk(s) };
+    return { x: L.inn, y: g.yk(W - s) };
   }
   function drawBoard() {
     const el = $('#btrack'); if (!el || !G) return;
@@ -1711,8 +1715,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     for (const p of G.players) { const L = Y.L[p]; cols.push(L.out, L.inn); const a = Math.min(L.out, L.inn), b = Math.max(L.out, L.inn);
       if (Y.track) { const lift = 4 + (b - a) / 9; arcs.push(`<path d="M${a} ${g.top - 4} Q${(a + b) / 2} ${g.top - 4 - lift} ${b} ${g.top - 4}" fill="none" stroke="${COLOR[p]}" stroke-width="1.3" opacity=".75"/><line x1="${L.out - 3}" x2="${L.out + 3}" y1="${g.yk(1) + 7}" y2="${g.yk(1) + 7}" stroke="${COLOR[p]}" stroke-width="2" opacity=".8"/><line x1="${L.inn - 3}" x2="${L.inn + 3}" y1="${g.yk(1) + 7}" y2="${g.yk(1) + 7}" stroke="${COLOR[p]}" stroke-width="2" opacity=".8"/>`); continue; }
       arcs.push(`<path d="M${a} ${g.top - 6} Q${(a + b) / 2} ${g.top - 12} ${b} ${g.top - 6}" fill="none" stroke="#8d5d37" stroke-width="1.2"/><line x1="${(a + b) / 2}" x2="${(a + b) / 2}" y1="10" y2="${g.bot + 4}" stroke="#5a3820" stroke-width="1"/><line x1="${a - 3}" x2="${b + 3}" y1="${g.yk(1) + 7}" y2="${g.yk(1) + 7}" stroke="${COLOR[p]}" stroke-width="2" opacity=".7"/>`); }
-    for (let k = 1; k <= 60; k++) { const y = g.yk(k).toFixed(1); for (const x of cols) dots.push(`<circle cx="${x}" cy="${y}" r="1.7"/>`); }
-    const y90 = g.yk(31);
+    for (let k = 1; k <= rowLen(); k++) { const y = g.yk(k).toFixed(1); for (const x of cols) dots.push(`<circle cx="${x}" cy="${y}" r="1.7"/>`); }
+    const y90 = g.yk(rowLen() === 30 ? 16 : 31); // the skunk line: 90 (or 45 in a Sprint)
     el.style.width = W + 'px';
     el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
       <rect x="1" y="0" width="${W - 2}" height="${H}" rx="14" fill="#6e4527"/><rect x="1" y="0" width="10" height="${H}" rx="5" fill="#86552f"/>
@@ -2034,16 +2038,16 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
   function showRules() {
     const m = $('#modal');
-    m.innerHTML = `<div class="mbox tall"><h2>How Combat Cribbage works</h2><p>It’s cribbage to 121, with two additions. Play with friends online, go one-on-one against The Colonel, or play three-player cutthroat against The Colonel and Card Shark.</p><h3>1. Peg against them</h3><p>When you score, keep the points or send some at one opponent to move them back. Nobody goes below the start. This game\u2019s rule: <b>${esc((PUSH_RULES[G ? G.pushKey : settings.push]).label)}</b>. ${esc(PUSH_RULES[G ? G.pushKey : settings.push].text)} Change it in Settings.</p><h3>2. Action Cards</h3><p>You start with 5. Each is used once. Cards come out at two moments: right after the cut (New Cut Card), and while hands are counted (one card per hand). Defense cards answer attacks and don’t count toward your one card.</p><h3>3-player cutthroat</h3><p>Everyone gets 5 cards and throws 1 into the crib, plus 1 from the deck. Play and the deal pass to the left. Hands are counted starting left of the dealer, then the crib. Each push picks one target.</p><h3>Every card</h3><ul class="glos">${shownKeys().map(k => `<li><b style="color:${TYPE_COLOR[ACTION[k].type]}">${esc(ACTION[k].name)}</b> ×${ACTION[k].qty}: ${esc(ACTION[k].text)}</li>`).join('')}</ul>${btn('Close', 'id="mx"', 'primary')}</div>`;
+    m.innerHTML = `<div class="mbox tall"><h2>How Combat Cribbage works</h2><p>It’s cribbage to 121 (or 61 in a Sprint, from Settings), with two additions. Play with friends online, go one-on-one against The Colonel, or play three-player cutthroat against The Colonel and Card Shark.</p><h3>1. Peg against them</h3><p>When you score, keep the points or send some at one opponent to move them back. Nobody goes below the start. This game\u2019s rule: <b>${esc((PUSH_RULES[G ? G.pushKey : settings.push]).label)}</b>. ${esc(PUSH_RULES[G ? G.pushKey : settings.push].text)} Change it in Settings.</p><h3>2. Action Cards</h3><p>You start with 5. Each is used once. Cards come out at two moments: right after the cut (New Cut Card), and while hands are counted (one card per hand). Defense cards answer attacks and don’t count toward your one card.</p><h3>3-player cutthroat</h3><p>Everyone gets 5 cards and throws 1 into the crib, plus 1 from the deck. Play and the deal pass to the left. Hands are counted starting left of the dealer, then the crib. Each push picks one target.</p><h3>Every card</h3><ul class="glos">${shownKeys().map(k => `<li><b style="color:${TYPE_COLOR[ACTION[k].type]}">${esc(ACTION[k].name)}</b> ×${ACTION[k].qty}: ${esc(ACTION[k].text)}</li>`).join('')}</ul>${btn('Close', 'id="mx"', 'primary')}</div>`;
     m.hidden = false; $('#mx').onclick = () => { m.hidden = true; };
   }
 
   function showSettings() {
     const m = $('#modal');
-    m.innerHTML = `<div class="mbox"><h2>Settings</h2><label class="set">Game (from your next game)<select id="st-game"><option value="combat">Combat Cribbage</option><option value="classic">Classic cribbage (old school)</option></select></label><p class="fine" id="st-game-t"></p><div id="st-combat"><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points, keep smaller scores (recommended)</option><option value="ask">Ask me every time</option><option value="keep">Always keep the points</option><option value="max">Always send the most I can</option></select></label><label class="set">Pushing (from your next game)<select id="st-push">${Object.keys(PUSH_RULES).map(k => `<option value="${k}">${PUSH_RULES[k].label}${k === 'tokens5' ? ' (recommended)' : ''}</option>`).join('')}</select></label><p class="fine" id="st-push-t"></p></div><label class="chk"><input type="checkbox" id="st-coach"> Coach tips</label><label class="set">Auto-continue<select id="st-auto"><option value="normal">On: info steps move on after a moment</option><option value="slow">Slow: more time to read</option><option value="off">Off: tap every step</option></select></label><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed: easy to follow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
+    m.innerHTML = `<div class="mbox"><h2>Settings</h2><label class="set">Game (from your next game)<select id="st-game"><option value="combat">Combat Cribbage</option><option value="classic">Classic cribbage (old school)</option></select></label><p class="fine" id="st-game-t"></p><label class="set">Game length (from your next game)<select id="st-len"><option value="full">Full game to 121</option><option value="sprint">Sprint to 61 (about half as long)</option></select></label><div id="st-combat"><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points, keep smaller scores (recommended)</option><option value="ask">Ask me every time</option><option value="keep">Always keep the points</option><option value="max">Always send the most I can</option></select></label><label class="set">Pushing (from your next game)<select id="st-push">${Object.keys(PUSH_RULES).map(k => `<option value="${k}">${PUSH_RULES[k].label}${k === 'tokens5' ? ' (recommended)' : ''}</option>`).join('')}</select></label><p class="fine" id="st-push-t"></p></div><label class="chk"><input type="checkbox" id="st-coach"> Coach tips</label><label class="set">Auto-continue<select id="st-auto"><option value="normal">On: info steps move on after a moment</option><option value="slow">Slow: more time to read</option><option value="off">Off: tap every step</option></select></label><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed: easy to follow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
     m.hidden = false;
-    $('#st-game').value = settings.classic ? 'classic' : 'combat'; const gt = () => { const c = $('#st-game').value === 'classic'; $('#st-game-t').textContent = c ? 'Straight cribbage to 121: no Action Cards and no pushing.' : 'Cribbage plus Action Cards and pushing.'; $('#st-combat').hidden = c; }; gt(); $('#st-game').onchange = gt; $('#st-push').value = PUSH_RULES[settings.push] ? settings.push : 'tokens5'; const pt = () => { $('#st-push-t').textContent = PUSH_RULES[$('#st-push').value].text; }; pt(); $('#st-push').onchange = pt; $('#st-split').value = settings.split; $('#st-coach').checked = settings.coachOn; $('#st-speed').value = settings.speed || 'relaxed'; $('#st-auto').value = settings.auto || 'normal';
-    $('#mx').onclick = () => { settings.classic = $('#st-game').value === 'classic'; syncClassic(); settings.push = $('#st-push').value; settings.split = $('#st-split').value; settings.coachOn = $('#st-coach').checked; syncCoach(); settings.speed = $('#st-speed').value; settings.auto = $('#st-auto').value; store('settings', settings); m.hidden = true; };
+    $('#st-game').value = settings.classic ? 'classic' : 'combat'; const gt = () => { const c = $('#st-game').value === 'classic'; $('#st-game-t').textContent = c ? 'Straight cribbage: no Action Cards and no pushing.' : 'Cribbage plus Action Cards and pushing.'; $('#st-combat').hidden = c; }; gt(); $('#st-game').onchange = gt; $('#st-len').value = settings.sprint ? 'sprint' : 'full'; $('#st-push').value = PUSH_RULES[settings.push] ? settings.push : 'tokens5'; const pt = () => { $('#st-push-t').textContent = PUSH_RULES[$('#st-push').value].text; }; pt(); $('#st-push').onchange = pt; $('#st-split').value = settings.split; $('#st-coach').checked = settings.coachOn; $('#st-speed').value = settings.speed || 'relaxed'; $('#st-auto').value = settings.auto || 'normal';
+    $('#mx').onclick = () => { settings.classic = $('#st-game').value === 'classic'; settings.sprint = $('#st-len').value === 'sprint'; syncClassic(); settings.push = $('#st-push').value; settings.split = $('#st-split').value; settings.coachOn = $('#st-coach').checked; syncCoach(); settings.speed = $('#st-speed').value; settings.auto = $('#st-auto').value; store('settings', settings); m.hidden = true; };
   }
 
   // Online: friends sit in the 'cpu' and 'shark' seats, under their own names.
@@ -2063,7 +2067,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const friendList = names => { const v = Object.values(names); return v.length > 1 ? v.slice(0, -1).join(', ') + ' and ' + v[v.length - 1] : v[0] || 'your friend'; };
   function onlineGame(room, seat, extra) {
     const n = room.n || 2;
-    return Object.assign({ seat, n, seed: room.seed, rules: room.rules, classic: !!room.classic, names: namesFor(room, seat), code: room.code }, extra);
+    return Object.assign({ seat, n, seed: room.seed, rules: room.rules, classic: !!room.classic, sprint: !!room.sprint, names: namesFor(room, seat), code: room.code }, extra);
   }
   async function startGame(trial, n, online) {
     $('#start').hidden = true; $('#game').hidden = false; $('#modal').hidden = true;
@@ -2071,6 +2075,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     G = newGame(trial, n, online);
     // Classic cribbage (Settings): no Action Cards and no pushing. The demo hand always plays Combat Cribbage.
     G.classic = !trial && !!(online ? online.classic : settings.classic);
+    G.target = !trial && (online ? online.sprint : settings.sprint) ? 61 : 121;
     if (G.classic) { for (const p of G.players) G.action[p] = []; G.actionDeck = []; }
     $('#game').style.setProperty('--bw', G.n === 3 ? '94px' : '72px');
     $('#game').classList.toggle('three', G.n === 3);
@@ -2081,7 +2086,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     G.pushKey = G.classic ? 'none' : online && PUSH_RULES[online.rules] ? online.rules : PUSH_RULES[settings.push] ? settings.push : 'tokens5';
     const pr = PUSH_RULES[G.pushKey];
     if (online) store('online', { code: online.code, seat: online.seat, them: friendList(online.names), t: Date.now() });
-    if (!(online && online.resume)) track('game-start', { mode: MODE(), push: G.classic ? 'classic' : G.pushKey });
+    if (!(online && online.resume)) track('game-start', { mode: MODE(), push: G.classic ? 'classic' : G.pushKey, length: G.target === 61 ? 'sprint' : 'full' });
     G.rules = Object.assign({}, pr.rules); if (G.rules.push === 'tokens') G.tokens = Object.fromEntries(G.players.map(p => [p, G.rules.n]));
     game = makeGame(G, ui); logLines = []; seen = {}; ui.log(trial ? 'Demo hand: you deal first' : `New ${online ? 'online game vs ' + NAME.cpu : 'game'}${G.n === 3 ? ' (3-player cutthroat)' : ''}: ${G.dealer === 'you' ? 'you deal' : NAME[G.dealer] + ' deals'} first`); ui.log(G.classic ? 'Classic cribbage: no Action Cards, no pushing' : `Pushing rule: ${pr.label}`);
     settings.split = (store('settings') || {}).split || 'big';
@@ -2226,7 +2231,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     $('#ck-go').onclick = async () => {
       if (!fun && !len && !$('#ck-text').value.trim()) { box.querySelector('.q').textContent = 'Tap a face or a length first.'; return; }
       $('#ck-go').disabled = true;
-      const entry = { type: 'checkin', fun, length: len, text: $('#ck-text').value.trim(), ctx: Object.assign(feedbackContext(), { result: G.scores.you >= 121 ? 'win' : 'loss' }) };
+      const entry = { type: 'checkin', fun, length: len, text: $('#ck-text').value.trim(), ctx: Object.assign(feedbackContext(), { result: G.scores.you >= (G.target || 121) ? 'win' : 'loss' }) };
       try { await NET.sendFeedback(entry); } catch (e) { /* offline or off-site: still thank them */ }
       track('checkin', { mode: MODE(), fun, length: len || 'none' });
       box.innerHTML = '<div class="ck-done">\u2713 Thanks! That helps Pete tune the game.</div>';
@@ -2235,9 +2240,10 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   function backToStart() { if (G && G.online) { store('online', null); const go = () => { location.href = location.pathname; }; try { Promise.resolve(G.online.net.leave()).then(go, go); setTimeout(go, 1500); } catch (e) { go(); } } else location.reload(); }
 
   // Start screen note while Classic cribbage is on
-  function syncClassic() { const n = $('#classic-note'); if (n) n.hidden = !settings.classic; }
+  function syncClassic() { const n = $('#classic-note'); if (n) { n.hidden = !settings.classic && !settings.sprint; $('#cn-t').textContent = [settings.sprint ? 'Sprint is on: first to 61 wins.' : '', settings.classic ? 'Classic cribbage is on: no Action Cards, no pushing.' : ''].filter(Boolean).join(' '); }
+    document.querySelectorAll('.glen').forEach(e => { e.textContent = settings.sprint ? 'A sprint to 61' : 'A full game to 121'; }); }
   syncClassic();
-  $('#classic-off').onclick = () => { settings.classic = false; store('settings', settings); syncClassic(); };
+  $('#classic-off').onclick = () => { settings.classic = false; settings.sprint = false; store('settings', settings); syncClassic(); };
 
   // ---- Online lobby ----
   const onMsg = (t, err) => { const m = $('#on-msg'); m.textContent = t || ''; m.classList.toggle('err', !!err); };
@@ -2276,9 +2282,9 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     busy(true); onMsg('Setting up a game\u2026');
     try {
       const pushKey = PUSH_RULES[settings.push] ? settings.push : 'tokens5';
-      const room = await NET.create(name, pushKey, !!settings.classic, onN);
+      const room = await NET.create(name, pushKey, !!settings.classic, onN, !!settings.sprint);
       onMsg(''); track('online-host', { players: onN });
-      lobby({ code: room.code, n: room.n, seed: room.seed, rules: pushKey, classic: !!settings.classic, players: { s0: { name } } }, 0, true);
+      lobby({ code: room.code, n: room.n, seed: room.seed, rules: pushKey, classic: !!settings.classic, sprint: !!settings.sprint, players: { s0: { name } } }, 0, true);
     } catch (e) { busy(false); onMsg(e.message || 'Could not reach the game server. Check your connection.', true); }
   };
   $('#go-join').onclick = async () => {
