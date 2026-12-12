@@ -2223,7 +2223,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   // ---- How to play: an animated explainer that plays like a short video (scenes, captions, play/pause) ----
   // Each scene is drawn with the game's own cards. Times are in seconds from the start of the scene.
   const XC = (t, x, y, at, extra = '') => cardHTML(DC(t), '', `style="left:${x}px;top:${y}px;${extra || `animation:xin .45s ${at}s both`}"`);
-  const XA = (k, x, y, anim) => actHTML({ key: k }, '', `style="left:${x}px;top:${y}px;animation:${anim}" tabindex="-1"`);
+  // the card keeps its single style attribute (with its type color, --t); the position and animation go into it
+  const XA = (k, x, y, anim) => actHTML({ key: k }, '', 'tabindex="-1"').replace('style="--t:', `style="left:${x}px;top:${y}px;animation:${anim};--t:`);
   const XT = (html, x, y, anim, cls = '', w = 0) => `<div class="xt ${cls}" style="left:${x}px;top:${y}px;${w ? `width:${w}px;` : ''}animation:${anim}">${html}</div>`;
   const XP = (html, x, y, anim, cls = '') => `<div class="xpill ${cls}" style="left:${x}px;top:${y}px;animation:${anim}">${html}</div>`;
   const XCH = (who, label, x, y, anim) => `<div class="xchip ${who}" style="left:${x}px;top:${y}px;animation:${anim}"><i></i>${label}</div>`;
@@ -2253,7 +2254,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       XT([0, 1, 2, 3, 4].map(i => `<i style="display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 4px;background:${i < 4 ? 'var(--gold)' : 'transparent'};border:2px solid var(--gold);${i === 4 ? 'animation:xpulse 1s 7.6s 2' : ''}"></i>`).join(''), 80, 244, IN(7.4), '', 200) },
     { title: 'Twist 2: Action Cards', dur: 13, caps: [[0, 'You start with 5 Action Cards. Each one is used once.'], [3.6, 'Boosts peg you forward, or move someone back.'], [6.4, 'Upgrades make your own hand better.'], [8.8, 'Attacks hit someone else. Defenses answer attacks.']], html: () =>
       XA('boost6', 18, 60, POP(0.3)) + XA('wild', 86, 60, POP(0.6)) + XA('steal', 154, 60, POP(0.9)) + XA('missile', 222, 60, POP(1.2)) + XA('bonus5', 290, 60, POP(1.5)) +
-      XP('Boost', 22, 160, POP(3.6), 'green') + XP('Upgrade', 82, 190, POP(6.4)) + XP('Upgrade', 282, 190, POP(6.6)) + XP('Attack', 152, 160, POP(8.8), 'red') + XP('Defense', 212, 190, POP(9.6), 'blue') +
+      XP('Boost', 22, 160, POP(3.6), 'green') + XP('Upgrade', 82, 190, POP(6.4)) + XP('Upgrade', 280, 160, POP(6.6)) + XP('Attack', 152, 160, POP(8.8), 'red') + XP('Defense', 214, 190, POP(9.6), 'blue') +
       XT('Tap any card in the game to see what it does.', 20, 250, IN(10.6), '', 320) },
     { title: 'When cards come out', dur: 12, caps: [[0, 'Most Action Cards come out while hands are counted.'], [3.4, 'You get one per hand, so pick your moment.'], [6.6, 'New Cut Card is the exception: it’s played right after the cut.'], [9.2, 'Defenses can be played whenever you’re attacked. They don’t use your one card.']], html: () =>
       ['Discard', 'The cut', 'Pegging', 'Counting'].map((t, i) => XT(`<span style="display:block;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px 0">${t}</span>`, 12 + i * 86, 40, IN(0.2 + i * 0.2), '', 80)).join('') +
