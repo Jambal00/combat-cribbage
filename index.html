@@ -1024,9 +1024,9 @@ function makeGame(G, ui) {
   const think = async (p, ms) => { if (ui.think) ui.think(true, p); await ui.sleep(ms); if (ui.think) ui.think(false, p); };
   const played = async (p, key, act) => { G.stats.played[p]++; if (ui.cardPlay) await ui.cardPlay(p, key, act); };
   // Feeling Flush: the suit that scores best for this hand (the cut card's suit wins ties)
-  const bestFlushSuit = hand => {
+  const bestFlushSuit = (hand, isCrib) => {
     let best = null;
-    for (const s of SUITS) { const t = scoreCards(hand.map(x => ({ r: x.r, s })), G.starter).total + (G.starter && G.starter.s === s ? 0.1 : 0); if (!best || t > best.t) best = { s, t }; }
+    for (const s of SUITS) { const t = scoreCards(hand.map(x => ({ r: x.r, s })), G.starter, isCrib).total + (G.starter && G.starter.s === s ? 0.1 : 0); if (!best || t > best.t) best = { s, t }; }
     return best.s;
   };
   // Captain Jack: every Jack in the hand scores 3 (a Jack already scoring His Nobs gets 2 more)
@@ -1142,8 +1142,8 @@ function makeGame(G, ui) {
     const c = G.counting;
     if (key === 'steal') return handVal(target);
     if (key === 'prisoner') return handVal(target) - handVal(owner);
-    if (key === 'blindCrib') return scoreCards(G.crib, G.starter, true).total;
-    if (key === 'radioCrib') return 2 * scoreCards(G.crib, G.starter, true).total;
+    if (key === 'blindCrib') return scoreCards(c.hands.crib, G.starter, true).total;
+    if (key === 'radioCrib') return 2 * scoreCards(c.hands.crib, G.starter, true).total;
     if (key === 'nuke') return G.scores[target] - G.scores[owner];
     if (key === 'peew') return Math.max(0, G.scores[target] - LINE);
     if (key === 'skipDeal') return 3;
@@ -1237,7 +1237,8 @@ function makeGame(G, ui) {
     return G.action[p].filter(card => {
       const k = card.key, t = ACTION[k].type;
       if (t === 'Boost') return true;
-      if (['wild', 'bonus5', 'bonusFace', 't29', 'flushFix', 'capJack'].includes(k)) return w.what === 'hand' && w.who === p && !c.stolenBy[p];
+      // Upgrades: before your own hand, or before your own crib (unless it's been stolen or made radioactive)
+      if (['wild', 'bonus5', 'bonusFace', 't29', 'flushFix', 'capJack'].includes(k)) return w.who === p && (w.what === 'hand' ? !c.stolenBy[p] : G.dealer === p && !c.cribTo && !c.cribRadio);
       if (k === 'steal') return w.what === 'hand' && w.who !== p && !c.stolenBy[w.who];
       if (k === 'prisoner') return w.index === 0;
       if (k === 'blindCrib' || k === 'radioCrib') return w.what === 'crib' && G.dealer !== p && !c.cribTo && !c.cribRadio;
@@ -1266,32 +1267,34 @@ function makeGame(G, ui) {
     const k = card.key, c = G.counting;
     if (ACTION[k].type === 'Boost') return boost(p, card);
     if (ACTION[k].type === 'Attack') { const t = await attackTarget(p, k, w, choice); return applyAttack(k, await resolveAttack(p, card, t)); }
-    if (k === 't29') { c.fixed29[p] = true; log(`${NAME[p]} played 29er`, p); }
+    // An Upgrade changes your hand, or your crib when it's played before your crib is counted
+    const t = w && w.what === 'crib' ? 'crib' : p, isCrib = t === 'crib', on = isCrib ? ' on the crib' : '';
+    if (k === 't29') { c.fixed29[t] = true; log(`${NAME[p]} played 29er${on}`, p); }
     if (k === 'wild') {
-      const ch = (choice && choice.index !== undefined) ? choice : await decide(p, 'wild', () => ui.wildPick(c.hands[p]));
-      c.hands[p] = c.hands[p].map((x, i) => (i === ch.index ? ch.card : x));
-      log(`${NAME[p]} played Wild Card: ${cardLabel(ch.card)} in`, p);
+      const ch = (choice && choice.index !== undefined) ? choice : await decide(p, 'wild', () => ui.wildPick(c.hands[t], isCrib));
+      c.hands[t] = c.hands[t].map((x, i) => (i === ch.index ? ch.card : x));
+      log(`${NAME[p]} played Wild Card${on}: ${cardLabel(ch.card)} in`, p);
     }
     if (k === 'flushFix') {
-      const s = bestFlushSuit(c.hands[p]);
-      c.hands[p] = c.hands[p].map(x => ({ r: x.r, s }));
-      log(`${NAME[p]} played Feeling Flush: every card in the hand counts as ${SYM[s]}`, p);
+      const s = bestFlushSuit(c.hands[t], isCrib);
+      c.hands[t] = c.hands[t].map(x => ({ r: x.r, s }));
+      log(`${NAME[p]} played Feeling Flush${on}: every card in the ${isCrib ? 'crib' : 'hand'} counts as ${SYM[s]}`, p);
     }
-    if (k === 'capJack') { c.capJack[p] = true; log(`${NAME[p]} played Captain Jack: every Jack scores 3`, p); }
+    if (k === 'capJack') { c.capJack[t] = true; log(`${NAME[p]} played Captain Jack${on}: every Jack scores 3`, p); }
     if (k === 'bonus5' || k === 'bonusFace') {
-      const ch = choice || await decide(p, 'bonus', () => ui.pickCard({ title: ACTION[k].name, ranks: k === 'bonus5' ? [5] : [11, 12, 13], base: c.hands[p] }));
-      c.hands[p] = c.hands[p].concat([ch]);
-      log(`${NAME[p]} played ${ACTION[k].name}: added ${cardLabel(ch)}`, p);
+      const ch = choice || await decide(p, 'bonus', () => ui.pickCard({ title: ACTION[k].name, ranks: k === 'bonus5' ? [5] : [11, 12, 13], base: c.hands[t], crib: isCrib }));
+      c.hands[t] = c.hands[t].concat([ch]);
+      log(`${NAME[p]} played ${ACTION[k].name}${on}: added ${cardLabel(ch)}`, p);
     }
     ui.render();
   }
 
-  function bestReplace(hand, mode) {
-    let best = { gain: 0 }; const base = scoreCards(hand, G.starter).total;
+  function bestReplace(hand, mode, isCrib) {
+    let best = { gain: 0 }; const base = scoreCards(hand, G.starter, isCrib).total;
     const pool = makeDeck().filter(x => !(mode === 'bonus5' && x.r !== 5) && !(mode === 'bonusFace' && x.r < 11));
     if (mode === 'wild') {
-      hand.forEach((_, i) => pool.forEach(x => { const h = hand.map((y, j) => (j === i ? x : y)); const s = scoreCards(h, G.starter).total; if (s - base > best.gain) best = { gain: s - base, choice: { index: i, card: x } }; }));
-    } else pool.forEach(x => { const s = scoreCards(hand.concat([x]), G.starter).total; if (s - base > best.gain) best = { gain: s - base, choice: x }; });
+      hand.forEach((_, i) => pool.forEach(x => { const h = hand.map((y, j) => (j === i ? x : y)); const s = scoreCards(h, G.starter, isCrib).total; if (s - base > best.gain) best = { gain: s - base, choice: { index: i, card: x } }; }));
+    } else pool.forEach(x => { const s = scoreCards(hand.concat([x]), G.starter, isCrib).total; if (s - base > best.gain) best = { gain: s - base, choice: x }; });
     return best;
   }
 
@@ -1308,7 +1311,7 @@ function makeGame(G, ui) {
       if (handVal(best) - handVal(p) >= 6) return { card: pick('prisoner'), choice: { target: best } };
     }
     if (w.what === 'crib' && G.dealer !== p) {
-      const v = scoreCards(G.crib, G.starter, true).total;
+      const v = scoreCards(c.hands.crib, G.starter, true).total;
       if (pick('blindCrib') && v >= (aggressive ? 6 : 8)) return { card: pick('blindCrib') };
       if (pick('radioCrib') && v >= (aggressive ? 4 : 7)) return { card: pick('radioCrib') };
     }
@@ -1323,6 +1326,13 @@ function makeGame(G, ui) {
       for (const k of ['wild', 'bonus5', 'bonusFace']) if (pick(k)) { const b = bestReplace(c.hands[p], k); if (b.gain >= 4) return { card: pick(k), choice: b.choice }; }
       const b = ['boost10', 'boost8', 'boost6', 'boost4'].map(pick).find(Boolean);
       if (b) return { card: b };
+    }
+    if (w.what === 'crib' && w.who === p) {
+      const cr = c.hands.crib, v = scoreCards(cr, G.starter, true).total;
+      if (pick('t29') && v < 14) return { card: pick('t29') };
+      if (pick('flushFix')) { const s = bestFlushSuit(cr, true); if (scoreCards(cr.map(x => ({ r: x.r, s })), G.starter, true).total - v >= 4) return { card: pick('flushFix') }; }
+      if (pick('capJack') && capJackBonus(cr) >= (aggressive ? 3 : 5)) return { card: pick('capJack') };
+      for (const k of ['wild', 'bonus5', 'bonusFace']) if (pick(k)) { const r = bestReplace(cr, k, true); if (r.gain >= 4) return { card: pick(k), choice: r.choice }; }
     }
     return null;
   }
@@ -1427,7 +1437,7 @@ function makeGame(G, ui) {
 
   async function counting() {
     G.phase = 'count';
-    const c = G.counting = { hands: Object.fromEntries(P.map(p => [p, G.kept[p].slice()])), stolenBy: {}, fixed29: {}, capJack: {}, cribTo: null, cribRadio: false, done: {}, counted: {} };
+    const c = G.counting = { hands: Object.assign(Object.fromEntries(P.map(p => [p, G.kept[p].slice()])), { crib: G.crib.slice() }), stolenBy: {}, fixed29: {}, capJack: {}, cribTo: null, cribRadio: false, done: {}, counted: {} };
     const order = []; let q = G.dealer;
     for (let i = 0; i < P.length; i++) { q = nextP(q); order.push(q); }
     const windows = order.map((who, i) => ({ index: i, who, what: 'hand' })).concat([{ index: P.length, who: G.dealer, what: 'crib' }]);
@@ -1453,14 +1463,13 @@ function makeGame(G, ui) {
       }
       const owner = w.who;
       let cards, res;
-      if (w.what === 'hand') {
-        cards = c.hands[owner];
-        res = c.fixed29[owner] ? { total: 29, items: [{ kind: '29er', pts: 29 }] } : scoreCards(cards, G.starter);
-        if (!c.fixed29[owner] && c.capJack[owner]) {
-          const jacks = cards.filter(x => x.r === 11), bonus = capJackBonus(cards);
-          if (jacks.length) res = { total: res.total + bonus, items: res.items.concat(jacks.map(j => ({ kind: 'Captain Jack', pts: nobsJack(j) ? 2 : 3, cards: [j] }))) };
-        }
-      } else { cards = G.crib; res = scoreCards(G.crib, G.starter, true); }
+      const t = w.what === 'crib' ? 'crib' : owner;
+      cards = c.hands[t];
+      res = c.fixed29[t] ? { total: 29, items: [{ kind: '29er', pts: 29 }] } : scoreCards(cards, G.starter, t === 'crib');
+      if (!c.fixed29[t] && c.capJack[t]) {
+        const jacks = cards.filter(x => x.r === 11), bonus = capJackBonus(cards);
+        if (jacks.length) res = { total: res.total + bonus, items: res.items.concat(jacks.map(j => ({ kind: 'Captain Jack', pts: nobsJack(j) ? 2 : 3, cards: [j] }))) };
+      }
       let scorer = owner, note = '';
       if (w.what === 'hand' && c.stolenBy[owner]) { scorer = c.stolenBy[owner]; note = scorer === 'you' ? 'Stolen with Steal a Hand: these points go to you' : `Stolen: these points go to ${OBJ[scorer]}`; }
       if (w.what === 'crib' && c.cribTo) { scorer = c.cribTo; note = scorer === 'you' ? 'Stolen: this crib’s points go to you' : `Stolen: this crib’s points go to ${OBJ[scorer]}`; }
@@ -1792,7 +1801,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       const order = c.windows.map((x, i) => `<li class="${i === w.index ? 'on' : (c.done[i] ? 'done' : '')}">${i + 1} · ${G.n === 3 ? (x.what === 'crib' ? 'Crib' : x.who === 'you' ? 'You' : SHORT[x.who]) : (x.who === 'you' ? 'Your' : SHORT[x.who] + '\u2019s') + ' ' + x.what}</li>`).join('');
       let cards;
       if (v) cards = v.cards.map(x => cardHTML(x, 'sm')).join('');
-      else cards = w.what === 'crib' ? backHTML(4) : c.hands[w.who].map(x => cardHTML(x, 'sm')).join('');
+      else cards = w.what === 'crib' && w.who !== 'you' ? backHTML(c.hands.crib.length) : c.hands[w.what === 'crib' ? 'crib' : w.who].map(x => cardHTML(x, 'sm')).join('');
       const pre = !v && w.what === 'hand' && c.stolenBy[w.who] ? `<p class="note">${c.stolenBy[w.who] === 'you' ? 'Stolen: when this hand is counted, the points go to you' : `Stolen: when this hand is counted, the points go to ${OBJ[c.stolenBy[w.who]]}`}</p>` : '';
       const brk = v ? `<div class="brk"><div class="tot">${v.res.total} point${v.res.total === 1 ? '' : 's'}</div>${v.res.items.length ? '<ul>' + v.res.items.map(i => `<li><span>${esc(i.kind)}${i.cards ? ' · ' + i.cards.map(cardLabel).join(' ') : ''}</span><b>${i.pts}</b></li>`).join('') + '</ul>' : '<p class="msg">Nothing scores. Zero!</p>'}${v.note ? `<p class="note">${esc(v.note)}</p>` : ''}</div>` : `<p class="msg">Not counted yet</p>${pre}`;
       return `<ol class="order">${order}</ol><div class="countbox"><div class="cb-h">${title}</div><div class="cards">${cards}<div class="starter">${cardHTML(G.starter, 'sm')}<small>Cut card</small></div></div>${brk}</div>`;
@@ -1813,6 +1822,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       }).join('')}</div>`;
     }
     if (G.phase === 'count' || G.phase === 'handover') cards = G.counting ? G.counting.hands.you : G.kept.you;
+    if (UIS.mode === 'wild' && UIS.wildCards) cards = UIS.wildCards;
     const P = G.peg;
     return `<div class="hand-h">Your hand</div><div class="cards">${cards.map((c, i) => {
       let cls = '';
@@ -2114,13 +2124,13 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       sheet(`<div class="sh-h"><h2>Your turn</h2><span>Tap a card to play it</span></div>`);
       return new Promise(res => { UIS.resolve = c => { UIS.mode = null; UIS.resolve = null; clearSheet(); res(c); }; });
     },
-    wildPick(hand) {
-      UIS.mode = 'wild'; render();
-      sheet(`<div class="sh-h"><h2>Wild Card</h2><span>Step 1 of 2</span></div><p>Tap the card in your hand you want to swap out.</p>`);
+    wildPick(hand, isCrib) {
+      UIS.mode = 'wild'; UIS.wildCards = isCrib ? hand : null; render();
+      sheet(`<div class="sh-h"><h2>Wild Card</h2><span>Step 1 of 2</span></div><p>Tap the card in your ${isCrib ? 'crib' : 'hand'} you want to swap out.</p>`);
       return new Promise(res => {
         UIS.resolve = async idx => {
-          UIS.mode = null; UIS.resolve = null; render();
-          const card = await ui.pickCard({ title: `Swap ${cardLabel(hand[idx])} for…`, base: hand.filter((_, i) => i !== idx) });
+          UIS.mode = null; UIS.resolve = null; UIS.wildCards = null; render();
+          const card = await ui.pickCard({ title: `Swap ${cardLabel(hand[idx])} for…`, base: hand.filter((_, i) => i !== idx), crib: isCrib });
           res({ index: idx, card });
         };
       });
@@ -2133,8 +2143,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
           let prev = '';
           if (r && s) {
             const c = { r, s };
-            const sc = o.starterPick ? scoreCards(o.base, c).total : scoreCards(o.base.concat([c]), G.starter).total;
-            prev = `<p class="prev">With ${cardLabel(c)}, your hand counts <b>${sc}</b></p>`;
+            const sc = o.starterPick ? scoreCards(o.base, c).total : scoreCards(o.base.concat([c]), G.starter, !!o.crib).total;
+            prev = `<p class="prev">With ${cardLabel(c)}, your ${o.crib ? 'crib' : 'hand'} counts <b>${sc}</b></p>`;
           }
           sheet(`<div class="sh-h"><h2>${esc(o.title)}</h2></div><div class="ranks">${ranks.map(x => `<button type="button" class="chipb ${x === r ? 'on' : ''}" data-r="${x}">${RANKS[x]}</button>`).join('')}</div><div class="suits">${SUITS.map(x => `<button type="button" class="chipb suit ${x === s ? 'on' : ''} ${x === 'H' || x === 'D' ? 'red' : ''}" data-s="${x}" aria-label="${({ S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' })[x]}">${SYM[x]}</button>`).join('')}</div>${prev}${btn('Use this card', `id="pk" ${r && s ? '' : 'disabled'}`, 'primary')}`, el => {
             el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { r = +b.dataset.r; draw(); });
