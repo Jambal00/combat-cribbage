@@ -616,13 +616,14 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 .rulesline button{background:none;border:0;padding:0;color:var(--red);font-weight:700;text-decoration:underline;cursor:pointer;font-size:13px}
 
 /* Play sections: who the computer players are; name + start on one line */
-.bots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:14px;color:#4a453d}
+.bots{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:3px;font-size:14px;color:#4a453d}
 .bots li{display:flex;align-items:center;gap:7px}.bots b{color:#1d1a16;font:700 15px var(--nar)}
 .bots i{width:9px;height:9px;border-radius:50%;flex:none}.bots .cpu i{background:#5b8cf0}.bots .shark i{background:#3fae6a}
 .hostrow{display:grid;grid-template-columns:1fr auto;gap:8px}
 .hostrow input{font:600 17px var(--sans,system-ui);padding:11px 12px;border:1.5px solid #d8d0c2;border-radius:12px;background:#fff;color:#1d1a16;min-width:0}
 .hostrow .b,.joinrow .b{min-width:118px}
-.onhint{font-size:13px!important;color:#4a453d!important;margin:0}
+.onhint{font-size:13px!important;color:#4a453d!important;margin:0;line-height:1.45}
+.onhint b{color:#1d1a16}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
 <div class="wrap">
   <section id="start">
@@ -641,15 +642,15 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
         <b>Action Cards</b><small>See all 54</small>
       </button>
     </div>
-    <div class="choice" id="cpu"><h2>Play the computer</h2>
+    <div class="choice" id="cpu"><h2>Play the Computer</h2>
       <ul class="bots"><li class="cpu"><i></i><b>“The Colonel”</b> an aggressive attacker</li><li class="shark"><i></i><b>“Card Shark”</b> waits for the moment</li></ul>
-      <div class="seg" id="cpu-n" role="group" aria-label="Opponents"><button type="button" data-n="2" class="on" aria-pressed="true">v “The Colonel”</button><button type="button" data-n="3" aria-pressed="false">3-player cutthroat</button></div>
+      <div class="seg" id="cpu-n" role="group" aria-label="Opponents"><button type="button" data-n="2" class="on" aria-pressed="true">2-Player</button><button type="button" data-n="3" aria-pressed="false">3-Player Cutthroat</button></div>
       <button type="button" class="b primary" id="go-cpu">Start a game</button>
       <p class="rulesline">Want to tweak the rules or play plain cribbage? <button type="button" id="go-set2">Settings</button></p></div>
-    <div class="choice" id="online"><h2>Play with friends online</h2><p>Head-to-head, or 3-player cutthroat.</p>
-      <div class="seg" id="on-n" role="group" aria-label="Players"><button type="button" data-n="2" class="on">Head-to-head</button><button type="button" data-n="3">3-player cutthroat</button></div>
+    <div class="choice" id="online"><h2>Play with Friends</h2>
+      <div class="seg" id="on-n" role="group" aria-label="Players"><button type="button" data-n="2" class="on">Head-to-Head</button><button type="button" data-n="3">3-Player Cutthroat</button></div>
       <div class="hostrow"><input id="on-name" maxlength="14" autocomplete="nickname" placeholder="Your name" aria-label="Your name"><button type="button" class="b primary" id="go-host">Start a game</button></div>
-      <p class="onhint">Start a game and share the code, or join a friend’s game with theirs:</p>
+      <p class="onhint"><b>Hosting?</b> Pick Head-to-Head or 3-Player Cutthroat, type your name, tap <b>Start a game</b>, then send your friends the code it gives you.<br><b>Joining?</b> Type your name above, enter your friend’s code below, tap <b>Join</b>.</p>
       <div class="joinrow"><input id="on-code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Game code"><button type="button" class="b ghost" id="go-join">Join</button></div>
       <p class="fine" id="on-msg" role="status"></p></div>
     <p class="fbline">Ideas, bugs or questions? <button type="button" id="go-fb">Send feedback</button></p>
