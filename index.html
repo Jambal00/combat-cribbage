@@ -614,6 +614,15 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 .cb-fan i{transition:transform .2s}
 .rulesline{font-size:13px!important;color:#4a453d!important;margin:0}
 .rulesline button{background:none;border:0;padding:0;color:var(--red);font-weight:700;text-decoration:underline;cursor:pointer;font-size:13px}
+
+/* Play sections: who the computer players are; name + start on one line */
+.bots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:14px;color:#4a453d}
+.bots li{display:flex;align-items:center;gap:7px}.bots b{color:#1d1a16;font:700 15px var(--nar)}
+.bots i{width:9px;height:9px;border-radius:50%;flex:none}.bots .cpu i{background:#5b8cf0}.bots .shark i{background:#3fae6a}
+.hostrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.hostrow input{font:600 17px var(--sans,system-ui);padding:11px 12px;border:1.5px solid #d8d0c2;border-radius:12px;background:#fff;color:#1d1a16;min-width:0}
+.hostrow .b,.joinrow .b{min-width:118px}
+.onhint{font-size:13px!important;color:#4a453d!important;margin:0}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
 <div class="wrap">
   <section id="start">
@@ -632,11 +641,15 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
         <b>Action Cards</b><small>See all 54</small>
       </button>
     </div>
-    <div class="choice"><h2>Play the computer</h2><p><span class="glen">A full game to 121</span> with a random deal and random Action Cards. Pick your computer opponents.</p><div class="row2"><button type="button" class="b ghost" id="go-full">v “The Colonel”</button><button type="button" class="b ghost" id="go-three">3-player cutthroat</button></div><p class="rulesline">Want plain cribbage, a quicker game or a different pushing rule? <button type="button" id="go-set2">Game settings</button></p><p class="fine">Cutthroat adds “Card Shark”, who holds Defenses and waits for big moments.</p></div>
-    <div class="choice" id="online"><h2>Play with friends online</h2><p><span class="glen">A full game to 121</span> against real people, each on your own phone or computer: head-to-head, or three-player cutthroat. One of you starts a game and shares the code.</p>
+    <div class="choice" id="cpu"><h2>Play the computer</h2>
+      <ul class="bots"><li class="cpu"><i></i><b>“The Colonel”</b> an aggressive attacker</li><li class="shark"><i></i><b>“Card Shark”</b> waits for the moment</li></ul>
+      <div class="seg" id="cpu-n" role="group" aria-label="Opponents"><button type="button" data-n="2" class="on" aria-pressed="true">v “The Colonel”</button><button type="button" data-n="3" aria-pressed="false">3-player cutthroat</button></div>
+      <button type="button" class="b primary" id="go-cpu">Start a game</button>
+      <p class="rulesline">Want to tweak the rules or play plain cribbage? <button type="button" id="go-set2">Settings</button></p></div>
+    <div class="choice" id="online"><h2>Play with friends online</h2><p>Head-to-head, or 3-player cutthroat.</p>
       <div class="seg" id="on-n" role="group" aria-label="Players"><button type="button" data-n="2" class="on">Head-to-head</button><button type="button" data-n="3">3-player cutthroat</button></div>
-      <label class="fld"><span>Your name</span><input id="on-name" maxlength="14" autocomplete="nickname" placeholder="e.g. Pete"></label>
-      <button type="button" class="b primary" id="go-host">Start an online game</button>
+      <div class="hostrow"><input id="on-name" maxlength="14" autocomplete="nickname" placeholder="Your name" aria-label="Your name"><button type="button" class="b primary" id="go-host">Start a game</button></div>
+      <p class="onhint">Start a game and share the code, or join a friend’s game with theirs:</p>
       <div class="joinrow"><input id="on-code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Game code"><button type="button" class="b ghost" id="go-join">Join</button></div>
       <p class="fine" id="on-msg" role="status"></p></div>
     <p class="fbline">Ideas, bugs or questions? <button type="button" id="go-fb">Send feedback</button></p>
@@ -2593,8 +2606,10 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     };
   })();
 
-  $('#go-full').onclick = () => startGame(false, 2);
-  $('#go-three').onclick = () => startGame(false, 3);
+  // Play the computer: head-to-head with The Colonel, or 3-player cutthroat (adds Card Shark)
+  let cpuN = 2;
+  document.querySelectorAll('#cpu-n button').forEach(b => { b.onclick = () => { cpuN = +b.dataset.n; document.querySelectorAll('#cpu-n button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); }; });
+  $('#go-cpu').onclick = () => startGame(false, cpuN);
   $('#go-rules').onclick = () => showExplainer('start');
   $('#go-set').onclick = showSettings;
   $('#go-set2').onclick = showSettings;
