@@ -724,7 +724,7 @@ const ACTION = {
   nuke: { name: 'Nuclear Swap', type: 'Attack', qty: 1, text: 'Swap places on the board with an opponent who is ahead of you.' },
   peew: { name: 'Pee-ewww, David!', type: 'Attack', qty: 1, text: 'Send an opponent who is past the skunk line back to it: 90 in a full game, 45 in a Sprint.' },
   missile: { name: 'Missile Defense', type: 'Defense', qty: 4, text: 'When you are attacked: cancel the attack.' },
-  sticks: { name: 'Sticks & Stones', type: 'Defense', qty: 4, text: 'When you are attacked: turn it back on the attacker.' },
+  sticks: { name: 'Sticks & Stones', type: 'Defense', qty: 4, text: 'When you are attacked, or a Boost is aimed at you: turn it back on whoever played it.' },
   twofer: { name: '2-for-1', type: 'Special', qty: 1, text: 'Trade it in the moment you get it for 2 more Action Cards.' }
 };
 
@@ -810,8 +810,8 @@ const CARD_INFO = {
   "tip": "Cancels any attack, full stop."
  },
  "sticks": {
-  "when": "When you’re attacked · doesn’t use your one card",
-  "tip": "Bounces Steal a Hand or Skip the Deal back at the attacker. It does nothing to swaps."
+  "when": "When you’re attacked or Boosted back · doesn’t use your one card",
+  "tip": "Bounces Steal a Hand or Skip the Deal back at the attacker, and sends a Boost back at whoever played it (their push is still used). It does nothing to swaps."
  },
  "twofer": {
   "when": "The moment you’re dealt it",
@@ -851,7 +851,7 @@ function newGame(trial, n, online) {
     trial, n, players, scores: per(() => 0), dealer: 'you', handNo: 0,
     action: per(() => []), actionDeck: [], nextDealer: null,
     phase: 'start', hands: per(() => []), kept: per(() => []), crib: [], starter: null,
-    peg: null, counting: null, usedShow: per(() => false), summary: [], seen: {},
+    peg: null, counting: null, usedShow: per(() => false), noDef: per(() => false), summary: [], seen: {},
     stats: { best: per(() => 0), played: per(() => 0), pushes: per(() => 0) }
   };
   // Online: every phone uses the same seed and walks the seats in the same fixed order (seat 0 = host).
@@ -991,7 +991,31 @@ function makeGame(G, ui) {
       const lead = byScore(others(p))[0];
       tgt = canHit && G.scores[lead] >= G.scores[p] && G.scores[lead] >= n ? lead : null;
     }
-    if (tgt) { if (costs) { G.tokens[p]--; G.stats.pushes[p]++; } G.scores[tgt] = Math.max(0, G.scores[tgt] - n); log(`${NAME[p]} played ${ACTION[card.key].name}: ${OBJ[tgt]} back ${n}${costs ? ' (used a push)' : ''}`, p); }
+    if (tgt) {
+      // Aiming a Boost at someone counts as attacking: no Defense for the rest of the hand.
+      G.noDef[p] = true;
+      if (costs) { G.tokens[p]--; G.stats.pushes[p]++; }
+      log(`${NAME[p]} played ${ACTION[card.key].name} on ${OBJ[tgt]}${costs ? ' (used a push)' : ''}`, p);
+      // Sticks & Stones turns it back on whoever played it; their push stays spent.
+      const s = !G.noDef[tgt] && has(tgt, 'sticks');
+      let back = false;
+      if (s) {
+        const opts = [{ card: s, act: 'reflect' }];
+        ui.render();
+        let pick;
+        if (human(tgt)) pick = await decide(tgt, 'respond', () => ui.respond(p, card.key, opts, `If it lands, you go back ${n}.`, false));
+        else { await think(tgt, 700); pick = (G.trial || n >= (tgt === 'shark' ? 4 : 6)) ? opts[0] : null; }
+        if (pick) {
+          back = true;
+          spend(tgt, pick.card);
+          await played(tgt, pick.card.key, 'reflect');
+          G.scores[p] = Math.max(0, G.scores[p] - n);
+          log(`${NAME[tgt]} turned it back with Sticks & Stones: ${p === 'you' ? 'you go' : OBJ[p] + ' goes'} back ${n}`, tgt);
+          if (p === 'you' && ui.notice) await ui.notice({ tone: 'bad', title: `${NAME[tgt]} turned your ${ACTION[card.key].name} back on you`, text: `They played Sticks & Stones. You go back ${n}${costs ? ', and the push is still used' : ''}.`, card: pick.card });
+        }
+      }
+      if (!back) { G.scores[tgt] = Math.max(0, G.scores[tgt] - n); log(`${cap(OBJ[tgt])} went back ${n}`, p); }
+    }
     else { G.scores[p] += n; log(`${NAME[p]} played ${ACTION[card.key].name} on ${p === 'you' ? 'yourself' : 'themself'}: +${n}`, p); }
     ui.render(); checkWin();
   }
@@ -1031,10 +1055,13 @@ function makeGame(G, ui) {
     const key = card.key;
     let owner = attacker, target = firstTarget;
     const hit = [target];
+    G.noDef[attacker] = true;
     log(`${NAME[attacker]} played ${ACTION[key].name} on ${OBJ[target]}`, attacker);
     ui.render();
     for (;;) {
       const opts = [];
+      // Once you've played an Attack (or aimed a Boost) this hand, you can't play a Defense.
+      if (G.noDef[target]) break;
       const mis = has(target, 'missile');
       if (mis) opts.push({ card: mis, act: 'block' });
       if (REFLECTABLE[key] && !hit.includes(owner)) {
@@ -1062,8 +1089,8 @@ function makeGame(G, ui) {
         log(`${NAME[target]} turned it back with ${ACTION[pick.card.key].name}`, target);
         const nt = owner; owner = target; target = nt; hit.push(target); ui.render();
         if (target === 'you' && ui.notice) {
-          const canBlock = has('you', 'missile');
-          await ui.notice({ tone: 'bad', title: `${NAME[owner]} turned your ${ACTION[key].name} back on you`, text: `${describeAttack(key, owner, 'you')} ${canBlock ? 'You hold Missile Defense, so you get one chance to block it next.' : 'You have no Missile Defense to block it.'}`, card: pick.card });
+          const canBlock = !G.noDef.you && has('you', 'missile');
+          await ui.notice({ tone: 'bad', title: `${NAME[owner]} turned your ${ACTION[key].name} back on you`, text: `${describeAttack(key, owner, 'you')} ${canBlock ? 'You hold Missile Defense, so you get one chance to block it next.' : G.noDef.you ? 'You played an Attack this hand, so you can’t play a Defense.' : 'You have no Missile Defense to block it.'}`, card: pick.card });
         }
         continue;
       }
@@ -1195,7 +1222,7 @@ function makeGame(G, ui) {
 
   async function deal() {
     G.handNo++; G.nextDealer = null; G.pushedThisHand = {};
-    for (const p of P) G.usedShow[p] = false;
+    for (const p of P) { G.usedShow[p] = false; G.noDef[p] = false; }
     const deck = shuffle(makeDeck(), G.rng);
     const per = G.n === 2 ? 6 : 5, toss = G.n === 2 ? 2 : 1;
     for (const p of ORDER) G.hands[p] = deck.splice(0, per);
@@ -2038,7 +2065,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
   function showRules() {
     const m = $('#modal');
-    m.innerHTML = `<div class="mbox tall"><h2>How Combat Cribbage works</h2><p>It’s cribbage to 121 (or 61 in a Sprint, from Settings), with two additions. Play with friends online, go one-on-one against The Colonel, or play three-player cutthroat against The Colonel and Card Shark.</p><h3>1. Peg against them</h3><p>When you score, keep the points or send some at one opponent to move them back. Nobody goes below the start. This game\u2019s rule: <b>${esc((PUSH_RULES[G ? G.pushKey : settings.push]).label)}</b>. ${esc(PUSH_RULES[G ? G.pushKey : settings.push].text)} Change it in Settings.</p><h3>2. Action Cards</h3><p>You start with 5. Each is used once. Cards come out at two moments: right after the cut (New Cut Card), and while hands are counted (one card per hand). Defense cards answer attacks and don’t count toward your one card.</p><h3>3-player cutthroat</h3><p>Everyone gets 5 cards and throws 1 into the crib, plus 1 from the deck. Play and the deal pass to the left. Hands are counted starting left of the dealer, then the crib. Each push picks one target.</p><h3>Every card</h3><ul class="glos">${shownKeys().map(k => `<li><b style="color:${TYPE_COLOR[ACTION[k].type]}">${esc(ACTION[k].name)}</b> ×${ACTION[k].qty}: ${esc(ACTION[k].text)}</li>`).join('')}</ul>${btn('Close', 'id="mx"', 'primary')}</div>`;
+    m.innerHTML = `<div class="mbox tall"><h2>How Combat Cribbage works</h2><p>It’s cribbage to 121 (or 61 in a Sprint, from Settings), with two additions. Play with friends online, go one-on-one against The Colonel, or play three-player cutthroat against The Colonel and Card Shark.</p><h3>1. Peg against them</h3><p>When you score, keep the points or send some at one opponent to move them back. Nobody goes below the start. This game\u2019s rule: <b>${esc((PUSH_RULES[G ? G.pushKey : settings.push]).label)}</b>. ${esc(PUSH_RULES[G ? G.pushKey : settings.push].text)} Change it in Settings.</p><h3>2. Action Cards</h3><p>You start with 5. Each is used once. Cards come out at two moments: right after the cut (New Cut Card), and while hands are counted (one card per hand). Defense cards answer attacks and don’t count toward your one card. Sticks & Stones can also turn a Boost back on whoever aimed it at you. Once you play an Attack, or aim a Boost at someone, you can’t play a Defense for the rest of that hand.</p><h3>3-player cutthroat</h3><p>Everyone gets 5 cards and throws 1 into the crib, plus 1 from the deck. Play and the deal pass to the left. Hands are counted starting left of the dealer, then the crib. Each push picks one target.</p><h3>Every card</h3><ul class="glos">${shownKeys().map(k => `<li><b style="color:${TYPE_COLOR[ACTION[k].type]}">${esc(ACTION[k].name)}</b> ×${ACTION[k].qty}: ${esc(ACTION[k].text)}</li>`).join('')}</ul>${btn('Close', 'id="mx"', 'primary')}</div>`;
     m.hidden = false; $('#mx').onclick = () => { m.hidden = true; };
   }
 
@@ -2138,7 +2165,9 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     G.phase = 'over'; render(); clearSheet(); if (G.online) store('online', null);
     const won = w === 'you', S = G.stats, P = G.players, opps = P.filter(p => p !== 'you');
     if (!G.ended) { G.ended = true; track('game-end', { mode: MODE(), result: won ? 'win' : 'loss', hands: G.handNo }); }
-    const skunkOf = s => s < 61 ? 'double' : s < 91 ? 'single' : '';
+    // Skunk lines scale with game length: 90 and 60 in a full game, 45 and 30 in a Sprint to 61.
+    const sprint = G.target === 61, line1 = sprint ? 45 : 90, line2 = sprint ? 30 : 60;
+    const skunkOf = s => s <= line2 ? 'double' : s <= line1 ? 'single' : '';
     let skunk = '';
     if (won) { const low = opps.slice().sort((a, b) => G.scores[a] - G.scores[b])[0]; const k = skunkOf(G.scores[low]); if (k) skunk = (k === 'double' ? 'Double skunk' : 'Skunk') + (G.n === 3 ? ` on ${OBJ[low]}!` : '!'); }
     else { const k = skunkOf(G.scores.you); if (k) skunk = k === 'double' ? 'You got double skunked!' : 'You got skunked!'; }
