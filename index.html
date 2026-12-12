@@ -530,6 +530,76 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 .fbchk .ck-done{font:700 15px var(--nar);color:#f2c75c;text-align:center;padding:4px 0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Demo narration */
+.narr{display:flex;flex-direction:column;gap:4px}
+.narr .nk{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a6a12}
+.narr h2{margin:0;font:700 21px/1.1 var(--nar)}
+.narr p{margin:0;font-size:15px;line-height:1.4}
+.narr.bad .nk{color:var(--red)}.narr.good .nk{color:#2f7d4f}
+.narr.bad h2{color:var(--red)}.narr.good h2{color:#2f7d4f}
+/* Pick your game */
+.pickg .kick{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a6a12}
+.pickg .lead{font-size:14px;color:#4a453d}
+.optc2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.optc{text-align:left;border:2px solid #d8d0bf;background:#fff;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;cursor:pointer;color:var(--pink)}
+.optc b{font:700 17px/1.1 var(--nar)}.optc small{font-size:12.5px;color:#4a453d;line-height:1.3}
+.optc.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(181,48,31,.15)}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchips button{border:1.5px solid #d8d0bf;background:#fff;border-radius:999px;padding:7px 11px;font:700 14px var(--nar);color:var(--pink);cursor:pointer}
+.pchips button.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.pickg .sumline{background:#efe7d6;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600}
+.pickg .who3{display:flex;flex-direction:column;gap:8px}
+/* Rules explainer: an animated walkthrough that plays like a video */
+#explainer{position:fixed;inset:0;z-index:30;background:radial-gradient(120% 80% at 50% 0%,#24493e,#0f241f);color:var(--ink);display:flex;flex-direction:column;align-items:center;overflow:auto}
+#explainer[hidden]{display:none}
+.xp{width:min(100%,480px);padding:12px 14px 18px;display:flex;flex-direction:column;gap:10px;min-height:100%}
+.xp-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.xp-h .brand{font-size:12px}
+.xp-h h2{margin:0;font:700 20px var(--nar)}
+.xclose{background:rgba(255,255,255,.1);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:8px 12px;font-weight:700;cursor:pointer}
+.xscreen{position:relative;border-radius:18px;background:#173a31;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35) inset;aspect-ratio:4/3.3;overflow:hidden;cursor:pointer}
+.xstage{position:absolute;inset:0}
+.xstage .card{position:absolute;width:46px;height:64px;margin:0;transform:none;padding:3px 6px}
+.xstage .card .r{font-size:16px}.xstage .card .s{font-size:22px;margin-top:4px}
+.xstage .act{position:absolute;width:62px;min-height:76px}
+.xstage .act .nm{font-size:11.5px}
+.xt{position:absolute;font:700 15px/1.15 var(--nar);text-align:center}
+.xbig{font:700 40px/1 var(--nar);color:var(--gold)}
+.xlbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.xchip{position:absolute;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font:700 15px var(--nar)}
+.xchip.you{border-color:#e0503c}.xchip.cpu{border-color:#5b8cf0}
+.xchip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.xchip.you i{background:#e0503c}.xchip.cpu i{background:#5b8cf0}
+.xpill{position:absolute;border-radius:999px;padding:5px 11px;font:700 13px var(--nar);background:var(--gold);color:#1d1a16;white-space:nowrap}
+.xpill.red{background:var(--red);color:#fff}.xpill.blue{background:#2f5fb3;color:#fff}.xpill.green{background:#2f7d4f;color:#fff}
+.xbox{position:absolute;border:2px dashed rgba(242,199,92,.55);border-radius:12px}
+.xcap{min-height:66px;font:600 17px/1.35 var(--body);text-align:center;padding:0 4px;display:flex;align-items:center;justify-content:center}
+.xcap span{animation:xin .35s both}
+.xbar{display:flex;gap:4px}
+.xbar button{flex:var(--w);height:22px;border:0;background:transparent;padding:8px 0;cursor:pointer}
+.xbar button i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.xbar button i b{display:block;height:100%;width:0;background:var(--gold)}
+.xctl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.xctl button{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--ink);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700;cursor:pointer}
+.xctl .xplay{background:var(--red);border-color:var(--red);min-width:96px}
+.xctl small{color:var(--mut);font-size:12px;text-align:center;flex:1}
+.xfoot{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.xfoot .b.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.xend{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(15,36,31,.92);padding:16px;text-align:center}
+.xend h3{margin:0;font:700 26px var(--nar);color:var(--gold)}
+.xend .b{width:min(100%,260px)}
+.xscreen.paused .xstage *{animation-play-state:paused!important}
+.xpaused{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.xpaused span{background:rgba(0,0,0,.55);border-radius:50%;width:64px;height:64px;display:grid;place-items:center;font-size:26px}
+@keyframes xin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes xpop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes xoff{to{opacity:0;visibility:hidden}}
+@keyframes xflip{0%{opacity:0;transform:rotateY(90deg)}100%{opacity:1;transform:none}}
+@keyframes xpulse{0%,100%{box-shadow:0 0 0 0 rgba(242,199,92,0)}50%{box-shadow:0 0 0 6px rgba(242,199,92,.55)}}
+@keyframes xshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes xfill{from{width:0}to{width:var(--to)}}
+@media (prefers-reduced-motion:reduce){.xstage *{animation-duration:.01s!important}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
 <div class="wrap">
   <section id="start">
@@ -538,8 +608,8 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
     <p>Cribbage, with a deck that fights back. Play with friends online, take on The Colonel one-on-one, or add Card Shark for three-player cutthroat.</p>
     <div class="choice" id="rejoin" hidden></div>
     <p class="classic-note" id="classic-note" hidden><span id="cn-t">Classic cribbage is on: no Action Cards, no pushing.</span> <button type="button" id="classic-off">Switch back</button></p>
-    <div class="demorow"><div class="choice demo"><h2>New here?</h2><p>One coached hand that shows off the game.</p><button type="button" class="b primary" id="go-trial">Start the demo</button></div>
-      <div class="side"><button type="button" class="sidebtn" id="go-rules">How to play</button><button type="button" class="sidebtn" id="go-cards">Action Cards</button></div></div>
+    <div class="demorow"><div class="choice demo"><h2>New here?</h2><p>Watch two hands, then play one yourself.</p><button type="button" class="b primary" id="go-trial">Start the demo</button></div>
+      <div class="side"><button type="button" class="sidebtn" id="go-rules">▶ How to play</button><button type="button" class="sidebtn" id="go-cards">Action Cards</button></div></div>
     <div class="choice"><h2>Play the computer</h2><p><span class="glen">A full game to 121</span> with a random deal and random Action Cards. Pick your computer opponents.</p><div class="row2"><button type="button" class="b ghost" id="go-full">vs The Colonel</button><button type="button" class="b ghost" id="go-three">3-player cutthroat</button></div><p class="fine">Cutthroat adds Card Shark, who holds Defenses and waits for big moments.</p></div>
     <div class="choice" id="online"><h2>Play with friends online</h2><p><span class="glen">A full game to 121</span> against real people, each on your own phone or computer: head-to-head, or three-player cutthroat. One of you starts a game and shares the code.</p>
       <div class="seg" id="on-n" role="group" aria-label="Players"><button type="button" data-n="2" class="on">Head-to-head</button><button type="button" data-n="3">3-player cutthroat</button></div>
@@ -572,6 +642,7 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 <div id="gallery" hidden></div>
 <div id="win" hidden></div>
 <div id="modal" hidden></div>
+<div id="explainer" hidden></div>
 <div id="log" hidden><div class="panel"><div class="sh-h"><h2 style="margin:0;font:700 22px var(--nar)">What happened</h2><button type="button" class="b sm ghost" id="log-x">Close</button></div><p style="margin:0;font-size:13px;color:#5d574d">Newest first. Red is you, blue is The Colonel.</p><ul id="log-list"></ul></div></div>
 <script>
 // Combat Cribbage engine: pure functions, no DOM.
@@ -865,10 +936,10 @@ function newGame(trial, n, online) {
   let id = 0;
   for (const k in ACTION) for (let i = 0; i < ACTION[k].qty; i++) G.actionDeck.push({ id: 'a' + (id++), key: k });
   shuffle(G.actionDeck, G.rng);
+  // The demo: a script (G.script) sets each hand's cards, Action Cards and scores.
+  G.take = keys => keys.map(k => { const i = G.actionDeck.findIndex(c => c.key === k); return i < 0 ? { id: 'x' + (id++), key: k } : G.actionDeck.splice(i, 1)[0]; });
   if (trial) {
-    const take = keys => keys.map(k => { const i = G.actionDeck.findIndex(c => c.key === k); return G.actionDeck.splice(i, 1)[0]; });
-    G.action.you = take(['pickCut', 'wild', 'steal', 'missile', 'boost4']);
-    G.action.cpu = take(['steal', 'sticks', 'boost8', 'nineteen', 'wild']);
+    G.dealer = 'cpu';
   } else {
     G.dealer = G.order[Math.floor(G.rng() * players.length)];
     for (const p of G.order) G.action[p] = G.actionDeck.splice(0, 5);
@@ -892,6 +963,11 @@ function makeGame(G, ui) {
   const ORDER = G.order || P;
   // Who decides for player p: this phone ('you'), the other phone (online 'cpu'), or the computer.
   const human = p => p === 'you' || !!G.online;
+  // The demo script (G.script): it can make any player's choice (undefined = let the player or the computer choose)
+  // and pause the game at "beats" to narrate. It never runs online.
+  const SC = G.script || null;
+  const scripted = async (p, tag, info) => (SC && SC.decide ? SC.decide(p, tag, info || {}) : undefined);
+  const beat = async (name, info) => { if (SC && SC.beat) await SC.beat(name, info || {}); };
   // Online: decisions travel between phones. Players named inside a move travel as seat numbers.
   const toS = id => id == null ? null : G.seatOf(id), fromS = s => s == null ? null : G.order[s];
   const WIRE = {
@@ -902,7 +978,8 @@ function makeGame(G, ui) {
     show: [v => v ? v.id : null, (v, p) => v ? G.action[p].find(c => c.id === v) : null],
     peg: [v => ({ r: v.r, s: v.s }), (v, p) => G.hands[p].find(c => c.r === v.r && c.s === v.s)]
   };
-  async function decide(p, tag, local) {
+  async function decide(p, tag, local, info) {
+    if (p === 'you' && SC) { const sv = await scripted(p, tag, info); if (sv !== undefined) return sv; }
     if (p === 'you') {
       // Rejoining: my own earlier choices are replayed from the game's move list instead of asked again
       if (G.online && G.online.net.hasMine && G.online.net.hasMine()) { const v = G.online.net.takeMine(tag); return WIRE[tag] ? WIRE[tag][1](v, p) : v; }
@@ -950,18 +1027,19 @@ function makeGame(G, ui) {
     const threat = G.scores[t] >= G.scores[p] - (p === 'shark' ? 4 : 12) || G.scores[t] >= WIN - 21;
     return worth && threat ? t : null;
   }
-  async function award(p, pts, reason, canSplit = true) {
+  async function award(p, pts, reason, canSplit = true, ctx) {
     if (pts <= 0) return;
     let send = 0, target = null;
     if (canSplit && canPush(p)) {
       const targets = others(p).filter(q => pushCap(p, pts, q) > 0);
       if (targets.length) {
         if (human(p)) {
-          const r = await decide(p, 'split', () => ui.split(pts, targets.map(q => ({ id: q, max: pushCap(p, pts, q) })), reason));
+          const r = await decide(p, 'split', () => ui.split(pts, targets.map(q => ({ id: q, max: pushCap(p, pts, q) })), reason), { pts, reason, w: ctx && ctx.w, max: pushCap(p, pts, targets[0]) });
           if (r && r.send > 0) { target = r.target; send = Math.min(r.send, pushCap(p, pts, target)); }
         } else {
-          const t = cpuPushTarget(p, pts, targets);
-          if (t) { target = t; send = pushCap(p, pts, t); }
+          const sv = await scripted(p, 'split', { pts, reason, w: ctx && ctx.w });
+          if (sv !== undefined) { if (sv && sv.send > 0) { target = sv.target; send = Math.min(sv.send, pushCap(p, pts, target)); } }
+          else { const t = cpuPushTarget(p, pts, targets); if (t) { target = t; send = pushCap(p, pts, t); } }
         }
       }
     }
@@ -988,8 +1066,9 @@ function makeGame(G, ui) {
       tgt = await decide(p, 'boost', () => ui.choose({ title: ACTION[card.key].name, text: !canHit ? 'You’re out of pushes, so it can only peg for you.' : costs ? `Use it on yourself, or on an opponent? Using it on an opponent uses one of your pushes (${G.tokens[p]} left).` : 'Use it on yourself, or on an opponent?', card,
         options: [{ label: `Peg ${n} for me`, value: null, primary: true }].concat(!canHit ? [] : others('you').map(q => ({ label: (G.scores[q] >= n ? `Move ${OBJ[q]} back ${n}` : `Move ${OBJ[q]} back ${n} (only has ${G.scores[q]})`) + uses, value: q }))) }));
     } else {
+      const sv = await scripted(p, 'boost', { key: card.key });
       const lead = byScore(others(p))[0];
-      tgt = canHit && G.scores[lead] >= G.scores[p] && G.scores[lead] >= n ? lead : null;
+      tgt = sv !== undefined ? sv : canHit && G.scores[lead] >= G.scores[p] && G.scores[lead] >= n ? lead : null;
     }
     if (tgt) {
       // Aiming a Boost at someone counts as attacking: no Defense for the rest of the hand.
@@ -1003,8 +1082,8 @@ function makeGame(G, ui) {
         const opts = [{ card: s, act: 'reflect' }];
         ui.render();
         let pick;
-        if (human(tgt)) pick = await decide(tgt, 'respond', () => ui.respond(p, card.key, opts, `If it lands, you go back ${n}.`, false));
-        else { await think(tgt, 700); pick = (G.trial || n >= (tgt === 'shark' ? 4 : 6)) ? opts[0] : null; }
+        if (human(tgt)) pick = await decide(tgt, 'respond', () => ui.respond(p, card.key, opts, `If it lands, you go back ${n}.`, false), { key: card.key, owner: p, opts });
+        else { const sv = await scripted(tgt, 'respond', { key: card.key, owner: p, opts }); if (sv !== undefined) pick = sv; else { await think(tgt, 700); pick = n >= (tgt === 'shark' ? 4 : 6) ? opts[0] : null; } }
         if (pick) {
           back = true;
           spend(tgt, pick.card);
@@ -1044,7 +1123,6 @@ function makeGame(G, ui) {
   }
   function cpuRespond(p, key, owner, opts) {
     const reflect = opts.find(o => o.act === 'reflect'), block = opts.find(o => o.act === 'block'), redir = opts.find(o => o.act === 'redirect');
-    if (G.trial && reflect) return reflect;
     if (attackCost(key, p, owner) < (p === 'shark' ? 3 : 5)) return null;
     if (redir) { const t = byScore(redir.cands)[0]; return Object.assign({}, redir, { to: t }); }
     return reflect || block || null;
@@ -1075,19 +1153,21 @@ function makeGame(G, ui) {
       }
       if (!opts.length) break;
       let pick;
-      if (human(target)) pick = await decide(target, 'respond', () => ui.respond(owner, key, opts, describeAttack(key, owner, 'you'), owner !== attacker));
-      else { await think(target, 700); pick = cpuRespond(target, key, owner, opts); }
+      if (human(target)) pick = await decide(target, 'respond', () => ui.respond(owner, key, opts, describeAttack(key, owner, 'you'), owner !== attacker), { key, owner, opts, reflected: owner !== attacker });
+      else { const sv = await scripted(target, 'respond', { key, owner, opts, reflected: owner !== attacker }); if (sv !== undefined) pick = sv; else { await think(target, 700); pick = cpuRespond(target, key, owner, opts); } }
       if (!pick) break;
       spend(target, pick.card);
       await played(target, pick.card.key, pick.act);
       if (pick.act === 'block') {
         log(`${NAME[target]} blocked it with ${ACTION[pick.card.key].name}`, target); ui.render();
+        await beat('blocked', { key, owner, target });
         if (owner === 'you' && ui.notice) await ui.notice({ tone: 'bad', title: `${NAME[target]} blocked your ${ACTION[key].name}`, text: 'They played Missile Defense. Your card is spent and nothing happens.', card: pick.card });
         return null;
       }
       if (pick.act === 'reflect') {
         log(`${NAME[target]} turned it back with ${ACTION[pick.card.key].name}`, target);
         const nt = owner; owner = target; target = nt; hit.push(target); ui.render();
+        await beat('reflected', { key, owner, target });
         if (target === 'you' && ui.notice) {
           const canBlock = !G.noDef.you && has('you', 'missile');
           await ui.notice({ tone: 'bad', title: `${NAME[owner]} turned your ${ACTION[key].name} back on you`, text: `${describeAttack(key, owner, 'you')} ${canBlock ? 'You hold Missile Defense, so you get one chance to block it next.' : G.noDef.you ? 'You played an Attack this hand, so you can’t play a Defense.' : 'You have no Missile Defense to block it.'}`, card: pick.card });
@@ -1161,7 +1241,7 @@ function makeGame(G, ui) {
     if (ACTION[k].type === 'Attack') { const t = await attackTarget(p, k, w, choice); return applyAttack(k, await resolveAttack(p, card, t)); }
     if (k === 't29') { c.fixed29[p] = true; log(`${NAME[p]} played 29er`, p); }
     if (k === 'wild') {
-      const ch = (choice && choice.index !== undefined) ? choice : await decide(p, 'wild', () => ui.wildPick(c.hands[p]));
+      const ch = (choice && choice.index !== undefined) ? choice : await decide(p, 'wild', () => ui.wildPick(c.hands[p]), { hand: c.hands[p] });
       c.hands[p] = c.hands[p].map((x, i) => (i === ch.index ? ch.card : x));
       log(`${NAME[p]} played Wild Card: ${cardLabel(ch.card)} in`, p);
     }
@@ -1172,11 +1252,12 @@ function makeGame(G, ui) {
     }
     if (k === 'capJack') { c.capJack[p] = true; log(`${NAME[p]} played Captain Jack: every Jack scores 3`, p); }
     if (k === 'bonus5' || k === 'bonusFace') {
-      const ch = choice || await decide(p, 'bonus', () => ui.pickCard({ title: ACTION[k].name, ranks: k === 'bonus5' ? [5] : [11, 12, 13], base: c.hands[p] }));
+      const ch = choice || await decide(p, 'bonus', () => ui.pickCard({ title: ACTION[k].name, ranks: k === 'bonus5' ? [5] : [11, 12, 13], base: c.hands[p] }), { key: k, hand: c.hands[p] });
       c.hands[p] = c.hands[p].concat([ch]);
       log(`${NAME[p]} played ${ACTION[k].name}: added ${cardLabel(ch)}`, p);
     }
     ui.render();
+    await beat('upgraded', { p, key: k });
   }
 
   function bestReplace(hand, mode) {
@@ -1194,7 +1275,7 @@ function makeGame(G, ui) {
     const aggressive = p === 'cpu';
     if (w.what === 'hand' && w.who !== p) {
       const v = handVal(w.who);
-      if (pick('steal') && (v >= (aggressive ? 8 : 10) || (G.trial && v >= 2))) return { card: pick('steal') };
+      if (pick('steal') && v >= (aggressive ? 8 : 10)) return { card: pick('steal') };
     }
     if (pick('prisoner')) {
       const best = others(p).slice().sort((a, b) => handVal(b) - handVal(a))[0];
@@ -1223,9 +1304,12 @@ function makeGame(G, ui) {
   async function deal() {
     G.handNo++; G.nextDealer = null; G.pushedThisHand = {};
     for (const p of P) { G.usedShow[p] = false; G.noDef[p] = false; }
-    const deck = shuffle(makeDeck(), G.rng);
+    // the demo script can set this hand's cards (and scores, Action Cards, the cut card)
+    const SH = G.scriptHand = SC && SC.hand ? SC.hand(G.handNo, G) : null;
+    if (SH && SH.setup) SH.setup(G);
+    const deck = shuffle(makeDeck().filter(c => !(SH && [].concat(...P.map(p => SH[p] || []), SH.starter ? [SH.starter] : []).some(x => sameCard(x, c)))), G.rng);
     const per = G.n === 2 ? 6 : 5, toss = G.n === 2 ? 2 : 1;
-    for (const p of ORDER) G.hands[p] = deck.splice(0, per);
+    for (const p of ORDER) G.hands[p] = SH && SH[p] ? SH[p].map(c => ({ r: c.r, s: c.s })) : deck.splice(0, per);
     G.crib = G.n === 3 ? deck.splice(0, 1) : [];
     G.deck = deck; G.starter = null; G.peg = null; G.counting = null; G.summary = [];
     G.phase = 'discard'; ui.render();
@@ -1238,9 +1322,10 @@ function makeGame(G, ui) {
         log(`${NAME[p]} traded a 2-for-1 for 2 Action Cards`, p); ui.render();
       }
     }
+    await beat('dealt');
     ui.coach('discard');
     const tossed = { you: await decide('you', 'discard', () => ui.discard(toss)) };
-    for (const p of others('you')) tossed[p] = human(p) ? await decide(p, 'discard') : chooseDiscard(G.hands[p], G.dealer === p, toss);
+    for (const p of others('you')) { const sv = human(p) ? undefined : await scripted(p, 'discard'); tossed[p] = human(p) ? await decide(p, 'discard') : sv !== undefined ? sv : chooseDiscard(G.hands[p], G.dealer === p, toss); }
     for (const p of ORDER) {
       G.crib = G.crib.concat(tossed[p].map(i => G.hands[p][i]));
       G.kept[p] = G.hands[p].filter((_, i) => !tossed[p].includes(i));
@@ -1251,10 +1336,11 @@ function makeGame(G, ui) {
 
   async function cut() {
     G.phase = 'cut';
-    G.starter = G.deck.splice(Math.floor(G.rng() * (G.deck.length - 4)) + 2, 1)[0];
+    G.starter = G.scriptHand && G.scriptHand.starter ? { r: G.scriptHand.starter.r, s: G.scriptHand.starter.s } : G.deck.splice(Math.floor(G.rng() * (G.deck.length - 4)) + 2, 1)[0];
     log(`Cut card: ${cardLabel(G.starter)}`);
     ui.render(); await ui.sleep(900);
     if (G.starter.r === 11) await award(G.dealer, 2, 'His Heels (a Jack cut)');
+    await beat('cut');
     ui.coach('cut');
     for (const p of ORDER) {
       const theirs = has(p, 'pickCut'); if (!theirs) continue;
@@ -1277,6 +1363,7 @@ function makeGame(G, ui) {
     G.phase = 'peg';
     const S = G.peg = { pile: [], count: 0, played: Object.fromEntries(P.map(p => [p, []])), turn: nextP(G.dealer), last: null, said: {} };
     ui.coach('peg'); ui.render();
+    await beat('peg');
     const canPlay = p => G.hands[p].some(c => S.count + val(c) <= 31);
     const reset = () => { S.pile = []; S.count = 0; S.said = {}; };
     const allEmpty = () => P.every(p => !G.hands[p].length);
@@ -1293,7 +1380,8 @@ function makeGame(G, ui) {
           const legal = G.hands[p].filter(c => S.count + val(c) <= 31).length;
           const watching = S.said.you || !G.hands.you.length;
           await think(p, legal === 1 ? 800 : watching ? 900 : 1300);
-          card = choosePeg(G.hands[p], S.pile);
+          const sv = await scripted(p, 'peg');
+          card = sv !== undefined ? sv : choosePeg(G.hands[p], S.pile);
         }
         G.hands[p] = G.hands[p].filter(c => c !== card);
         S.pile.push(card); S.played[p].push(card); S.count += val(card); S.last = p;
@@ -1302,6 +1390,7 @@ function makeGame(G, ui) {
         S.turn = nextActive(p) || p;
         ui.render();
         const pts = pegPoints(S.pile);
+        await beat('pegged', { p, card, pts });
         if (pts.total) { if (p !== 'you') await ui.sleep(400); await award(p, pts.total, pts.items.map(i => i.kind).join(' + ')); }
         if (S.count === 31) { await ui.sleep(1000); reset(); S.turn = nextP(p); ui.render(); continue; }
         S.turn = nextActive(p) || p;
@@ -1327,6 +1416,7 @@ function makeGame(G, ui) {
     c.windows = windows;
     for (const w of windows) {
       c.current = w; c.view = null; ui.render();
+      await beat('window', { w });
       ui.coach(w.what === 'crib' ? 'crib' : (w.who !== 'you' ? 'countCpu' : 'countYou'));
       // Cards that work at any count (Boosts, Nuclear Swap, Pee-ewww, Skip the Deal) are only offered
       // before your own hand and before the crib, so you aren't asked at every single count.
@@ -1336,11 +1426,12 @@ function makeGame(G, ui) {
           const lastChance = w.what === 'crib' || (w.what === 'hand' && w.who === p);
           const mine = playable(p, w).filter(a => lastChance || !anyTime(a.key));
           if (!mine.length) continue;
-          const pick = await decide(p, 'show', () => ui.showWindow(w, mine));
+          const pick = await decide(p, 'show', () => ui.showWindow(w, mine), { w, mine });
           if (pick) await playShowCard(p, pick, w);
         } else {
           // only stop to "think" when the computer is actually going to play a card; passing is instant
-          const theirs = cpuShowChoice(p, w);
+          const sv = await scripted(p, 'show', { w, mine: playable(p, w) });
+          const theirs = sv !== undefined ? sv : cpuShowChoice(p, w);
           if (theirs) { await think(p, 900); await playShowCard(p, theirs.card, w, theirs.choice); await ui.sleep(1200); }
         }
       }
@@ -1360,12 +1451,13 @@ function makeGame(G, ui) {
       if (w.what === 'crib' && c.cribRadio) note = `Radioactive: ${owner === 'you' ? 'you move' : OBJ[owner] + ' moves'} back`;
       c.view = { w, cards, res, note, scorer };
       ui.render();
+      await beat('counted', { w, res, scorer });
       await ui.countAck(c.view);
       const label = scorer === owner ? (w.what === 'crib' ? 'Crib' : 'Hand') : `${POSS[owner]} ${w.what}`;
       if (w.what === 'crib' && c.cribRadio) {
         G.scores[owner] = Math.max(0, G.scores[owner] - res.total);
         log(`${NAME[owner]}: radioactive crib, back ${res.total}`, owner); ui.render(); if (ui.settle) await ui.settle();
-      } else await award(scorer, res.total, label);
+      } else await award(scorer, res.total, label, true, { w });
       if (w.what === 'hand') c.counted[owner] = true;
       G.summary.push({ who: owner, what: w.what, pts: res.total, scorer, radio: w.what === 'crib' && c.cribRadio });
       if (scorer === owner && !c.cribRadio) G.stats.best[owner] = Math.max(G.stats.best[owner], res.total);
@@ -1391,6 +1483,110 @@ function makeGame(G, ui) {
   return { playHand, playable, award };
 }
 
+
+// The demo: two narrated hands you watch, then one hand you play yourself.
+// Every card is set, so the same story plays every time. say(o) shows a line of narration and waits.
+// Cards are written like '10D' or 'KS'.
+const DC = t => { const m = t.match(/^(10|[A2-9JQK])([SHDC])$/); return { r: { A: 1, J: 11, Q: 12, K: 13 }[m[1]] || +m[1], s: m[2] }; };
+const DH = t => t.split(' ').map(DC);
+function demoScript(G, say) {
+  const WATCH = 2;   // hands 1 and 2 are watched; hand 3 is yours
+  const HANDS = {
+    // Hand 1: The Colonel deals. You keep 6-7-8-K; the 9 cut makes a run, Wild Card makes it a double run.
+    1: { you: DH('6H 7C 8D KS QH 3S'), cpu: DH('10D 5S 5H 4C JC AD'), starter: DC('9C'),
+      setup: G => { G.quietBoard = true; G.scores.you = 66; G.scores.cpu = 71; if (G.tokens) { G.tokens.you = 4; G.tokens.cpu = 4; }
+        G.action.you = G.take(['wild', 'missile', 'steal', 'boost4', 'bonusFace']); G.action.cpu = G.take(['steal', 'sticks', 'bonus5', 'boost8', 'nineteen']); } },
+    // Hand 2: you deal. His 10-J-Q is big with the 5 cut; your Steal gets turned back; your crib pays for a push.
+    2: { you: DH('2C 3H 4S 6D 7C 8H'), cpu: DH('10S JH QC 4D 9S KD'), starter: DC('5D') },
+    // Hand 3: yours. A clear keep (5-5-J-10) that Bonus Five turns into 20, and a Colonel who will try to steal it.
+    3: { you: DH('5H 5C JD 10S 2C 9H'), cpu: DH('7S 8C 6H 3D QS KH'), starter: DC('4D'),
+      setup: G => { G.quietBoard = true; for (const p of G.players) G.scores[p] = 0; if (G.tokens) for (const p of G.players) G.tokens[p] = G.rules.n;
+        G.stats = { best: { you: 0, cpu: 0 }, played: { you: 0, cpu: 0 }, pushes: { you: 0, cpu: 0 } };
+        G.action.you = G.take(['bonus5', 'missile', 'steal', 'boost6', 'wild']); G.action.cpu = G.take(['steal', 'boost4', 'missile', 'nineteen', 'bonusFace']); } }
+  };
+  const watching = () => G.handNo <= WATCH;
+  const once = {};
+  const first = k => (once[k] ? false : (once[k] = true));
+  const card = (p, k) => G.action[p].find(c => c.key === k);
+  const pts = n => `${n} point${n === 1 ? '' : 's'}`;
+  const hv = p => scoreCards(G.counting.hands[p], G.starter).total;
+  const to121 = p => (G.target || 121) - G.scores[p];
+  const step = () => `Watching · hand ${G.handNo} of ${WATCH}`;
+  const S = {
+    WATCH, watching,
+    hand: n => HANDS[n] || null,
+    async beat(name, i) {
+      const h = G.handNo;
+      if (name === 'dealt' && h === 1) return say({ kicker: step(), title: 'Watch two hands, then play one', text: 'We’re joining a game in progress. You’re red, The Colonel is blue. For two hands I’ll play your cards and tell you why. Then it’s your turn. The Colonel deals first, so the crib is his.' });
+      if (name === 'dealt' && h === 2) return say({ kicker: step(), title: 'Hand 2: your deal', text: 'Now the crib is yours, and The Colonel’s hand is counted first. Watch what happens when you try to take it.' });
+      if (name === 'dealt' && h === 3) return;
+      if (!watching()) return;
+      if (name === 'cut' && h === 1) return say({ kicker: step(), title: `The cut: ${cardLabel(G.starter)}`, text: 'The cut card counts in every hand. This 9 turns your 6-7-8 into a run of four.' });
+      if (name === 'cut' && h === 2) return say({ kicker: step(), title: `The cut: ${cardLabel(G.starter)}`, text: 'A 5 fills your 2-3-4-6 into a five-card run. It also makes 15 with every 10 and face card. The Colonel is holding three of them.' });
+      if (name === 'peg' && h === 1) return say({ kicker: step(), title: 'Pegging', text: 'Take turns toward 31. 15s, pairs, runs, a Go and the last card all score. When you score, you choose: keep the points, or push up to half of them back at The Colonel.' });
+      if (name === 'window' && h === 1 && i.w.who === 'you') return say({ kicker: step(), title: `Your hand: ${pts(hv('you'))} as it stands`, text: 'You get one Action Card per hand, played while hands are counted. You hold Wild Card: swap one card for any card you name. Upgrades like this only work right before your own hand counts.' });
+      if (name === 'blocked' && i.target === 'you') return say({ kicker: step(), title: 'Blocked', text: 'His Steal a Hand is spent and nothing happens. Your hand stays yours.', tone: 'good' });
+      if (name === 'window' && h === 2 && i.w.who === 'cpu') return say({ kicker: step(), title: `His hand: ${pts(hv('cpu'))}`, text: 'His hand is on the table before it counts. You hold Steal a Hand: play it now and his points go to you instead.' });
+      if (name === 'reflected' && i.target === 'you') return say({ kicker: step(), title: 'Turned back on you', tone: 'bad', text: 'He had Sticks & Stones. Now The Colonel takes the points for your hand. And because you played an Attack this hand, you can’t play a Defense to stop it. Steal a Hand is a gamble: you can’t see the cards he’s holding.' });
+      if (name === 'upgraded' && i.p === 'cpu' && i.key === 'bonus5') return say({ kicker: step(), title: `Bonus Five: his hand is now ${pts(hv('cpu'))}`, text: 'Defense cards don’t use your one Action Card, so he still gets to play one. A 5 makes 15 with every 10 and face card he holds.' });
+      if (name === 'window' && h === 2 && i.w.what === 'crib') return say({ kicker: step(), title: 'Last, your crib', text: `The Colonel is at ${G.scores.cpu}, just ${to121('cpu')} from 121. Next hand he deals, so he counts a hand and a crib. ${to121('cpu')} points is an easy count for that.` });
+    },
+    async decide(p, tag, i) {
+      if (!watching()) return undefined;
+      const h = G.handNo;
+      if (p === 'cpu') {
+        if (tag === 'discard') return [4, 5];
+        if (tag === 'split') return { send: 0 };
+        if (tag === 'show') {
+          if (h === 1 && i.w.what === 'hand' && i.w.who === 'you') { await say({ kicker: step(), title: 'He goes for it', text: `Your hand is worth ${pts(hv('you'))} now. The Colonel plays Steal a Hand to take those points.`, tone: 'bad' }); return { card: card('cpu', 'steal') }; }
+          if (h === 2 && i.w.what === 'hand' && i.w.who === 'cpu' && card('cpu', 'bonus5')) return { card: card('cpu', 'bonus5'), choice: DC('5S') };
+          return null;
+        }
+        if (tag === 'respond') return i.opts.find(o => o.act === 'reflect') || null;
+        return undefined;
+      }
+      // your cards, played for you while you watch
+      if (tag === 'discard') {
+        await say({ kicker: step(), title: h === 1 ? 'Throw 2 into his crib' : 'Throw 2 into your crib', text: h === 1 ? 'Keep 6-7-8 and the King: they work together. The Queen and the 3 go in his crib, where they don’t help each other.' : 'Keep 2-3-4-6 for a run. The 7 and 8 make 15, so they go in your own crib, where they still score for you.' });
+        return [4, 5];
+      }
+      if (tag === 'peg') { await new Promise(r => setTimeout(r, 650)); return choosePeg(G.hands.you, G.peg.pile); }
+      if (tag === 'split') {
+        if (G.phase === 'peg') {
+          if (first('pegkeep')) await say({ kicker: step(), title: `You scored ${pts(i.pts)}: keep them`, text: `You could push ${Math.ceil(i.pts / 2)} back at him, but you only get ${G.tokens ? G.tokens.you : 'a few'} pushes for the rest of the game. Small scores aren’t worth one.` });
+          return { send: 0 };
+        }
+        if (h === 1) {
+          await say({ kicker: step(), title: `${i.pts} points: keep or push?`, text: `Pushing ${Math.ceil(i.pts / 2)} back at him doesn’t change the gap between you: keeping all ${i.pts} moves you just as far ahead. A push matters at the finish line, when it stops someone from reaching 121. Nobody is close yet, so keep all ${i.pts}.` });
+          return { send: 0 };
+        }
+        const max = S.pushed = Math.min(Math.ceil(i.pts / 2), G.scores.cpu);
+        await say({ kicker: step(), title: `${i.pts} points: now push`, text: `Send ${max} back at him. Instead of needing ${to121('cpu')}, he needs ${to121('cpu') + max} to win. This is what your pushes are for: keeping the leader from the finish line.` });
+        return { send: max, target: 'cpu' };
+      }
+      if (tag === 'show') {
+        if (h === 1 && i.w.what === 'hand' && i.w.who === 'you') return card('you', 'wild');
+        if (h === 2 && i.w.what === 'hand' && i.w.who === 'cpu') return card('you', 'steal');
+        return null;
+      }
+      if (tag === 'wild') {
+        const idx = i.hand.findIndex(c => c.r === 13), nc = DC('9D');
+        const after = scoreCards(i.hand.map((c, j) => (j === idx ? nc : c)), G.starter).total;
+        await say({ kicker: step(), title: `Wild Card: the King becomes the 9♦`, text: `Two 9s make a double run of four, and more 15s. ${pts(hv('you'))} becomes ${pts(after)}.`, tone: 'good' });
+        return { index: idx, card: nc };
+      }
+      if (tag === 'respond') {
+        const b = i.opts.find(o => o.act === 'block');
+        if (b) { await say({ kicker: step(), title: 'You hold Missile Defense', text: 'Defense cards answer an attack the moment it’s played, and they don’t use your one Action Card for the hand. Block it.', tone: 'good' }); return b; }
+        return null;
+      }
+      if (tag === 'boost' || tag === 'target') return null;
+      if (tag === 'cut' || tag === 'nineteen') return tag === 'cut' ? null : false;
+      return undefined;
+    }
+  };
+  return S;
+}
 
 // Online play: rooms and moves. Real games use Firebase Realtime Database (signed in anonymously).
 // Add ?net=local to the address to test two tabs in one browser without Firebase.
@@ -1598,7 +1794,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   // coach tips: off by default (new key, so older saved settings don't switch it back on); the trial hand always coaches
   if (settings.coachOn === undefined) settings.coachOn = false;
   delete settings.coach;
-  const coachOn = () => settings.coachOn || (G && G.trial);
+  const coachOn = () => settings.coachOn || (G && G.trial && !(G.script && G.script.watching()));
   // Analytics (Umami, cookie-free). The script only reports on combatcribbage.com, so testing elsewhere isn't counted.
   const MODE = () => !G ? 'none' : G.trial ? 'trial' : G.online ? (G.n === 3 ? 'online3' : 'online') : G.n === 3 ? 'cutthroat' : 'vs-colonel';
   function track(name, data) { try { if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, data); } catch (e) { /* never let analytics break the game */ } }
@@ -1620,7 +1816,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     const pct = s => Math.min(100, s / (G.target || 121) * 100).toFixed(1) + '%';
     $('#hdr-title').textContent = `Hand ${G.handNo || 1} · ${({ discard: 'Discard', cut: 'The cut', peg: 'Pegging', count: 'Counting', handover: 'Hand over', over: 'Game over' })[G.phase] || ''}`;
     const pst = pushStatus(G, 'you');
-    $('#hdr-sub').textContent = `${Whose(G.dealer)} crib${G.trial && G.handNo <= 1 ? ' \u00b7 trial' : ''}${pst && G.rules.push !== 'tokens' ? ' \u00b7 push ' + pst : ''}`;
+    $('#hdr-sub').textContent = `${Whose(G.dealer)} crib${G.trial ? (G.script && G.script.watching() ? ' \u00b7 demo: watching' : ' \u00b7 demo: your hand') : ''}${pst && G.rules.push !== 'tokens' ? ' \u00b7 push ' + pst : ''}`;
     updateBoard();
     const held = p => G.phase === 'count' || G.phase === 'handover' || G.phase === 'over' ? 0 : G.hands[p].length;
     const ac = p => `${G.action[p].length} Action Card${G.action[p].length === 1 ? '' : 's'}`;
@@ -1778,7 +1974,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       if (s !== B[p].front) {
         const d = s - B[p].front;
         B[p].back = B[p].front; B[p].front = s;
-        if (catchingUp()) continue;
+        if (catchingUp() || G.quietBoard) continue;   // the demo jumping into a game in progress: no score pops
         popAt = Date.now();
         const fx = document.createElement('div');
         fx.className = 'flashv ' + (d > 0 ? 'up' : 'down'); fx.textContent = (d > 0 ? '+' : '−') + Math.abs(d);
@@ -1794,6 +1990,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       const em = $('#bs-' + p), num = em.querySelector('.v');
       if (num) num.textContent = s; else em.textContent = s;
     }
+    G.quietBoard = false;
     $('#board').setAttribute('aria-label', 'Board: ' + G.players.map(p => `${NAME[p]} ${G.scores[p]}`).join(', '));
     placePegs();
   }
@@ -1858,7 +2055,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const hideCoach = () => { $('#coach').hidden = true; };
 
   const COACH = {
-    discard: G => G.trial ? 'It’s <b>your crib</b> this hand, so the 2 cards you throw still score for you. Pairs, 5s and cards that add up to 15 are good throws. Tap 2 cards.' : (G.n === 3 ? `Three players: everyone gets 5 cards and throws 1. One card from the deck goes into the crib too. ${G.dealer === 'you' ? 'It’s your crib, so a good throw still scores for you.' : `It’s ${POSS[G.dealer]} crib: throw a card that won’t help.`}` : G.dealer === 'cpu' ? 'It’s The Colonel’s crib: throw cards that won’t help him.' : 'It’s your crib: good cards thrown in still score for you.'),
+    discard: G => (G.n === 3 ? `Three players: everyone gets 5 cards and throws 1. One card from the deck goes into the crib too. ${G.dealer === 'you' ? 'It’s your crib, so a good throw still scores for you.' : `It’s ${POSS[G.dealer]} crib: throw a card that won’t help.`}` : G.dealer === 'cpu' ? 'It’s The Colonel’s crib: throw cards that won’t help him.' : 'It’s your crib: good cards thrown in still score for you.'),
     cut: G => G.action.you.some(a => a.key === 'pickCut') ? 'The cut card counts in every hand and the crib. You hold <b>New Cut Card</b>: right now is the only moment it can be played.' : null,
     peg: G => `Take turns playing toward 31. You score for 15s, pairs, runs, a Go and the last card. New in Combat Cribbage: <b>when you score, you can send up to half of the points at ${G.n === 2 ? 'The Colonel' : 'one opponent'}</b> to move ${G.n === 2 ? 'him' : 'them'} back. ` + (G.n === 3 ? 'With three players, play passes to the left and a Go only ends the count once nobody can play. ' : '') + (G.rules.push === 'perHand' ? 'You get one push per hand, so pick your moment.' : G.rules.push === 'tokens' ? `You get ${G.rules.n} pushes for the whole game.` : ''),
     countCpu: G => G.action.you.some(a => a.key === 'steal') ? (G.n === 3 ? 'Hands are counted one at a time, starting left of the dealer. Each one is on the table before it scores.' : 'Counting starts with The Colonel’s hand.') + (G.n === 3 ? '' : ' It’s on the table, so you can see what it’s worth.') + ' <b>Steal a Hand</b> played now takes its points for you.' : null,
@@ -1931,11 +2128,11 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       return new Promise(res => sheet(`<div class="sh-h"><h2>${ttl}</h2></div>${v.note ? `<p>${esc(v.note)}</p>` : ''}${btn(v.scorer === 'you' && v.res.total && !(v.w.what === 'crib' && G.counting.cribRadio) ? 'Score it' : 'Continue', 'id="ca"', 'primary')}`, el => {
         el.querySelector('#ca').onclick = () => { clearSheet(); res(); };
         // only opponents' counts move on by themselves; your own hand or crib (or points coming to you) waits for your tap
-        if (v.w.who !== 'you' && v.scorer !== 'you') autoGo(el, el.querySelector('#ca'), readMs(1800, v.note));
+        if ((v.w.who !== 'you' && v.scorer !== 'you') || (G.script && G.script.watching())) autoGo(el, el.querySelector('#ca'), readMs(1800, v.note));
       }));
     },
     notice(o) {
-      if (catchingUp()) return Promise.resolve();
+      if (catchingUp() || (G && G.script && G.script.watching())) return Promise.resolve();   // the demo narrates these itself
       return new Promise(res => sheet(`<div class="alert ${o.tone === 'bad' ? '' : 'good'}"><span>${o.kicker || (o.tone === 'bad' ? 'YOUR ATTACK WAS ANSWERED' : 'HEADS UP')}</span><h2>${esc(o.title)}</h2></div>${o.card ? `<p class="cardline">${actHTML(o.card, 'mini')} ${esc(o.text)}</p>` : `<p>${esc(o.text)}</p>`}${btn('Got it', 'id="nt"', 'primary')}`, el => { el.querySelector('#nt').onclick = () => { clearSheet(); res(); }; autoGo(el, el.querySelector('#nt'), readMs(2200, o.title + o.text)); }));
     },
     cardPlay(p, key, act) {
@@ -1959,6 +2156,16 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
         if (!waitForTap) setTimeout(finish, 3200 * Math.max(0.5, SPEED[settings.speed] || 1.4) / 1.4);
         else autoGo(fx, fx.querySelector('.fxgo'), legend ? 5500 : readMs(2600, sub));
       });
+    },
+    // Demo narration: one line at a time in the bottom sheet. "Skip to my hand" jumps to the hand you play.
+    narrate(o) {
+      const watch = !!(G && G.script && G.script.watching());
+      return new Promise((res, rej) => sheet(`<div class="narr ${o.tone || ''}"><span class="nk">${esc(o.kicker || 'Demo')}</span><h2>${esc(o.title)}</h2><p>${esc(o.text)}</p></div><div class="${watch ? 'row2' : 'col'}">${watch ? btn('Skip to my hand', 'id="nr-skip"', 'ghost') : ''}${btn(o.btn || 'Next', 'id="nr-go"', 'primary')}</div>`, el => {
+        el.querySelector('#nr-go').onclick = () => { clearSheet(); res(); };
+        const sk = el.querySelector('#nr-skip');
+        if (sk) sk.onclick = () => { clearSheet(); skipDemo(rej); };
+        if (!o.wait) autoGo(el, el.querySelector('#nr-go'), Math.min(16000, 2400 + 42 * (o.title + ' ' + o.text).length));
+      }));
     },
     twofer() {
       if (catchingUp()) return Promise.resolve();
@@ -2069,6 +2276,128 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     m.hidden = false; $('#mx').onclick = () => { m.hidden = true; };
   }
 
+
+  // ---- How to play: an animated explainer that plays like a short video (scenes, captions, play/pause) ----
+  // Each scene is drawn with the game's own cards. Times are in seconds from the start of the scene.
+  const XC = (t, x, y, at, extra = '') => cardHTML(DC(t), '', `style="left:${x}px;top:${y}px;${extra || `animation:xin .45s ${at}s both`}"`);
+  const XA = (k, x, y, anim) => actHTML({ key: k }, '', `style="left:${x}px;top:${y}px;animation:${anim}" tabindex="-1"`);
+  const XT = (html, x, y, anim, cls = '', w = 0) => `<div class="xt ${cls}" style="left:${x}px;top:${y}px;${w ? `width:${w}px;` : ''}animation:${anim}">${html}</div>`;
+  const XP = (html, x, y, anim, cls = '') => `<div class="xpill ${cls}" style="left:${x}px;top:${y}px;animation:${anim}">${html}</div>`;
+  const XCH = (who, label, x, y, anim) => `<div class="xchip ${who}" style="left:${x}px;top:${y}px;animation:${anim}"><i></i>${label}</div>`;
+  const XB = (x, y, w, h, anim) => `<div class="xbox" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;animation:${anim}"></div>`;
+  const IN = d => `xin .45s ${d}s both`, POP = d => `xpop .5s ${d}s both`, INOUT = (d, o) => `xin .45s ${d}s both, xoff .3s ${o}s forwards`, POPOUT = (d, o) => `xpop .5s ${d}s both, xoff .3s ${o}s forwards`;
+  // the stage is drawn at 360 x 297 and scaled to fit the screen
+  const XSCENES = [
+    { title: 'Combat Cribbage', dur: 7, caps: [[0, 'It’s cribbage to 121…'], [3, '…with two twists: pushing, and Action Cards.']], html: () =>
+      XT('COMBAT<br>CRIBBAGE', 0, 40, POP(0.2), 'xbig', 360) +
+      XC('5H', 92, 150, 0, 'animation:xin .45s .6s both;transform:rotate(-12deg)') + XC('JS', 128, 140, 0, 'animation:xin .45s .8s both;transform:rotate(-4deg)') + XC('5C', 164, 140, 0, 'animation:xin .45s 1s both;transform:rotate(4deg)') + XC('10D', 200, 150, 0, 'animation:xin .45s 1.2s both;transform:rotate(12deg)') +
+      XP('+ pushing', 52, 238, POP(3.2), 'red') + XP('+ Action Cards', 190, 238, POP(3.8), 'blue') },
+    { title: 'It’s still cribbage', dur: 13, caps: [[0, 'You get 6 cards and throw 2 into the dealer’s crib.'], [3.6, 'A cut card is turned up. It counts in every hand.'], [6.6, 'Take turns playing toward 31. 15s, pairs and runs score as you go.'], [10, 'Then count your hand and the crib. First to 121 wins.']], html: () =>
+      XT('<span class="xlbl">Your hand</span>', 20, 200, IN(0), '', 320) +
+      ['6H', '7C', '8D', 'KS'].map((c, i) => XC(c, 64 + i * 52, 220, 0.2 + i * 0.15)).join('') +
+      XC('QH', 272, 220, 0, 'animation:xin .45s .8s both, xoff .4s 2.2s forwards') + XC('3S', 324, 220, 0, 'animation:xin .45s .95s both, xoff .4s 2.2s forwards') +
+      XT('<span class="xlbl">Crib</span>', 270, 16, IN(2), '', 80) + XC('QH', 282, 36, 0, 'animation:xin .4s 2.3s both;transform:rotate(-6deg)') + XC('3S', 292, 38, 0, 'animation:xin .4s 2.5s both;transform:rotate(5deg)') +
+      XT('<span class="xlbl">Cut card</span>', 14, 16, IN(3.6), '', 80) + XC('9C', 30, 36, 0, 'animation:xflip .5s 3.8s both;box-shadow:0 0 0 2px var(--gold)') +
+      XC('5S', 120, 100, 0, `animation:${INOUT(6.8, 9.8)}`) + XC('10D', 150, 104, 0, `animation:${INOUT(7.6, 9.8)}`) + XP('15 for 2', 210, 120, POPOUT(8.2, 9.8)) +
+      XT('<span class="xbig" style="font-size:30px">121</span><br><span class="xlbl">first one there wins</span>', 90, 104, POP(10.2), '', 180) },
+    { title: 'Twist 1: pushing', dur: 14, caps: [[0, 'When you score, you can keep the points…'], [3.4, '…or push up to half of them back at an opponent.'], [7.2, 'You get 5 pushes a game, so a push is worth saving.'], [10.4, 'Push when someone is close to 121. Early on, just keep your points.']], html: () =>
+      XCH('you', 'You <span style="margin-left:6px">58</span>', 24, 30, IN(0)) + XCH('cpu', 'Colonel <span style="margin-left:6px;position:relative"><span style="animation:xoff .2s 5.2s forwards">72</span><span style="position:absolute;left:0;animation:xin .3s 5.3s both">68</span></span>', 196, 30, IN(0.2)) +
+      XP('You scored 8', 128, 96, POP(1)) +
+      XT('<span class="xlbl">keep</span><br><span class="xbig" style="font-size:30px;position:relative"><span style="animation:xoff .2s 4s forwards">8</span><span style="position:absolute;left:0;animation:xin .3s 4.1s both">4</span></span>', 60, 140, IN(1.6), '', 80) +
+      XT('<span class="xlbl">push</span><br><span class="xbig" style="font-size:30px;position:relative;color:#e0503c"><span style="animation:xoff .2s 4s forwards">0</span><span style="position:absolute;left:0;animation:xin .3s 4.1s both">4</span></span>', 220, 140, IN(3.4), '', 80) +
+      XP('−4', 268, 70, POPOUT(5.2, 7), 'red') +
+      XT('<span class="xlbl">pushes left</span>', 100, 222, IN(7.2), '', 160) +
+      XT([0, 1, 2, 3, 4].map(i => `<i style="display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 4px;background:${i < 4 ? 'var(--gold)' : 'transparent'};border:2px solid var(--gold);${i === 4 ? 'animation:xpulse 1s 7.6s 2' : ''}"></i>`).join(''), 80, 244, IN(7.4), '', 200) },
+    { title: 'Twist 2: Action Cards', dur: 13, caps: [[0, 'You start with 5 Action Cards. Each one is used once.'], [3.6, 'Boosts peg you forward, or move someone back.'], [6.4, 'Upgrades make your own hand better.'], [8.8, 'Attacks hit someone else. Defenses answer attacks.']], html: () =>
+      XA('boost6', 18, 60, POP(0.3)) + XA('wild', 86, 60, POP(0.6)) + XA('steal', 154, 60, POP(0.9)) + XA('missile', 222, 60, POP(1.2)) + XA('bonus5', 290, 60, POP(1.5)) +
+      XP('Boost', 22, 160, POP(3.6), 'green') + XP('Upgrade', 82, 190, POP(6.4)) + XP('Upgrade', 282, 190, POP(6.6)) + XP('Attack', 152, 160, POP(8.8), 'red') + XP('Defense', 212, 190, POP(9.6), 'blue') +
+      XT('Tap any card in the game to see what it does.', 20, 250, IN(10.6), '', 320) },
+    { title: 'When cards come out', dur: 12, caps: [[0, 'Most Action Cards come out while hands are counted.'], [3.4, 'You get one per hand, so pick your moment.'], [6.6, 'New Cut Card is the exception: it’s played right after the cut.'], [9.2, 'Defenses can be played whenever you’re attacked. They don’t use your one card.']], html: () =>
+      ['Discard', 'The cut', 'Pegging', 'Counting'].map((t, i) => XT(`<span style="display:block;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px 0">${t}</span>`, 12 + i * 86, 40, IN(0.2 + i * 0.2), '', 80)).join('') +
+      XB(268, 30, 88, 54, 'xin .4s 1s both, xpulse 1.2s 1.4s 3') + XP('1 card per hand', 222, 96, POP(3.4)) +
+      XB(96, 30, 88, 54, 'xin .4s 6.6s both') + XA('pickCut', 110, 120, POP(6.8)) +
+      XA('missile', 270, 150, POP(9.4)) + XT('any time you’re attacked', 220, 236, IN(9.8), '', 140) },
+    { title: 'Upgrades', dur: 12, caps: [[0, 'Upgrades work right before your own hand is counted.'], [3.2, 'This hand counts 8 with the 9 cut.'], [5.6, 'Wild Card swaps one card for any card you name…'], [8.4, '…and the King becomes a 9: a double run. 8 points becomes 16.']], html: () =>
+      XC('6H', 46, 120, 0.2) + XC('7C', 98, 120, 0.35) + XC('8D', 150, 120, 0.5) + XC('KS', 202, 120, 0, 'animation:xin .45s .65s both, xoff .3s 8.2s forwards') + XC('9D', 202, 120, 0, 'animation:xflip .5s 8.3s both;box-shadow:0 0 0 3px var(--gold)') +
+      XC('9C', 280, 120, 0, 'animation:xflip .5s 1s both;box-shadow:0 0 0 2px var(--gold)') + XT('<span class="xlbl">cut</span>', 270, 196, IN(1), '', 66) +
+      XT('<span class="xbig" style="position:relative"><span style="animation:xoff .2s 8.6s forwards">8</span><span style="position:absolute;left:0;animation:xpop .5s 8.7s both">16</span></span><br><span class="xlbl">points</span>', 120, 30, IN(3.2), '', 120) +
+      XA('wild', 30, 210, 'xin .45s 5.6s both, xoff .3s 8.1s forwards') },
+    { title: 'Attacks and Defenses', dur: 16, caps: [[0, 'Steal a Hand takes an opponent’s points for their hand.'], [3.6, 'Missile Defense blocks any attack. The attacker’s card is just spent.'], [7.4, 'Sticks & Stones does worse: it turns the attack back on whoever played it.'], [11.6, 'And once you’ve attacked in a hand, you can’t defend for the rest of it.']], html: () =>
+      XCH('you', 'You', 20, 16, IN(0)) + XCH('cpu', 'Colonel', 254, 16, IN(0)) +
+      XA('steal', 254, 64, 'xin .45s .4s both, xoff .3s 6.8s forwards') + XT('← at your hand', 120, 92, INOUT(1, 6.8), '', 120) +
+      XA('missile', 30, 64, 'xpop .5s 3.6s both, xoff .3s 6.8s forwards') + XP('BLOCKED', 128, 140, POPOUT(4.2, 6.8), 'blue') +
+      XA('steal', 30, 150, 'xin .45s 7.4s both') + XT('at his hand →', 110, 178, IN(7.8), '', 120) +
+      XA('sticks', 254, 150, POP(8.8)) + XP('TURNED BACK ON YOU', 96, 244, 'xpop .5s 9.6s both, xshake .4s 10.2s 2', 'red') },
+    { title: 'Your game, your rules', dur: 14, caps: [[0, 'Want plain old cribbage? Pick Classic: no Action Cards, no pushing.'], [4, 'Short on time? Play a Sprint to 61.'], [7.2, 'Change how pushing works, from none at all to any score.'], [10.4, 'Play The Colonel, 3-player cutthroat, or friends online.']], html: () =>
+      XT('<span class="xlbl">Rules</span>', 20, 20, IN(0), '', 320) + XP('Combat Cribbage', 30, 44, 'xin .4s .2s both, xoff .3s 1.6s forwards', '') + XP('Classic cribbage', 30, 44, POP(1.7), 'green') +
+      XT('<span class="xlbl">Length</span>', 20, 90, IN(4), '', 320) + XP('Full game to 121', 30, 114, 'xin .4s 4.1s both, xoff .3s 5.2s forwards') + XP('Sprint to 61', 30, 114, POP(5.3), 'green') +
+      XT('<span class="xlbl">Pushing</span>', 20, 160, IN(7.2), '', 320) + ['5 per game', 'One per hand', 'None'].map((t, i) => XP(t, 30 + i * 108, 184, POP(7.4 + i * 0.5), i === 0 ? '' : 'blue')).join('') +
+      XP('vs The Colonel', 18, 240, POP(10.4), 'red') + XP('Cutthroat', 140, 240, POP(10.8), 'red') + XP('Online', 250, 240, POP(11.2), 'red') }
+  ];
+  let XS = null;
+  function showExplainer(from) {
+    track('open-rules', { from: from || 'start' });
+    const el = $('#explainer');
+    const total = XSCENES.reduce((a, x) => a + x.dur, 0);
+    const canDemo = !G;   // from the start screen only, so a running game is never left half-finished
+    el.innerHTML = `<div class="xp"><div class="xp-h"><div><div class="brand">HOW TO PLAY</div><h2 id="x-t"></h2></div><button type="button" class="xclose" id="x-x">Close</button></div>
+      <div class="xscreen" id="x-scr" role="img" aria-label="Animated explainer"><div class="xstage" id="x-st"></div><div class="xpaused" id="x-pz" hidden><span>❚❚</span></div></div>
+      <div class="xcap" id="x-cap" aria-live="polite"></div>
+      <div class="xbar" id="x-bar">${XSCENES.map((x, i) => `<button type="button" data-s="${i}" style="--w:${x.dur}" aria-label="Scene ${i + 1}: ${esc(x.title)}"><i><b></b></i></button>`).join('')}</div>
+      <div class="xctl"><button type="button" id="x-prev" aria-label="Previous scene">‹</button><button type="button" class="xplay" id="x-play">Pause</button><small id="x-n"></small><button type="button" id="x-next" aria-label="Next scene">›</button></div>
+      <div class="xfoot">${btn('Read the full rules', 'id="x-rules"', 'ghost')}${canDemo ? btn('Watch the demo instead', 'id="x-demo"', 'ghost') : ''}</div>
+      <p class="fine" style="color:var(--mut)!important;text-align:center;margin:0">About ${Math.round(total / 10) * 10} seconds · tap the picture to pause</p></div>`;
+    el.hidden = false;
+    XS = { i: 0, t: 0, playing: true, last: performance.now(), cap: -1, raf: 0, ended: false };
+    const stage = $('#x-st'), scr = $('#x-scr');
+    // scale the 360-wide stage to the screen
+    const fit = () => { const w = scr.clientWidth; stage.style.transform = `scale(${w / 360})`; stage.style.transformOrigin = '0 0'; stage.style.width = '360px'; stage.style.height = (w / 360 ? scr.clientHeight * 360 / w : 297) + 'px'; };
+    const load = i => {
+      XS.i = i; XS.t = 0; XS.cap = -1; XS.ended = false;
+      const sc = XSCENES[i];
+      stage.innerHTML = sc.html(); fit();
+      $('#x-t').textContent = sc.title; $('#x-n').textContent = `${i + 1} of ${XSCENES.length}`;
+      el.querySelectorAll('#x-bar b').forEach((b, j) => { b.style.width = j < i ? '100%' : '0'; });
+      const end = scr.querySelector('.xend'); if (end) end.remove();
+    };
+    const setPlay = on => {
+      XS.playing = on; XS.last = performance.now();
+      scr.classList.toggle('paused', !on); $('#x-pz').hidden = on || XS.ended; $('#x-play').textContent = XS.ended ? 'Replay' : on ? 'Pause' : 'Play';
+    };
+    const finish = () => {
+      XS.ended = true; setPlay(false);
+      track('rules-video-finished');
+      scr.insertAdjacentHTML('beforeend', `<div class="xend"><h3>That’s the game.</h3><p style="margin:0;color:var(--mut)">The best way to learn the rest is to play.</p>${canDemo ? btn('Watch the demo', 'id="x-e-demo"', 'primary') : btn('Back to the game', 'id="x-e-back"', 'primary')}${btn('Replay', 'id="x-e-re"', 'ghost')}</div>`);
+      if (canDemo) $('#x-e-demo').onclick = e => { e.stopPropagation(); closeX(); startGame(true); };
+      else $('#x-e-back').onclick = e => { e.stopPropagation(); closeX(); };
+      $('#x-e-re').onclick = e => { e.stopPropagation(); load(0); setPlay(true); };
+    };
+    const tick = now => {
+      if (!XS || el.hidden) return;
+      if (XS.playing) {
+        XS.t += (now - XS.last) / 1000; XS.last = now;
+        const sc = XSCENES[XS.i];
+        let c = -1; sc.caps.forEach(([at], j) => { if (XS.t >= at) c = j; });
+        if (c !== XS.cap) { XS.cap = c; $('#x-cap').innerHTML = c < 0 ? '' : `<span>${esc(sc.caps[c][1])}</span>`; }
+        const b = el.querySelectorAll('#x-bar b')[XS.i]; if (b) b.style.width = Math.min(100, XS.t / sc.dur * 100) + '%';
+        if (XS.t >= sc.dur) { if (XS.i + 1 < XSCENES.length) load(XS.i + 1); else finish(); }
+      }
+      XS.raf = requestAnimationFrame(tick);
+    };
+    const closeX = () => { cancelAnimationFrame(XS.raf); el.hidden = true; el.innerHTML = ''; XS = null; window.removeEventListener('resize', fit); document.removeEventListener('keydown', key); };
+    const key = e => { if (e.key === 'Escape') closeX(); else if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('#x-play').click(); } };
+    scr.onclick = () => { if (!XS.ended) setPlay(!XS.playing); };
+    $('#x-play').onclick = () => { if (XS.ended) { load(0); setPlay(true); } else setPlay(!XS.playing); };
+    $('#x-prev').onclick = () => { load(Math.max(0, XS.t < 1.5 ? XS.i - 1 : XS.i)); setPlay(true); };
+    $('#x-next').onclick = () => { if (XS.i + 1 < XSCENES.length) { load(XS.i + 1); setPlay(true); } else finish(); };
+    el.querySelectorAll('#x-bar [data-s]').forEach(b => b.onclick = () => { load(+b.dataset.s); setPlay(true); });
+    $('#x-x').onclick = closeX;
+    $('#x-rules').onclick = () => { closeX(); showRules(); };
+    if (canDemo) $('#x-demo').onclick = () => { closeX(); startGame(true); };
+    window.addEventListener('resize', fit); document.addEventListener('keydown', key);
+    load(0); setPlay(true); XS.raf = requestAnimationFrame(tick);
+  }
+
   function showSettings() {
     const m = $('#modal');
     m.innerHTML = `<div class="mbox"><h2>Settings</h2><label class="set">Game (from your next game)<select id="st-game"><option value="combat">Combat Cribbage</option><option value="classic">Classic cribbage (old school)</option></select></label><p class="fine" id="st-game-t"></p><label class="set">Game length (from your next game)<select id="st-len"><option value="full">Full game to 121</option><option value="sprint">Sprint to 61 (about half as long)</option></select></label><div id="st-combat"><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points, keep smaller scores (recommended)</option><option value="ask">Ask me every time</option><option value="keep">Always keep the points</option><option value="max">Always send the most I can</option></select></label><label class="set">Pushing (from your next game)<select id="st-push">${Object.keys(PUSH_RULES).map(k => `<option value="${k}">${PUSH_RULES[k].label}${k === 'tokens5' ? ' (recommended)' : ''}</option>`).join('')}</select></label><p class="fine" id="st-push-t"></p></div><label class="chk"><input type="checkbox" id="st-coach"> Coach tips</label><label class="set">Auto-continue<select id="st-auto"><option value="normal">On: info steps move on after a moment</option><option value="slow">Slow: more time to read</option><option value="off">Off: tap every step</option></select></label><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed: easy to follow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
@@ -2096,10 +2425,17 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     const n = room.n || 2;
     return Object.assign({ seat, n, seed: room.seed, rules: room.rules, classic: !!room.classic, sprint: !!room.sprint, names: namesFor(room, seat), code: room.code }, extra);
   }
-  async function startGame(trial, n, online) {
-    $('#start').hidden = true; $('#game').hidden = false; $('#modal').hidden = true;
+  // Leave the demo for something else: the old demo stops at its next step (it is waiting on the screen we just closed).
+  const ABORT = () => Object.assign(new Error('left the demo'), { abort: true });
+  function skipDemo(rej) { track('demo-skip', { hand: G ? G.handNo : 0 }); startGame(true, 2, null, { from: 3 }); if (rej) rej(ABORT()); }
+  async function startGame(trial, n, online, opts) {
+    $('#start').hidden = true; $('#game').hidden = false; $('#modal').hidden = true; $('#win').hidden = true; $('#explainer').hidden = true;
     setNames(online ? online.names : null);
     G = newGame(trial, n, online);
+    if (trial) {
+      G.script = demoScript(G, o => ui.narrate(o));
+      if (opts && opts.from) { G.handNo = opts.from - 1; G.dealer = 'cpu'; }
+    }
     // Classic cribbage (Settings): no Action Cards and no pushing. The demo hand always plays Combat Cribbage.
     G.classic = !trial && !!(online ? online.classic : settings.classic);
     G.target = !trial && (online ? online.sprint : settings.sprint) ? 61 : 121;
@@ -2110,12 +2446,12 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     $('#opp').className = 'n' + G.n;
     $('#opp').innerHTML = G.players.map(p => `<div class="sc ${p}" id="sc-${p}" role="group"><div class="l1"><i class="dot"></i><b>${p === 'you' ? 'You' : SHORT[p]}</b><span class="crib">crib</span><em id="bs-${p}"><span class="v">0</span></em></div><div class="sub"></div></div>`).join('');
     lastN = G.n;
-    G.pushKey = G.classic ? 'none' : online && PUSH_RULES[online.rules] ? online.rules : PUSH_RULES[settings.push] ? settings.push : 'tokens5';
+    G.pushKey = G.classic ? 'none' : trial ? 'tokens5' : online && PUSH_RULES[online.rules] ? online.rules : PUSH_RULES[settings.push] ? settings.push : 'tokens5';
     const pr = PUSH_RULES[G.pushKey];
     if (online) store('online', { code: online.code, seat: online.seat, them: friendList(online.names), t: Date.now() });
     if (!(online && online.resume)) track('game-start', { mode: MODE(), push: G.classic ? 'classic' : G.pushKey, length: G.target === 61 ? 'sprint' : 'full' });
     G.rules = Object.assign({}, pr.rules); if (G.rules.push === 'tokens') G.tokens = Object.fromEntries(G.players.map(p => [p, G.rules.n]));
-    game = makeGame(G, ui); logLines = []; seen = {}; ui.log(trial ? 'Demo hand: you deal first' : `New ${online ? 'online game vs ' + NAME.cpu : 'game'}${G.n === 3 ? ' (3-player cutthroat)' : ''}: ${G.dealer === 'you' ? 'you deal' : NAME[G.dealer] + ' deals'} first`); ui.log(G.classic ? 'Classic cribbage: no Action Cards, no pushing' : `Pushing rule: ${pr.label}`);
+    game = makeGame(G, ui); logLines = []; seen = {}; ui.log(trial ? 'Demo: watch two hands, then play one' : `New ${online ? 'online game vs ' + NAME.cpu : 'game'}${G.n === 3 ? ' (3-player cutthroat)' : ''}: ${G.dealer === 'you' ? 'you deal' : NAME[G.dealer] + ' deals'} first`); ui.log(G.classic ? 'Classic cribbage: no Action Cards, no pushing' : `Pushing rule: ${pr.label}`);
     settings.split = (store('settings') || {}).split || 'big';
     for (const p of G.players) B[p] = { front: 0, back: 0 };
     boardObserver.observe($('#btrack')); drawBoard();
@@ -2144,12 +2480,14 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       }
     } catch (e) {
       if (e instanceof GameOver) return gameOver(e.winner);
+      if (e && e.abort) return;   // left the demo for another game
       console.error(e); sheet(`<div class="sh-h"><h2>Something went wrong</h2></div><p>${esc(e.message)}</p>${btn('Back to start', 'id="rs"', 'primary')}`, el => { el.querySelector('#rs').onclick = backToStart; });
     }
   }
 
   function handOver() {
     if (catchingUp()) return Promise.resolve();
+    if (G.trial && G.script) return demoHandOver();
     const rows = G.summary.map(s => `<li><span>${Whose(s.who)} ${s.what}${s.scorer !== s.who ? ` (taken by ${OBJ[s.scorer]})` : ''}${s.radio ? ' (radioactive)' : ''}</span><b>${s.pts}</b></li>`).join('');
     const trialEnd = G.trial && G.handNo === 1;
     if (trialEnd && !G.trialTracked) { G.trialTracked = true; track('trial-finished', { score: G.scores.you }); }
@@ -2160,6 +2498,64 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       if (!trialEnd) autoGo(el, el.querySelector('#nh'), 3600);
     }));
   }
+
+  // Between demo hands: what just happened, then on to your own hand, then picking a game
+  function demoHandOver() {
+    const h = G.handNo, rows = G.summary.map(s => `<li><span>${Whose(s.who)} ${s.what}${s.scorer !== s.who ? ` (taken by ${OBJ[s.scorer]})` : ''}</span><b>${s.pts}</b></li>`).join('');
+    const score = `<span>You ${G.scores.you} · Colonel ${G.scores.cpu}</span>`;
+    return new Promise((res, rej) => {
+      if (h === 1) return sheet(`<div class="narr"><span class="nk">Watching · hand 1 of 2</span></div><div class="sh-h"><h2>Hand 1 done</h2>${score}</div><ul class="sum">${rows}</ul><p>Wild Card doubled your hand, Missile Defense kept it yours, and you saved your pushes for later.</p><div class="row2">${btn('Skip to my hand', 'id="sk"', 'ghost')}${btn('Next hand', 'id="nh"', 'primary')}</div>`, el => {
+        el.querySelector('#nh').onclick = () => { clearSheet(); res(); };
+        el.querySelector('#sk').onclick = () => { clearSheet(); skipDemo(rej); };
+        autoGo(el, el.querySelector('#nh'), 7000);
+      });
+      if (h === 2) return sheet(`<div class="narr"><span class="nk">Watching · hand 2 of 2</span></div><div class="sh-h"><h2>Hand 2 done</h2>${score}</div><ul class="sum">${rows}</ul><p>Your Steal backfired, but your push means The Colonel needs ${121 - G.scores.cpu} to win instead of ${121 - G.scores.cpu - (G.script.pushed || 0)}. Big swings, and choices about when to swing: that’s Combat Cribbage.</p>${btn('Play a hand myself', 'id="nh"', 'primary')}`, el => {
+        el.querySelector('#nh').onclick = () => {
+          clearSheet();
+          // a fresh start for your hand: reset the board quietly, without score pops
+          for (const p of G.players) { G.scores[p] = 0; B[p].front = B[p].back = 0; }
+          logLines = []; ui.log('Your hand: a fresh game, 0 to 0'); seen = {}; render();
+          res();
+        };
+      });
+      if (!G.trialTracked) { G.trialTracked = true; track('trial-finished', { score: G.scores.you }); }
+      sheet(`<div class="narr good"><span class="nk">Demo done</span></div><div class="sh-h"><h2>That’s a full hand!</h2>${score}</div><ul class="sum">${rows}</ul><p>You’ve played the whole loop: the discard, the cut, pegging, and counting with Action Cards. Now pick how you want to play.</p><div class="col">${btn('Pick your game', 'id="pg"', 'primary')}<div class="row2">${btn('Replay the demo', 'id="rp"', 'ghost')}${btn('Show the log', 'id="lg"', 'ghost')}</div></div>`, el => {
+        el.querySelector('#pg').onclick = () => showPickGame(() => rej(ABORT()));
+        el.querySelector('#rp').onclick = () => { clearSheet(); startGame(true); rej(ABORT()); };
+        el.querySelector('#lg').onclick = () => { $('#log').hidden = false; };
+        showPickGame(() => rej(ABORT()));
+      });
+    });
+  }
+
+  // Pick your game: classic or combat, how long, which pushing rule, and who you play. Saved as your settings.
+  const PUSH_ORDER = ['tokens5', 'tokens3', 'tokens7', 'perHand', 'any', 'none'];
+  function showPickGame(leave) {
+    const m = $('#modal');
+    const pick = { classic: !!settings.classic, sprint: !!settings.sprint, push: PUSH_RULES[settings.push] ? settings.push : 'tokens5' };
+    const draw = () => {
+      const pr = PUSH_RULES[pick.push];
+      const sum = pick.classic ? `Classic cribbage · to ${pick.sprint ? 61 : 121}` : `Combat Cribbage · ${pr.label.replace(' (Classic Scoring)', '')} · to ${pick.sprint ? 61 : 121}`;
+      m.innerHTML = `<div class="mbox tall pickg"><span class="kick">You’re ready</span><h2>Pick your game</h2><p class="lead">Play it straight, or turn the combat up or down. You can change any of this later in Settings.</p>
+        <h3>1. Rules</h3><div class="optc2"><button type="button" class="optc ${pick.classic ? '' : 'on'}" data-g="combat" aria-pressed="${!pick.classic}"><b>Combat Cribbage</b><small>Cribbage plus Action Cards and pushing, like the demo.</small></button><button type="button" class="optc ${pick.classic ? 'on' : ''}" data-g="classic" aria-pressed="${pick.classic}"><b>Classic cribbage</b><small>Traditional rules. No Action Cards, no pushing.</small></button></div>
+        ${pick.classic ? '' : `<h3>Pushing</h3><div class="pchips" role="group" aria-label="Pushing rule">${PUSH_ORDER.map(k => `<button type="button" data-p="${k}" class="${k === pick.push ? 'on' : ''}" aria-pressed="${k === pick.push}">${k === 'none' ? 'No pushing' : PUSH_RULES[k].label.replace(' (original)', '')}${k === 'tokens5' ? ' ★' : ''}</button>`).join('')}</div><p class="fine">${esc(pr.text)}${pick.push === 'tokens5' ? ' ★ Recommended.' : ''}</p>`}
+        <h3>2. Length</h3><div class="seg" role="group" aria-label="Game length"><button type="button" data-l="full" class="${pick.sprint ? '' : 'on'}">Full game to 121</button><button type="button" data-l="sprint" class="${pick.sprint ? 'on' : ''}">Sprint to 61</button></div>
+        <h3>3. Who you play</h3><p class="sumline">${esc(sum)}</p><div class="who3">${btn('Play The Colonel', 'id="pg-1"', 'primary')}<div class="row2">${btn('3-player cutthroat', 'id="pg-3"', 'ghost')}${btn('Friends online', 'id="pg-on"', 'ghost')}</div></div>
+        ${btn('Not now', 'id="pg-x"', 'ghost')}</div>`;
+      m.hidden = false;
+      m.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { pick.classic = b.dataset.g === 'classic'; draw(); });
+      m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { pick.push = b.dataset.p; draw(); });
+      m.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { pick.sprint = b.dataset.l === 'sprint'; draw(); });
+      const save = () => { settings.classic = pick.classic; settings.sprint = pick.sprint; if (!pick.classic) settings.push = pick.push; store('settings', settings); syncClassic(); };
+      const go = n => { save(); track('pick-game', { players: n, game: pick.classic ? 'classic' : 'combat', push: pick.classic ? 'classic' : pick.push, length: pick.sprint ? 'sprint' : 'full', from: G && G.trial ? 'demo' : 'start' }); m.hidden = true; startGame(false, n); if (leave) leave(); };
+      $('#pg-1').onclick = () => go(2);
+      $('#pg-3').onclick = () => go(3);
+      $('#pg-on').onclick = () => { save(); store('jump', 'online'); m.hidden = true; if (G) location.reload(); else jumpOnline(); };
+      $('#pg-x').onclick = () => { m.hidden = true; };
+    };
+    draw();
+  }
+  function jumpOnline() { store('jump', null); setTimeout(() => { $('#online').scrollIntoView({ block: 'center' }); $('#on-name').focus(); }, 60); }
 
   function gameOver(w) {
     G.phase = 'over'; render(); clearSheet(); if (G.online) store('online', null);
@@ -2278,6 +2674,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const onMsg = (t, err) => { const m = $('#on-msg'); m.textContent = t || ''; m.classList.toggle('err', !!err); };
   const myName = () => { const v = $('#on-name').value.trim().slice(0, 14); if (v) store('name', v); return v; };
   $('#on-name').value = store('name') || '';
+  if (store('jump') === 'online') jumpOnline();
   const roomParam = new URLSearchParams(location.search).get('room');
   if (roomParam) { $('#on-code').value = roomParam.toUpperCase().slice(0, 4); setTimeout(() => $('#online').scrollIntoView({ block: 'center' }), 50); onMsg('Add your name, then tap Join.'); }
   function needName() { const n = myName(); if (!n) { onMsg('Add your name first, so your friend knows who they\u2019re playing.', true); $('#on-name').focus(); } return n; }
@@ -2348,12 +2745,12 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   $('#go-trial').onclick = () => startGame(true);
   $('#go-full').onclick = () => startGame(false, 2);
   $('#go-three').onclick = () => startGame(false, 3);
-  $('#go-rules').onclick = () => { track('open-rules'); showRules(); };
+  $('#go-rules').onclick = () => showExplainer('start');
   $('#go-set').onclick = showSettings;
   const closeMenu = () => { $('#menu').hidden = true; $('#b-menu').setAttribute('aria-expanded', 'false'); };
   $('#b-menu').onclick = e => { e.stopPropagation(); const m = $('#menu'); m.hidden = !m.hidden; $('#b-menu').setAttribute('aria-expanded', String(!m.hidden)); };
   document.addEventListener('click', e => { if (!e.target.closest('#menu') && !e.target.closest('#b-menu')) closeMenu(); });
-  $('#b-rules').onclick = () => { closeMenu(); showRules(); };
+  $('#b-rules').onclick = () => { closeMenu(); showExplainer('game'); };
   $('#b-set').onclick = () => { closeMenu(); showSettings(); };
   function syncCoach() {
     const b = $('#b-coach'); if (!b) return;
