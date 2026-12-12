@@ -600,6 +600,22 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 @keyframes xshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes xfill{from{width:0}to{width:var(--to)}}
 @media (prefers-reduced-motion:reduce){.xstage *{animation-duration:.01s!important}}
+
+/* Action Card dots: green = can be played right now, red = not now */
+.act{position:relative}
+.adot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;vertical-align:middle}
+.adot.on{background:#2fbf63;box-shadow:0 0 0 2px #fff,0 0 8px 2px rgba(47,191,99,.75)}
+.adot.off{background:#d1432f;box-shadow:0 0 0 2px #fff;opacity:.9}
+.act .adot{position:absolute;top:4px;right:4px;z-index:2}
+.act.live{box-shadow:0 0 0 2px #2fbf63,0 2px 8px rgba(0,0,0,.3);animation:livep 1.6s ease-in-out infinite}
+.act.notnow{filter:saturate(.75)}
+@keyframes livep{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.trlive{margin-left:8px;color:#7fe0a3;font-weight:700;text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;gap:6px}
+.livebar{margin:0;font-size:14px;display:flex;gap:8px;align-items:flex-start;line-height:1.35}
+.livebar .adot{margin-top:4px}
+.cstat{margin:0;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.cstat.on{color:#2f7d4f}.cstat.off{color:#9a3a2a}
+@media (prefers-reduced-motion:reduce){.act.live{animation:none}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
 <div class="wrap">
   <section id="start">
@@ -1346,7 +1362,7 @@ function makeGame(G, ui) {
       const theirs = has(p, 'pickCut'); if (!theirs) continue;
       if (human(p)) {
         const ch = await decide(p, 'cut', async () => {
-          const go = await ui.choose({ title: 'The cut card is ' + cardLabel(G.starter), text: 'You hold New Cut Card. This is the only moment to play it.', options: [{ label: 'Keep this cut card', value: false }, { label: 'Play New Cut Card', value: true, primary: true }], card: theirs });
+          const go = ui.cutWindow ? await ui.cutWindow(theirs) : await ui.choose({ title: 'The cut card is ' + cardLabel(G.starter), text: 'You hold New Cut Card. This is the only moment to play it.', options: [{ label: 'Keep this cut card', value: false }, { label: 'Play New Cut Card', value: true, primary: true }], card: theirs });
           return go ? ui.pickCard({ title: 'Pick your new cut card', base: G.kept.you, starterPick: true }) : null;
         });
         if (ch) { spend(p, theirs); await played(p, 'pickCut'); G.starter = ch; log(`${NAME[p]} played New Cut Card: the cut card is now ${cardLabel(ch)}`, p); ui.render(); return; }
@@ -1809,7 +1825,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const LEGEND = { t29: true, nuke: true };
   const sparkles = n => Array.from({ length: n }, (_, i) => `<i class="spk" style="--i:${i};--x:${(i * 37) % 100}%;--y:${(i * 53 + 11) % 100}%"></i>`).join('');
   const iconHTML = (key, cls) => ICONS[key] ? `<img class="${cls}" src="${ICONS[key]}" alt="">` : (ACTION[key].n ? `<span class="${cls} num">\u00b1${ACTION[key].n}</span>` : '');
-  const actHTML = (a, extra = '', attrs = '') => { const d = ACTION[a.key]; const tag = extra.includes('mini') ? 'span' : 'button'; return `<${tag} ${tag === 'button' ? 'type="button"' : 'aria-hidden="true"'} class="act ${extra} ${LEGEND[a.key] ? 'legend' : ''}" ${attrs} style="--t:${TYPE_COLOR[d.type]}"><span class="ty">${d.type}</span><span class="nm">${esc(d.name)}</span>${tag === 'button' ? iconHTML(a.key, 'aic') : ''}</${tag}>`; };
+  const actHTML = (a, extra = '', attrs = '') => { const d = ACTION[a.key]; const tag = extra.includes('mini') ? 'span' : 'button'; const dot = /\b(live|notnow)\b/.test(extra) ? `<i class="adot ${extra.includes('notnow') ? 'off' : 'on'}" aria-hidden="true"></i>` : ''; const lab = extra.includes('notnow') ? ' aria-label="' + esc(d.name) + ', can’t be played right now"' : extra.includes('live') ? ' aria-label="' + esc(d.name) + ', can be played now"' : ''; return `<${tag} ${tag === 'button' ? 'type="button"' : 'aria-hidden="true"'}${lab} class="act ${extra} ${LEGEND[a.key] ? 'legend' : ''}" ${attrs} style="--t:${TYPE_COLOR[d.type]}">${dot}<span class="ty">${d.type}</span><span class="nm">${esc(d.name)}</span>${tag === 'button' ? iconHTML(a.key, 'aic') : ''}</${tag}>`; };
 
   function render() {
     if (!G) return;
@@ -1845,7 +1861,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     const counting = G.phase === 'count' || G.phase === 'handover';
     $('#hand').hidden = counting && UIS.mode !== 'wild';
     $('#hand').innerHTML = handHTML();
-    $('#tray').innerHTML = G.action.you.length ? `<div class="tray-h">Your Action Cards</div><div class="acts">${G.action.you.map(a => actHTML(a, '', `data-info="${a.id}"`)).join('')}</div>` : G.classic ? '' : '<div class="tray-h">No Action Cards left</div>';
+    const live = UIS.live, nLive = live ? G.action.you.filter(a => live.has(a.id)).length : 0;
+    $('#tray').innerHTML = G.action.you.length ? `<div class="tray-h">Your Action Cards${nLive ? ` <span class="trlive"><i class="adot on"></i>${nLive === 1 ? '1 can' : nLive + ' can'} be played now</span>` : ''}</div><div class="acts">${G.action.you.map(a => actHTML(a, live && live.has(a.id) ? 'live' : 'notnow', `data-info="${a.id}"`)).join('')}</div>` : G.classic ? '' : '<div class="tray-h">No Action Cards left</div>';
   }
 
   // Pegging pile: squeeze the cards closer as more are played so the count beside them always shows.
@@ -2036,6 +2053,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     document.addEventListener('visibilitychange', vis);
     button.addEventListener('click', () => { stopped = true; pause(); document.removeEventListener('visibilitychange', vis); }, { once: true });
     if (!document.hidden) run(); else bar.style.animationPlayState = 'paused';
+    return () => stop();
   }
   // cutthroat runs a little slower so you can follow two computers
   const catchingUp = () => !!(G && G.online && G.online.net.replaying && G.online.net.replaying());
@@ -2059,10 +2077,25 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     cut: G => G.action.you.some(a => a.key === 'pickCut') ? 'The cut card counts in every hand and the crib. You hold <b>New Cut Card</b>: right now is the only moment it can be played.' : null,
     peg: G => `Take turns playing toward 31. You score for 15s, pairs, runs, a Go and the last card. New in Combat Cribbage: <b>when you score, you can send up to half of the points at ${G.n === 2 ? 'The Colonel' : 'one opponent'}</b> to move ${G.n === 2 ? 'him' : 'them'} back. ` + (G.n === 3 ? 'With three players, play passes to the left and a Go only ends the count once nobody can play. ' : '') + (G.rules.push === 'perHand' ? 'You get one push per hand, so pick your moment.' : G.rules.push === 'tokens' ? `You get ${G.rules.n} pushes for the whole game.` : ''),
     countCpu: G => G.action.you.some(a => a.key === 'steal') ? (G.n === 3 ? 'Hands are counted one at a time, starting left of the dealer. Each one is on the table before it scores.' : 'Counting starts with The Colonel’s hand.') + (G.n === 3 ? '' : ' It’s on the table, so you can see what it’s worth.') + ' <b>Steal a Hand</b> played now takes its points for you.' : null,
-    countYou: () => 'Now your hand. Upgrades like <b>Wild Card</b> only work right before your own count. You get <b>one</b> Action Card per hand.',
+    countYou: () => 'Now your hand. Upgrades like <b>Wild Card</b> only work right before your own count. Cards with a <b>green dot</b> can be played now: tap one. You get <b>one</b> per hand.',
     crib: G => G.dealer === 'you' ? `Last, your crib. Crib attacks only work on someone else\u2019s crib, so ${G.n === 2 ? 'he' : 'an opponent'} may try one on yours.` : `Last, ${POSS[G.dealer]} crib. Blind Crib Theft or Radioactive Crib would hit it now.`,
     respond: G => 'You’re under attack. A Defense card answers it right away, and it doesn’t use your one card for the hand.'
   };
+
+  // A moment when some Action Cards can be played: they get green dots, a slim bar offers to move on.
+  // Resolves with the card played, or null.
+  function liveWindow(cards, title, goLabel, autoMs) {
+    UIS.live = new Set(cards.map(c => c.id)); render();
+    return new Promise(res => {
+      const done = v => { UIS.live = null; UIS.playAct = null; UIS.stopAuto = null; $('#modal').hidden = true; clearSheet(); render(); res(v); };
+      UIS.playAct = card => done(card);
+      const n = cards.length;
+      sheet(`<div class="sh-h"><h2>${esc(title)}</h2><span>1 per hand</span></div><p class="livebar"><i class="adot on"></i> ${n === 1 ? `${esc(ACTION[cards[0].key].name)} can be played now.` : `${n} of your cards can be played now.`} Tap a card with a green dot to play it.</p>${btn(goLabel, 'id="lw-go"', 'primary')}`, el => {
+        el.querySelector('#lw-go').onclick = () => done(null);
+        UIS.stopAuto = autoMs ? autoGo(el, el.querySelector('#lw-go'), autoMs) : null;
+      });
+    });
+  }
 
   const ui = {
     render, sleep, coach, settle,
@@ -2104,7 +2137,15 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
         el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { clearSheet(); const i = +b.dataset.o; const o = i < 0 ? null : opts[i]; res(o && o.act === 'redirect' ? Object.assign({}, o, { to: o.cands[0] }) : o); });
       }));
     },
+    // Before a count: no popup. Cards you can play now get a green dot; tap one to play it, or let the count go ahead.
     showWindow(w, cards) {
+      const own = w.what === 'hand' && w.who === 'you';
+      return liveWindow(cards, `Before ${whose(w.who)} ${w.what} is counted`, own ? 'Count my hand' : 'Count it', own ? 0 : 4500);
+    },
+    cutWindow(card) {
+      return liveWindow([card], `The cut card is ${cardLabel(G.starter)}`, 'Keep this cut card', 4500).then(c => !!c);
+    },
+    showWindowOld(w, cards) {
       // one choice per kind of card, so duplicates don't stack up and cover the hand
       const kinds = [];
       for (const a of cards) { const k = kinds.find(x => x.card.key === a.key); if (k) k.n++; else kinds.push({ card: a, n: 1 }); }
@@ -2234,8 +2275,13 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       const card = G.action.you.find(x => x.id === a.dataset.info); if (!card) return;
       const d = ACTION[card.key];
       const m = $('#modal');
-      m.innerHTML = `<div class="mbox"><span class="mty" style="color:${TYPE_COLOR[d.type]}">${d.type}</span><h2>${esc(d.name)}</h2><p>${esc(d.text)}</p><p class="fine">${d.type === 'Defense' ? 'Played when you are attacked. It doesn’t use your one card for the hand.' : card.key === 'pickCut' ? 'Played right after the cut.' : card.key === 'twofer' ? 'Traded in as soon as you get it.' : 'Played while hands are counted. One per hand.'}</p><div class="row2">${btn('See all cards', 'id="mall"', 'ghost')}${btn('Close', 'id="mx"', 'primary')}</div></div>`;
+      const now = !!(UIS.live && UIS.live.has(card.id) && UIS.playAct);
+      if (UIS.stopAuto) UIS.stopAuto();   // looking at a card pauses the countdown
+      const when = d.type === 'Defense' ? 'Played when you are attacked. It doesn’t use your one card for the hand.' : card.key === 'pickCut' ? 'Played right after the cut.' : card.key === 'twofer' ? 'Traded in as soon as you get it.' : 'Played while hands are counted. One per hand.';
+      const status = now ? '<p class="cstat on"><i class="adot on"></i> You can play it now.</p>' : `<p class="cstat off"><i class="adot off"></i> ${d.type === 'Defense' ? 'Not now: you’ll be asked if someone attacks you.' : G.usedShow && G.usedShow.you && G.phase === 'count' ? 'Not now: you’ve played your one card this hand.' : 'Not now.'} ${esc(CARD_INFO[card.key] ? 'When: ' + CARD_INFO[card.key].when.split(' · ')[0] + '.' : '')}</p>`;
+      m.innerHTML = `<div class="mbox"><span class="mty" style="color:${TYPE_COLOR[d.type]}">${d.type}</span><h2>${esc(d.name)}</h2><p>${esc(d.text)}</p>${status}<p class="fine">${when}</p>${now ? `<div class="col">${btn('Play it now', 'id="mplay"', 'primary')}<div class="row2">${btn('See all cards', 'id="mall"', 'ghost')}${btn('Not now', 'id="mx"', 'ghost')}</div></div>` : `<div class="row2">${btn('See all cards', 'id="mall"', 'ghost')}${btn('Close', 'id="mx"', 'primary')}</div>`}</div>`;
       m.hidden = false; $('#mx').onclick = () => { m.hidden = true; }; $('#mall').onclick = () => { m.hidden = true; showGallery(card.key); };
+      if (now) $('#mplay').onclick = () => { m.hidden = true; UIS.playAct(card); };
     }
   });
 
