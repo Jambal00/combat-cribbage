@@ -320,7 +320,7 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 .trophy{width:84px;height:84px;filter:drop-shadow(0 0 18px rgba(242,199,92,.7));animation:bob 2.4s ease-in-out infinite}
 .wtop h1{margin:0;font:700 48px/1 var(--nar);color:#fff}
 #win.won .wtop h1{color:var(--gold);text-shadow:0 0 24px rgba(242,199,92,.5)}
-.wscore{display:flex;align-items:baseline;gap:10px;font:700 40px var(--nar)}.wscore .you{color:#ff8b78}.wscore .cpu{color:#9cb9ff}.wscore small{font:600 14px var(--body);color:var(--mut)}
+.wscore{display:flex;align-items:baseline;gap:10px;font:700 40px var(--nar)}.wscore .you{color:#ff8b78}.wscore .cpu{color:#9cb9ff}.wscore .shark{color:#7fe0a3}.wscore small{font:600 14px var(--body);color:var(--mut)}
 .skunk{font:800 14px var(--body);letter-spacing:.1em;text-transform:uppercase;background:var(--gold);color:#1d1a16;padding:5px 12px;border-radius:99px;animation:pop .6s .5s cubic-bezier(.2,1.6,.4,1) both}
 .wstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .wstats div{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 4px;text-align:center}.wstats b{display:block;font:700 20px var(--nar)}.wstats small{font-size:10.5px;color:var(--mut);line-height:1.2;display:block}
@@ -617,7 +617,7 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 
 /* Play sections: who the computer players are; name + start on one line */
 .bots{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:3px;font-size:14px;color:#4a453d}
-.bots li{display:flex;align-items:center;gap:7px}.bots b{color:#1d1a16;font:700 15px var(--nar)}
+.bots li{display:flex;align-items:center;gap:7px}.bots li>button{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:1.5px solid transparent;background:transparent;border-radius:10px;padding:5px 8px;margin:0 -9.5px;width:calc(100% + 19px);color:inherit;font:inherit;cursor:pointer}.bots li>button.on{background:#fff;border-color:#d8cfbf;box-shadow:0 1px 3px rgba(0,0,0,.12)}.bots li>button .pick{margin-left:auto;font:700 12px var(--nar);letter-spacing:.04em;color:#8a8275;visibility:hidden}.bots li>button.on .pick{visibility:visible}.bots.both li>button{cursor:default}.bots b{color:#1d1a16;font:700 15px var(--nar)}
 .bots i{width:9px;height:9px;border-radius:50%;flex:none}.bots .cpu i{background:#5b8cf0}.bots .shark i{background:#3fae6a}
 .hostrow{display:grid;grid-template-columns:1fr auto;gap:8px}
 .hostrow input{font:600 17px var(--sans,system-ui);padding:11px 12px;border:1.5px solid #d8d0c2;border-radius:12px;background:#fff;color:#1d1a16;min-width:0}
@@ -643,7 +643,7 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
       </button>
     </div>
     <div class="choice" id="cpu"><h2>Play the Computer</h2>
-      <ul class="bots"><li class="cpu"><i></i><b>“The Colonel”</b> an aggressive attacker</li><li class="shark"><i></i><b>“Card Shark”</b> waits for the moment</li></ul>
+      <ul class="bots" id="cpu-foe" aria-label="Your opponent"><li class="cpu"><button type="button" data-foe="cpu" class="on" aria-pressed="true"><i></i><b>“The Colonel”</b> an aggressive attacker<span class="pick">✓</span></button></li><li class="shark"><button type="button" data-foe="shark" aria-pressed="false"><i></i><b>“Card Shark”</b> waits for the moment<span class="pick">✓</span></button></li></ul>
       <div class="seg" id="cpu-n" role="group" aria-label="Opponents"><button type="button" data-n="2" class="on" aria-pressed="true">2-Player</button><button type="button" data-n="3" aria-pressed="false">3-Player Cutthroat</button></div>
       <button type="button" class="b primary" id="go-cpu">Start a game</button>
       <p class="rulesline">Want to tweak the rules or play plain cribbage? <button type="button" id="go-set2">Settings</button></p></div>
@@ -950,12 +950,14 @@ function pushStatus(G, p) {
 class GameOver extends Error { constructor(w) { super('game over'); this.winner = w; } }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-function newGame(trial, n, online) {
+function newGame(trial, n, online, foe) {
   n = trial ? 2 : online ? (online.n === 3 ? 3 : 2) : (n === 3 ? 3 : 2);
-  const players = n === 3 ? ['you', 'cpu', 'shark'] : ['you', 'cpu'];
+  // Head-to-head against the computer can be The Colonel ('cpu', the default) or Card Shark ('shark').
+  foe = !trial && !online && foe === 'shark' ? 'shark' : 'cpu';
+  const players = n === 3 ? ['you', 'cpu', 'shark'] : ['you', foe];
   const per = f => Object.fromEntries(players.map(p => [p, f(p)]));
   const G = {
-    trial, n, players, scores: per(() => 0), dealer: 'you', handNo: 0,
+    trial, n, foe, players, scores: per(() => 0), dealer: 'you', handNo: 0,
     action: per(() => []), actionDeck: [], nextDealer: null,
     phase: 'start', hands: per(() => []), kept: per(() => []), crib: [], starter: null,
     peg: null, counting: null, usedShow: per(() => false), noDef: per(() => false), summary: [], seen: {},
@@ -1718,7 +1720,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   delete settings.coach;
   const coachOn = () => settings.coachOn || (G && G.trial);
   // Analytics (Umami, cookie-free). The script only reports on combatcribbage.com, so testing elsewhere isn't counted.
-  const MODE = () => !G ? 'none' : G.trial ? 'trial' : G.online ? (G.n === 3 ? 'online3' : 'online') : G.n === 3 ? 'cutthroat' : 'vs-colonel';
+  const MODE = () => !G ? 'none' : G.trial ? 'trial' : G.online ? (G.n === 3 ? 'online3' : 'online') : G.n === 3 ? 'cutthroat' : G.foe === 'shark' ? 'vs-shark' : 'vs-colonel';
   function track(name, data) { try { if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, data); } catch (e) { /* never let analytics break the game */ } }
   function trackQuit(how) { if (G && !G.ended && G.phase !== 'start') { G.ended = true; track('game-quit', { mode: MODE(), hand: G.handNo, how }); } }
   window.addEventListener('pagehide', () => trackQuit('closed'));
@@ -1839,7 +1841,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const B = { h: 0 };
   const layout = () => G && G.n === 3
     ? { W: 86, track: true, L: { you: { out: 9, inn: 77 }, cpu: { out: 20, inn: 66 }, shark: { out: 31, inn: 55 } }, div: [43] }
-    : { W: 64, L: { you: { out: 9, inn: 21 }, cpu: { out: 55, inn: 43 } }, div: [32] };
+    : { W: 64, L: { you: { out: 9, inn: 21 }, [G ? G.players[1] : 'cpu']: { out: 55, inn: 43 } }, div: [32] };
   const rowLen = () => G && G.target === 61 ? 30 : 60;
   function geo() {
     const top = layout().track ? 22 : 12, bot = B.h - 30;
@@ -1933,7 +1935,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     if (G.phase === 'peg' && G.peg && G.peg.turn !== 'you') return `<i></i> ${NAME[G.peg.turn]} is playing\u2026`;
     if (G.phase === 'cut') return '<i></i> Cutting the deck\u2026';
     if (G.phase === 'count') return '<i></i> Counting\u2026';
-    if (G.phase === 'discard') return G.n === 2 ? '<i></i> The Colonel is choosing his crib cards\u2026' : '<i></i> Your opponents are choosing crib cards\u2026';
+    if (G.phase === 'discard') return G.n === 2 ? `<i></i> ${NAME[G.players[1]]} is choosing ${G.players[1] === 'cpu' ? 'his' : 'their'} crib cards\u2026` : '<i></i> Your opponents are choosing crib cards\u2026';
     return '<i></i> One moment\u2026';
   }
   const btn = (label, attrs = '', cls = '') => `<button type="button" class="b ${cls}" ${attrs}>${label}</button>`;
@@ -1982,8 +1984,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const COACH = {
     discard: G => (G.n === 3 ? `Three players: everyone gets 5 cards and throws 1. One card from the deck goes into the crib too. ${G.dealer === 'you' ? 'It’s your crib, so a good throw still scores for you.' : `It’s ${POSS[G.dealer]} crib: throw a card that won’t help.`}` : G.dealer === 'cpu' ? 'It’s The Colonel’s crib: throw cards that won’t help him.' : 'It’s your crib: good cards thrown in still score for you.'),
     cut: G => G.action.you.some(a => a.key === 'pickCut') ? 'The cut card counts in every hand and the crib. You hold <b>New Cut Card</b>: right now is the only moment it can be played.' : null,
-    peg: G => `Take turns playing toward 31. You score for 15s, pairs, runs, a Go and the last card. New in Combat Cribbage: <b>when you score, you can send up to half of the points at ${G.n === 2 ? 'The Colonel' : 'one opponent'}</b> to move ${G.n === 2 ? 'him' : 'them'} back. ` + (G.n === 3 ? 'With three players, play passes to the left and a Go only ends the count once nobody can play. ' : '') + (G.rules.push === 'perHand' ? 'You get one push per hand, so pick your moment.' : G.rules.push === 'tokens' ? `You get ${G.rules.n} pushes for the whole game.` : ''),
-    countCpu: G => G.action.you.some(a => a.key === 'steal') ? (G.n === 3 ? 'Hands are counted one at a time, starting left of the dealer. Each one is on the table before it scores.' : 'Counting starts with The Colonel’s hand.') + (G.n === 3 ? '' : ' It’s on the table, so you can see what it’s worth.') + ' <b>Steal a Hand</b> played now takes its points for you.' : null,
+    peg: G => `Take turns playing toward 31. You score for 15s, pairs, runs, a Go and the last card. New in Combat Cribbage: <b>when you score, you can send up to half of the points at ${G.n === 2 ? NAME[G.players[1]] : 'one opponent'}</b> to move ${G.n === 2 && G.players[1] === 'cpu' ? 'him' : 'them'} back. ` + (G.n === 3 ? 'With three players, play passes to the left and a Go only ends the count once nobody can play. ' : '') + (G.rules.push === 'perHand' ? 'You get one push per hand, so pick your moment.' : G.rules.push === 'tokens' ? `You get ${G.rules.n} pushes for the whole game.` : ''),
+    countCpu: G => G.action.you.some(a => a.key === 'steal') ? (G.n === 3 ? 'Hands are counted one at a time, starting left of the dealer. Each one is on the table before it scores.' : `Counting starts with ${POSS[G.players[1]]} hand.`) + (G.n === 3 ? '' : ' It’s on the table, so you can see what it’s worth.') + ' <b>Steal a Hand</b> played now takes its points for you.' : null,
     countYou: () => 'Now your hand. Upgrades like <b>Wild Card</b> only work right before your own count. Cards with a <b>green dot</b> can be played now: tap one. You get <b>one</b> per hand.',
     crib: G => G.dealer === 'you' ? `Last, your crib. Crib attacks only work on someone else\u2019s crib, so ${G.n === 2 ? 'he' : 'an opponent'} may try one on yours.` : `Last, ${POSS[G.dealer]} crib. Blind Crib Theft or Radioactive Crib would hit it now.`,
     respond: G => 'You’re under attack. A Defense card answers it right away, and it doesn’t use your one card for the hand.'
@@ -2215,7 +2217,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
   function showRules() {
     const m = $('#modal');
-    m.innerHTML = `<div class="mbox tall"><h2>How Combat Cribbage works</h2><p>It’s cribbage to 121 (or 61 in a Sprint, from Settings), with two additions. Play with friends online, go one-on-one against The Colonel, or play three-player cutthroat against The Colonel and Card Shark.</p><h3>1. Peg against them</h3><p>When you score, keep the points or send some at one opponent to move them back. Nobody goes below the start. This game\u2019s rule: <b>${esc((PUSH_RULES[G ? G.pushKey : settings.push]).label)}</b>. ${esc(PUSH_RULES[G ? G.pushKey : settings.push].text)} Change it in Settings.</p><h3>2. Action Cards</h3><p>You start with 5. Each is used once. Cards come out at two moments: right after the cut (New Cut Card), and while hands are counted (one card per hand). Defense cards answer attacks and don’t count toward your one card. Sticks & Stones can also turn a Boost back on whoever aimed it at you. Once you play an Attack, or aim a Boost at someone, you can’t play a Defense for the rest of that hand.</p><h3>3-player cutthroat</h3><p>Everyone gets 5 cards and throws 1 into the crib, plus 1 from the deck. Play and the deal pass to the left. Hands are counted starting left of the dealer, then the crib. Each push picks one target.</p><h3>Every card</h3><ul class="glos">${shownKeys().map(k => `<li><b style="color:${TYPE_COLOR[ACTION[k].type]}">${esc(ACTION[k].name)}</b> ×${ACTION[k].qty}: ${esc(ACTION[k].text)}</li>`).join('')}</ul>${btn('Close', 'id="mx"', 'primary')}</div>`;
+    m.innerHTML = `<div class="mbox tall"><h2>How Combat Cribbage works</h2><p>It’s cribbage to 121 (or 61 in a Sprint, from Settings), with two additions. Play with friends online, go one-on-one against The Colonel or Card Shark, or play three-player cutthroat against The Colonel and Card Shark.</p><h3>1. Peg against them</h3><p>When you score, keep the points or send some at one opponent to move them back. Nobody goes below the start. This game\u2019s rule: <b>${esc((PUSH_RULES[G ? G.pushKey : settings.push]).label)}</b>. ${esc(PUSH_RULES[G ? G.pushKey : settings.push].text)} Change it in Settings.</p><h3>2. Action Cards</h3><p>You start with 5. Each is used once. Cards come out at two moments: right after the cut (New Cut Card), and while hands are counted (one card per hand). Defense cards answer attacks and don’t count toward your one card. Sticks & Stones can also turn a Boost back on whoever aimed it at you. Once you play an Attack, or aim a Boost at someone, you can’t play a Defense for the rest of that hand.</p><h3>3-player cutthroat</h3><p>Everyone gets 5 cards and throws 1 into the crib, plus 1 from the deck. Play and the deal pass to the left. Hands are counted starting left of the dealer, then the crib. Each push picks one target.</p><h3>Every card</h3><ul class="glos">${shownKeys().map(k => `<li><b style="color:${TYPE_COLOR[ACTION[k].type]}">${esc(ACTION[k].name)}</b> ×${ACTION[k].qty}: ${esc(ACTION[k].text)}</li>`).join('')}</ul>${btn('Close', 'id="mx"', 'primary')}</div>`;
     m.hidden = false; $('#mx').onclick = () => { m.hidden = true; };
   }
 
@@ -2369,10 +2371,10 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     const n = room.n || 2;
     return Object.assign({ seat, n, seed: room.seed, rules: room.rules, classic: !!room.classic, sprint: !!room.sprint, names: namesFor(room, seat), code: room.code }, extra);
   }
-  async function startGame(trial, n, online) {
+  async function startGame(trial, n, online, foe) {
     $('#start').hidden = true; $('#game').hidden = false; $('#modal').hidden = true; $('#win').hidden = true; $('#explainer').hidden = true;
     setNames(online ? online.names : null);
-    G = newGame(trial, n, online);
+    G = newGame(trial, n, online, foe);
     // Classic cribbage (Settings): no Action Cards and no pushing. The demo hand always plays Combat Cribbage.
     G.classic = !trial && !!(online ? online.classic : settings.classic);
     G.target = !trial && (online ? online.sprint : settings.sprint) ? 61 : 121;
@@ -2455,7 +2457,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     el.innerHTML = `${confetti}<div class="wbox">
       <div class="wtop">${won ? '<svg class="trophy" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v10c0 10-6 18-14 18S18 28 18 18z" fill="#f2c75c" stroke="#b07d14" stroke-width="2"/><path d="M18 12H8c0 8 4 13 11 14M46 12h10c0 8-4 13-11 14" fill="none" stroke="#b07d14" stroke-width="3"/><rect x="28" y="36" width="8" height="10" fill="#b07d14"/><rect x="20" y="46" width="24" height="8" rx="2" fill="#6e4527"/></svg>' : ''}
         <h1>${won ? 'You win!' : `${NAME[w]} wins`}</h1>
-        ${G.n === 2 ? `<div class="wscore"><span class="you">${G.scores.you}</span><small>to</small><span class="cpu">${G.scores.cpu}</span></div>`
+        ${G.n === 2 ? `<div class="wscore"><span class="you">${G.scores.you}</span><small>to</small><span class="${G.players[1]}">${G.scores[G.players[1]]}</span></div>`
           : `<ol class="wrank">${ranked.map((p, i) => `<li class="${p}"><span>${i + 1}</span><b>${nm(p)}</b><em>${G.scores[p]}</em></li>`).join('')}</ol>`}
         ${skunk ? `<span class="skunk">${skunk}</span>` : ''}
       </div>
@@ -2467,7 +2469,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     </div>`;
     el.hidden = false;
     if (G.online) { $('#ng').textContent = 'New online game'; $('#ng').onclick = () => { location.href = location.pathname; }; }
-    else $('#ng').onclick = () => { el.hidden = true; startGame(false, G.n); };
+    else $('#ng').onclick = () => { el.hidden = true; startGame(false, G.n, undefined, G.foe); };
     $('#bs').onclick = backToStart;
     if (!G.trial) wireCheckin();
   }
@@ -2618,10 +2620,17 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     };
   })();
 
-  // Play the computer: head-to-head with The Colonel, or 3-player cutthroat (adds Card Shark)
-  let cpuN = 2;
-  document.querySelectorAll('#cpu-n button').forEach(b => { b.onclick = () => { cpuN = +b.dataset.n; document.querySelectorAll('#cpu-n button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); }; });
-  $('#go-cpu').onclick = () => startGame(false, cpuN);
+  // Play the computer: head-to-head with The Colonel or Card Shark, or 3-player cutthroat against both
+  // 2-Player: tap "The Colonel" or "Card Shark" to pick who you play. 3-Player Cutthroat: both play, so both are marked.
+  let cpuN = 2, cpuFoe = 'cpu';
+  const foeBtns = () => document.querySelectorAll('#cpu-foe button');
+  function showFoes() {
+    $('#cpu-foe').classList.toggle('both', cpuN === 3);
+    foeBtns().forEach(x => { const on = cpuN === 3 || x.dataset.foe === cpuFoe; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+  }
+  foeBtns().forEach(b => { b.onclick = () => { if (cpuN === 3) return; cpuFoe = b.dataset.foe; showFoes(); }; });
+  document.querySelectorAll('#cpu-n button').forEach(b => { b.onclick = () => { cpuN = +b.dataset.n; document.querySelectorAll('#cpu-n button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); showFoes(); }; });
+  $('#go-cpu').onclick = () => startGame(false, cpuN, undefined, cpuFoe);
   $('#go-rules').onclick = () => showExplainer('start');
   $('#go-set').onclick = showSettings;
   $('#go-set2').onclick = showSettings;
