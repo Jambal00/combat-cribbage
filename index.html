@@ -141,7 +141,12 @@ header .t{text-align:center;flex:1}
 .mbox h2{margin:0;font:700 24px var(--nar)}.mbox h3{margin:6px 0 0;font:700 17px var(--nar)}.mbox p{margin:0}
 .mty{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .glos{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:4px}
-.set{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.set select{min-height:44px;font-size:16px;border-radius:10px;padding:0 8px}
+.set{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.stg{gap:6px}.stg #st-combat,.stg #st-pushon{display:flex;flex-direction:column;gap:6px}.stg #st-combat[hidden],.stg #st-pushon[hidden]{display:none}.stg .fine{font-size:13px!important;color:#5d574d;margin:0 0 6px}
+.stg .stsec{margin:12px 0 2px;padding-top:12px;border-top:1px solid rgba(0,0,0,.1);font:800 12px var(--sans,Inter);letter-spacing:.14em;text-transform:uppercase;color:#9b2a1a}
+.stg h2+.fine+.stsec{border-top:0;padding-top:0;margin-top:6px}
+.stg .chk{font-size:15px;font-weight:600;color:inherit;align-items:flex-start;margin-top:0}.stg .chk input{width:22px;height:22px;accent-color:#b5301f;margin:1px 2px 0 0;flex:none}.stg .chk small{display:block;font-weight:400;font-size:13px;color:#5d574d}
+.stg #mx{position:sticky;bottom:0;margin-top:10px;box-shadow:0 -12px 14px var(--paper),0 24px 0 6px var(--paper);flex:none;z-index:2}.set select{min-height:44px;font-size:16px;border-radius:10px;padding:0 8px}
 #log{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:15;display:flex;justify-content:center}
 #log .panel{background:var(--paper);color:var(--pink);width:100%;max-width:460px;margin-top:60px;border-radius:18px 18px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px;overflow:auto}
 #log-list{list-style:none;margin:0;padding:0;font-size:14px;display:flex;flex-direction:column}
@@ -946,12 +951,14 @@ const OBJ = { you: 'you', cpu: 'The Colonel', shark: 'Card Shark' };
 const SHORT = { you: 'You', cpu: 'Colonel', shark: 'Shark' };
 const POSS = { you: 'your', cpu: 'The Colonel’s', shark: 'Card Shark’s' };
 
+// Most a single push can send from a score of pts, at the current push size (percent, rounded up)
+const pushMax = (pts, pct) => Math.max(0, Math.ceil(pts * (pct == null ? 100 : pct) / 100 - 1e-9));
 const PUSH_RULES = {
-  tokens5: { label: '5 pushes per game', rules: { push: 'tokens', n: 5 }, text: 'You get 5 pushes for the whole game. Each sends up to half of a score.' },
-  tokens7: { label: '7 pushes per game', rules: { push: 'tokens', n: 7 }, text: 'You get 7 pushes for the whole game. Each sends up to half of a score.' },
-  perHand: { label: 'One push per hand', rules: { push: 'perHand' }, text: 'Once per hand, send up to half of a score at one opponent.' },
-  tokens3: { label: '3 pushes per game', rules: { push: 'tokens', n: 3 }, text: 'You get 3 pushes for the whole game. Each sends up to half of a score.' },
-  any: { label: 'Up to half, any score (original)', rules: { push: 'any' }, text: 'Every score, send up to half of it. Expect very long games.' },
+  tokens5: { label: '5 pushes per game', rules: { push: 'tokens', n: 5 }, text: 'You get 5 pushes for the whole game. Each sends points from one score at an opponent.' },
+  tokens7: { label: '7 pushes per game', rules: { push: 'tokens', n: 7 }, text: 'You get 7 pushes for the whole game. Each sends points from one score at an opponent.' },
+  perHand: { label: 'One push per hand', rules: { push: 'perHand' }, text: 'Once per hand, send points from a score at one opponent.' },
+  tokens3: { label: '3 pushes per game', rules: { push: 'tokens', n: 3 }, text: 'You get 3 pushes for the whole game. Each sends points from one score at an opponent.' },
+  any: { label: 'Every score, no limit (original)', rules: { push: 'any' }, text: 'You can push from every score. Expect very long games.' },
   none: { label: 'No pushing (Classic Scoring)', rules: { push: 'none' }, text: 'All points go to you. Action Cards only.' }
 };
 function pushStatus(G, p) {
@@ -1053,7 +1060,8 @@ function makeGame(G, ui) {
   function pushCap(p, pts, q) {
     const r = R().push;
     if (r === 'quarter') return Math.min(Math.floor(pts / 4), G.scores[q]);
-    return Math.min(Math.ceil(pts / 2), G.scores[q]);
+    // Push size: the player's slider, 0–100% of the score (100% is the standard since Dec 15)
+    return Math.min(pushMax(pts, G.pushPct), G.scores[q]);
   }
   function canPush(p) {
     const r = R().push;
@@ -1671,11 +1679,11 @@ const NET = (() => {
     available: true,
     seatsOf,
     // n = 2 (head-to-head) or 3 (cutthroat)
-    async create(name, rules, classic, n, sprint) {
+    async create(name, rules, classic, n, sprint, pushPct) {
       await init();
       const code = await newCode();
       const seed = Math.floor(Math.random() * 4294967295);
-      await set('rooms/' + code, { status: 'waiting', created: Date.now(), n: n === 3 ? 3 : 2, rules, classic: !!classic, sprint: !!sprint, seed, players: { s0: { uid, name } } });
+      await set('rooms/' + code, { status: 'waiting', created: Date.now(), n: n === 3 ? 3 : 2, rules, classic: !!classic, sprint: !!sprint, pushPct: typeof pushPct === 'number' ? pushPct : 100, seed, players: { s0: { uid, name } } });
       presence('rooms/' + code + '/presence/s0');
       return { code, seed, n: n === 3 ? 3 : 2 };
     },
@@ -1725,6 +1733,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const settings = Object.assign({ split: 'big', speed: 'relaxed', push: 'tokens5', auto: 'normal' }, store('settings') || {});
   // Dec 10: the default pushing rule became 5 pushes per game. Move everyone over once; they can still pick another rule.
   if (!settings.push5) { settings.push = 'tokens5'; settings.push5 = true; store('settings', settings); }
+  if (!settings.pushAllMig) { settings.pushPct = 100; settings.pushAllMig = true; store('settings', settings); }
+  if (typeof settings.pushPct !== 'number') settings.pushPct = 100;
   // Dec 8: new default for pushing choices. Small scores (4 or less) are kept automatically so your push
   // is saved for a hand or crib worth deciding on; 5 or more always asks. Older saved choices are reset once.
   if (!settings.splitV) { settings.split = 'big'; settings.splitV = 1; store('settings', settings); }
@@ -1997,7 +2007,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const COACH = {
     discard: G => (G.n === 3 ? `Three players: everyone gets 5 cards and throws 1. One card from the deck goes into the crib too. ${G.dealer === 'you' ? 'It’s your crib, so a good throw still scores for you.' : `It’s ${POSS[G.dealer]} crib: throw a card that won’t help.`}` : G.dealer === 'cpu' ? 'It’s The Colonel’s crib: throw cards that won’t help him.' : 'It’s your crib: good cards thrown in still score for you.'),
     cut: G => G.action.you.some(a => a.key === 'pickCut') ? 'The cut card counts in every hand and the crib. You hold <b>New Cut Card</b>: right now is the only moment it can be played.' : null,
-    peg: G => `Take turns playing toward 31. You score for 15s, pairs, runs, a Go and the last card. New in Combat Cribbage: <b>when you score, you can send up to half of the points at ${G.n === 2 ? NAME[G.players[1]] : 'one opponent'}</b> to move ${G.n === 2 && G.players[1] === 'cpu' ? 'him' : 'them'} back. ` + (G.n === 3 ? 'With three players, play passes to the left and a Go only ends the count once nobody can play. ' : '') + (G.rules.push === 'perHand' ? 'You get one push per hand, so pick your moment.' : G.rules.push === 'tokens' ? `You get ${G.rules.n} pushes for the whole game.` : ''),
+    peg: G => `Take turns playing toward 31. You score for 15s, pairs, runs, a Go and the last card. New in Combat Cribbage: <b>when you score, you can send ${G.pushPct >= 100 ? 'some or all' : 'up to ' + G.pushPct + '%'} of the points at ${G.n === 2 ? NAME[G.players[1]] : 'one opponent'}</b> to move ${G.n === 2 && G.players[1] === 'cpu' ? 'him' : 'them'} back. ` + (G.n === 3 ? 'With three players, play passes to the left and a Go only ends the count once nobody can play. ' : '') + (G.rules.push === 'perHand' ? 'You get one push per hand, so pick your moment.' : G.rules.push === 'tokens' ? `You get ${G.rules.n} pushes for the whole game.` : ''),
     countCpu: G => G.action.you.some(a => a.key === 'steal') ? (G.n === 3 ? 'Hands are counted one at a time, starting left of the dealer. Each one is on the table before it scores.' : `Counting starts with ${POSS[G.players[1]]} hand.`) + (G.n === 3 ? '' : ' It’s on the table, so you can see what it’s worth.') + ' <b>Steal a Hand</b> played now takes its points for you.' : null,
     countYou: () => 'Now your hand. Upgrades like <b>Wild Card</b> only work right before your own count. Cards with a <b>green dot</b> can be played now: tap one. You get <b>one</b> per hand.',
     crib: G => G.dealer === 'you' ? `Last, your crib. Crib attacks only work on someone else\u2019s crib, so ${G.n === 2 ? 'he' : 'an opponent'} may try one on yours.` : `Last, ${POSS[G.dealer]} crib. Blind Crib Theft or Radioactive Crib would hit it now.`,
@@ -2032,7 +2042,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       let send = 0, tgt = lead;
       return new Promise(res => {
         const many = targets.length > 1;
-        const draw = () => sheet(`<div class="sh-h"><h2>You scored ${pts} · ${esc(reason)}</h2><span>${tgt.max < Math.ceil(pts / 2) && G.rules.push !== 'quarter' ? `${many ? SHORT[tgt.id] : 'He'} only has ${tgt.max} to lose` : `Send up to ${tgt.max}`}</span></div>
+        const draw = () => sheet(`<div class="sh-h"><h2>You scored ${pts} · ${esc(reason)}</h2><span>${tgt.max < pushMax(pts, G.pushPct) && G.rules.push !== 'quarter' ? `${many ? SHORT[tgt.id] : 'He'} only has ${tgt.max} to lose` : `Send up to ${tgt.max}`}</span></div>
           ${many ? `<div class="tgts" role="group" aria-label="Push at">${targets.map(t => `<button type="button" class="tgt ${t.id} ${t.id === tgt.id ? 'on' : ''}" data-t="${t.id}"><i class="dot"></i>${SHORT[t.id]} <small>${G.scores[t.id]}</small></button>`).join('')}</div>` : ''}
           <div class="split"><button type="button" class="b sm ghost" id="sp-m" aria-label="Send fewer">−</button><div class="sp-v"><b>Keep ${pts - send}</b><small>${send ? `send ${send} at ${OBJ[tgt.id]}` : 'send none'}</small></div><button type="button" class="b sm ghost" id="sp-p" aria-label="Send more">+</button></div>
           ${G.rules.push === 'perHand' ? '<p class="fine">Sending any points uses your one push for this hand.</p>' : ''}<div class="row2">${btn('Keep all', 'id="sp-k"', 'ghost')}${btn(`Send ${tgt.max}`, 'id="sp-x"', 'ghost')}</div>
@@ -2259,7 +2269,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       XT('<span class="xlbl">Cut card</span>', 14, 16, IN(3.6), '', 80) + XC('9C', 30, 36, 0, 'animation:xflip .5s 3.8s both;box-shadow:0 0 0 2px var(--gold)') +
       XC('5S', 120, 100, 0, `animation:${INOUT(6.8, 9.8)}`) + XC('10D', 150, 104, 0, `animation:${INOUT(7.6, 9.8)}`) + XP('15 for 2', 210, 120, POPOUT(8.2, 9.8)) +
       XT('<span class="xbig" style="font-size:30px">121</span><br><span class="xlbl">first one there wins</span>', 90, 104, POP(10.2), '', 180) },
-    { title: 'Twist 1: pushing', dur: 14, caps: [[0, 'When you score, you can keep the points…'], [3.4, '…or push up to half of them back at an opponent.'], [7.2, 'With the standard rule you get 5 pushes a game, so a push is worth saving.'], [10.4, 'Push when someone is close to 121. Early on, just keep your points.']], html: () =>
+    { title: 'Twist 1: pushing', dur: 14, caps: [[0, 'When you score, you can keep the points…'], [3.4, '…or push some or all of them back at an opponent.'], [7.2, 'With the standard rule you get 5 pushes a game, so a push is worth saving.'], [10.4, 'Push when someone is close to 121. Early on, just keep your points.']], html: () =>
       XCH('you', 'You <span style="margin-left:6px">58</span>', 24, 30, IN(0)) + XCH('cpu', 'Colonel <span style="margin-left:6px;position:relative"><span style="animation:xoff .2s 5.2s forwards">72</span><span style="position:absolute;left:0;animation:xin .3s 5.3s both">68</span></span>', 196, 30, IN(0.2)) +
       XP('You scored 8', 128, 96, POP(1)) +
       XT('<span class="xlbl">keep</span><br><span class="xbig" style="font-size:30px;position:relative"><span style="animation:xoff .2s 4s forwards">8</span><span style="position:absolute;left:0;animation:xin .3s 4.1s both">4</span></span>', 60, 140, IN(1.6), '', 80) +
@@ -2359,10 +2369,10 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
 
   function showSettings() {
     const m = $('#modal');
-    m.innerHTML = `<div class="mbox"><h2>Settings</h2><label class="set">Game (from your next game)<select id="st-game"><option value="combat">Combat Cribbage</option><option value="classic">Classic cribbage (old school)</option></select></label><p class="fine" id="st-game-t"></p><label class="set">Game length (from your next game)<select id="st-len"><option value="full">Full game to 121</option><option value="sprint">Sprint to 61 (about half as long)</option></select></label><div id="st-combat"><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points, keep smaller scores (recommended)</option><option value="ask">Ask me every time</option><option value="keep">Always keep the points</option><option value="max">Always send the most I can</option></select></label><label class="set">Pushing (from your next game)<select id="st-push">${Object.keys(PUSH_RULES).map(k => `<option value="${k}">${PUSH_RULES[k].label}${k === 'tokens5' ? ' (recommended)' : ''}</option>`).join('')}</select></label><p class="fine" id="st-push-t"></p></div><label class="chk"><input type="checkbox" id="st-coach"> Coach tips</label><label class="set">Auto-continue<select id="st-auto"><option value="normal">On: info steps, and chances to play a card on others\u2019 counts, move on after a moment</option><option value="slow">Slow: more time to read</option><option value="off">Off: tap every step</option></select></label><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed: easy to follow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
+    m.innerHTML = `<div class="mbox stg"><h2>Settings</h2><p class="fine">Game and pushing changes start with your next game.</p><h3 class="stsec">Game</h3><label class="set">Rules<select id="st-game"><option value="combat">Combat Cribbage</option><option value="classic">Classic cribbage (old school)</option></select></label><p class="fine" id="st-game-t"></p><label class="set">Length<select id="st-len"><option value="full">Full game to 121</option><option value="sprint">Sprint to 61</option></select></label><p class="fine" id="st-len-t"></p><div id="st-combat"><h3 class="stsec">Pushing</h3><label class="set">How many pushes<select id="st-push">${Object.keys(PUSH_RULES).map(k => `<option value="${k}">${PUSH_RULES[k].label}${k === 'tokens5' ? ' (recommended)' : ''}</option>`).join('')}</select></label><p class="fine" id="st-push-t"></p><div id="st-pushon"><label class="set"><span>Push size: <b id="st-pct-v"></b></span><input type="range" id="st-pct" min="0" max="100" step="5" style="width:100%;accent-color:#c8962a;margin:6px 0 0;min-height:32px"></label><p class="fine" id="st-pct-t"></p><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points (recommended)</option><option value="ask">Ask every time</option><option value="keep">Always keep</option><option value="max">Always send the most</option></select></label><p class="fine" id="st-split-t"></p></div></div><h3 class="stsec">While you play</h3><label class="set">Auto-continue<select id="st-auto"><option value="normal">On</option><option value="slow">Slow</option><option value="off">Off</option></select></label><p class="fine" id="st-auto-t"></p><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label><p class="fine" id="st-speed-t"></p><label class="chk"><input type="checkbox" id="st-coach"><span>Coach tips<small>Hints about what to do next, as you play.</small></span></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
     m.hidden = false;
-    $('#st-game').value = settings.classic ? 'classic' : 'combat'; const gt = () => { const c = $('#st-game').value === 'classic'; $('#st-game-t').textContent = c ? 'Straight cribbage: no Action Cards and no pushing.' : 'Cribbage plus Action Cards and pushing.'; $('#st-combat').hidden = c; }; gt(); $('#st-game').onchange = gt; $('#st-len').value = settings.sprint ? 'sprint' : 'full'; $('#st-push').value = PUSH_RULES[settings.push] ? settings.push : 'tokens5'; const pt = () => { $('#st-push-t').textContent = PUSH_RULES[$('#st-push').value].text; }; pt(); $('#st-push').onchange = pt; $('#st-split').value = settings.split; $('#st-coach').checked = settings.coachOn; $('#st-speed').value = settings.speed || 'relaxed'; $('#st-auto').value = settings.auto || 'normal';
-    $('#mx').onclick = () => { settings.classic = $('#st-game').value === 'classic'; settings.sprint = $('#st-len').value === 'sprint'; syncClassic(); settings.push = $('#st-push').value; settings.split = $('#st-split').value; settings.coachOn = $('#st-coach').checked; syncCoach(); settings.speed = $('#st-speed').value; settings.auto = $('#st-auto').value; store('settings', settings); m.hidden = true; };
+    $('#st-game').value = settings.classic ? 'classic' : 'combat'; const gt = () => { const c = $('#st-game').value === 'classic'; $('#st-game-t').textContent = c ? 'Straight cribbage: no Action Cards and no pushing.' : 'Cribbage plus Action Cards and pushing.'; $('#st-combat').hidden = c; }; gt(); $('#st-game').onchange = gt; $('#st-len').value = settings.sprint ? 'sprint' : 'full'; const lt = () => { $('#st-len-t').textContent = $('#st-len').value === 'sprint' ? 'First to 61 wins. About half as long.' : 'First to 121 wins.'; }; lt(); $('#st-len').onchange = lt; $('#st-push').value = PUSH_RULES[settings.push] ? settings.push : 'tokens5'; const pt = () => { $('#st-push-t').textContent = PUSH_RULES[$('#st-push').value].text; $('#st-pushon').hidden = $('#st-push').value === 'none'; }; pt(); $('#st-pct').value = settings.pushPct; const pp = () => { const v = +$('#st-pct').value; $('#st-pct-v').textContent = v ? `${v}%` : 'Off'; $('#st-pct-t').textContent = v ? `Score 10, send up to ${Math.ceil(10 * v / 100 - 1e-9)}. Score 4, send up to ${Math.ceil(4 * v / 100 - 1e-9)}.${v === 100 ? ' (Standard)' : ''}` : 'At 0%, nobody can push; you keep every point.'; }; pp(); $('#st-pct').oninput = pp; $('#st-push').onchange = pt; $('#st-split').value = settings.split; const SPLIT_T = { big: 'You choose on scores of 5 or more; smaller scores are kept.', ask: 'You choose keep or push on every score.', keep: 'You never push from a score; Action Cards still work.', max: 'Every score sends the most it can at the leader.' }; const stt = () => { $('#st-split-t').textContent = SPLIT_T[$('#st-split').value]; }; stt(); $('#st-split').onchange = stt; $('#st-coach').checked = settings.coachOn; $('#st-speed').value = settings.speed || 'relaxed'; const SPEED_T = { relaxed: 'Easy to follow each computer move.', normal: 'A steady pace.', fast: 'For players who know the game.' }; const spt = () => { $('#st-speed-t').textContent = SPEED_T[$('#st-speed').value]; }; spt(); $('#st-speed').onchange = spt; $('#st-auto').value = settings.auto || 'normal'; const AUTO_T = { normal: 'Info steps, and chances to play a card on others’ counts, move on after a moment.', slow: 'Same, with more time to read.', off: 'Nothing moves on until you tap.' }; const at = () => { $('#st-auto-t').textContent = AUTO_T[$('#st-auto').value]; }; at(); $('#st-auto').onchange = at;
+    $('#mx').onclick = () => { settings.classic = $('#st-game').value === 'classic'; settings.sprint = $('#st-len').value === 'sprint'; syncClassic(); settings.push = $('#st-push').value; settings.pushPct = +$('#st-pct').value; settings.split = $('#st-split').value; settings.coachOn = $('#st-coach').checked; syncCoach(); settings.speed = $('#st-speed').value; settings.auto = $('#st-auto').value; store('settings', settings); m.hidden = true; };
   }
 
   // Online: friends sit in the 'cpu' and 'shark' seats, under their own names.
@@ -2382,7 +2392,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const friendList = names => { const v = Object.values(names); return v.length > 1 ? v.slice(0, -1).join(', ') + ' and ' + v[v.length - 1] : v[0] || 'your friend'; };
   function onlineGame(room, seat, extra) {
     const n = room.n || 2;
-    return Object.assign({ seat, n, seed: room.seed, rules: room.rules, classic: !!room.classic, sprint: !!room.sprint, names: namesFor(room, seat), code: room.code }, extra);
+    return Object.assign({ seat, n, seed: room.seed, rules: room.rules, classic: !!room.classic, sprint: !!room.sprint, pushPct: room.pushPct, names: namesFor(room, seat), code: room.code }, extra);
   }
   async function startGame(trial, n, online, foe) {
     $('#start').hidden = true; $('#game').hidden = false; $('#modal').hidden = true; $('#win').hidden = true; $('#explainer').hidden = true;
@@ -2400,8 +2410,9 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     lastN = G.n;
     G.pushKey = G.classic ? 'none' : online && PUSH_RULES[online.rules] ? online.rules : PUSH_RULES[settings.push] ? settings.push : 'tokens5';
     const pr = PUSH_RULES[G.pushKey];
+    G.pushPct = online ? (typeof online.pushPct === 'number' ? online.pushPct : 50) : settings.pushPct;
     if (online) store('online', { code: online.code, seat: online.seat, them: friendList(online.names), t: Date.now() });
-    if (!(online && online.resume)) track('game-start', { mode: MODE(), push: G.classic ? 'classic' : G.pushKey, length: G.target === 61 ? 'sprint' : 'full' });
+    if (!(online && online.resume)) track('game-start', { mode: MODE(), push: G.classic ? 'classic' : G.pushKey, size: G.pushPct, length: G.target === 61 ? 'sprint' : 'full' });
     G.rules = Object.assign({}, pr.rules); if (G.rules.push === 'tokens') G.tokens = Object.fromEntries(G.players.map(p => [p, G.rules.n]));
     game = makeGame(G, ui); logLines = []; seen = {}; ui.log(trial ? 'Demo hand: you deal first' : `New ${online ? 'online game vs ' + NAME.cpu : 'game'}${G.n === 3 ? ' (3-player cutthroat)' : ''}: ${G.dealer === 'you' ? 'you deal' : NAME[G.dealer] + ' deals'} first`); ui.log(G.classic ? 'Classic cribbage: no Action Cards, no pushing' : `Pushing rule: ${pr.label}`);
     settings.split = (store('settings') || {}).split || 'big';
@@ -2491,7 +2502,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   // What's attached to feedback so Pete can see where the player was (shown to the player before sending)
   function feedbackContext() {
     const c = { page: location.host || 'claude.ai', when: new Date().toISOString(), device: navigator.userAgent, screen: innerWidth + 'x' + innerHeight,
-      settings: { pushing: settings.push, game: settings.classic ? 'classic' : 'combat', whenYouScore: settings.split, pace: settings.speed, autoContinue: settings.auto, coach: !!settings.coachOn } };
+      settings: { pushing: settings.push, pushPct: settings.pushPct, game: settings.classic ? 'classic' : 'combat', whenYouScore: settings.split, pace: settings.speed, autoContinue: settings.auto, coach: !!settings.coachOn } };
     if (G) Object.assign(c, { mode: MODE(), hand: G.handNo, phase: G.phase, pushRule: G.pushKey,
       scores: Object.fromEntries(G.players.map(p => [p === 'you' ? 'you' : NAME[p], G.scores[p]])),
       yourActionCards: G.action.you.map(a => ACTION[a.key].name), recentLog: logLines.slice(0, 20).map(l => l.t) });
@@ -2599,9 +2610,9 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     busy(true); onMsg('Setting up a game\u2026');
     try {
       const pushKey = PUSH_RULES[settings.push] ? settings.push : 'tokens5';
-      const room = await NET.create(name, pushKey, !!settings.classic, onN, !!settings.sprint);
+      const room = await NET.create(name, pushKey, !!settings.classic, onN, !!settings.sprint, settings.pushPct);
       onMsg(''); track('online-host', { players: onN });
-      lobby({ code: room.code, n: room.n, seed: room.seed, rules: pushKey, classic: !!settings.classic, sprint: !!settings.sprint, players: { s0: { name } } }, 0, true);
+      lobby({ code: room.code, n: room.n, seed: room.seed, rules: pushKey, classic: !!settings.classic, sprint: !!settings.sprint, pushPct: settings.pushPct, players: { s0: { name } } }, 0, true);
     } catch (e) { busy(false); onMsg(e.message || 'Could not reach the game server. Check your connection.', true); }
   };
   $('#go-join').onclick = async () => {
