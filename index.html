@@ -605,6 +605,16 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 @keyframes livep{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .trlive{margin-left:8px;color:#7fe0a3;font-weight:700;text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;gap:6px}
 .livebar{margin:0;font-size:14px;display:flex;gap:8px;align-items:flex-start;line-height:1.35}
+/* Use / Hold (Dec 15): a row per card you could play, each with its own Use button; Hold moves on */
+.urow{display:flex;align-items:center;gap:10px;padding:7px 7px 7px 12px;border:1.5px solid #e2dacb;border-left:6px solid var(--t);border-radius:12px;background:#fff;min-height:56px;flex:none}
+.urow .tx{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.urow .tx i{font:800 10px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--t);font-style:normal}
+.urow .tx b{font:700 16px var(--nar)}.urow .tx small{font-size:13px;color:#4a453d;line-height:1.3;display:block}
+.urow .b.use{min-height:42px;padding:0 20px;border-radius:12px;flex:none}
+.hu{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
+.b small{font-weight:500;opacity:.85;font-size:13px}
+.b.stk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px}.b.stk small{display:block}
+.linkb{background:none;border:0;color:#5d574d;text-decoration:underline;font-size:13.5px;padding:8px;align-self:center;min-height:40px;cursor:pointer}
 .livebar .adot{margin-top:4px}
 .cstat{margin:0;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
 .cstat.on{color:#2f7d4f}.cstat.off{color:#9a3a2a}
@@ -1115,8 +1125,9 @@ function makeGame(G, ui) {
     let tgt = null;
     if (human(p)) {
       const uses = costs ? ' · uses a push' : '';
-      tgt = await decide(p, 'boost', () => ui.choose({ title: ACTION[card.key].name, text: !canHit ? 'You’re out of pushes, so it can only peg for you.' : costs ? `Use it on yourself, or on an opponent? Using it on an opponent uses one of your pushes (${G.tokens[p]} left).` : 'Use it on yourself, or on an opponent?', card,
-        options: [{ label: `Peg ${n} for me`, value: null, primary: true }].concat(!canHit ? [] : others('you').map(q => ({ label: (G.scores[q] >= n ? `Move ${OBJ[q]} back ${n}` : `Move ${OBJ[q]} back ${n} (only has ${G.scores[q]})`) + uses, value: q }))) }));
+      // Usually already picked when Use was tapped (so Hold could back out); otherwise ask now
+      tgt = await decide(p, 'boost', () => { const pre = ui.takeBoostPick ? ui.takeBoostPick() : undefined; return pre !== undefined ? Promise.resolve(pre) : ui.choose({ title: ACTION[card.key].name, side: costs ? `${G.tokens[p]} push${G.tokens[p] === 1 ? '' : 'es'} left` : '', text: !canHit ? 'You’re out of pushes, so it can only peg for you.' : '',
+        options: [{ label: 'Use on me', sub: `Peg ${n}`, value: null, primary: true }].concat(!canHit ? [] : others('you').map(q => ({ label: `Use on ${NAME[q]}`, sub: `Back ${Math.min(n, G.scores[q])}${G.scores[q] < n ? ` (only has ${G.scores[q]})` : ''}${uses}`, value: q }))) }); });
     } else {
       const lead = byScore(others(p))[0];
       tgt = canHit && G.scores[lead] >= G.scores[p] && G.scores[lead] >= n ? lead : null;
@@ -1400,7 +1411,7 @@ function makeGame(G, ui) {
       const theirs = has(p, 'pickCut'); if (!theirs) continue;
       if (human(p)) {
         const ch = await decide(p, 'cut', async () => {
-          const go = ui.cutWindow ? await ui.cutWindow(theirs) : await ui.choose({ title: 'The cut card is ' + cardLabel(G.starter), text: 'You hold New Cut Card. This is the only moment to play it.', options: [{ label: 'Keep this cut card', value: false }, { label: 'Play New Cut Card', value: true, primary: true }], card: theirs });
+          const go = ui.cutWindow ? await ui.cutWindow(theirs) : await ui.choose({ title: 'The cut card is ' + cardLabel(G.starter), text: 'You hold New Cut Card. This is the only moment to play it.', holdUse: true, options: [{ label: 'Hold', value: false }, { label: 'Use', value: true, primary: true }], card: theirs });
           return go ? ui.pickCard({ title: 'Pick your new cut card', base: G.kept.you, starterPick: true }) : null;
         });
         if (ch) { spend(p, theirs); await played(p, 'pickCut'); G.starter = ch; log(`${NAME[p]} played New Cut Card: the cut card is now ${cardLabel(ch)}`, p); ui.render(); return; }
@@ -1511,7 +1522,7 @@ function makeGame(G, ui) {
       if (res.total === 0 && scorer === owner && !c.cribRadio && !G.usedShow[owner]) {
         const nb = has(owner, 'nineteen');
         if (nb) {
-          const go = !human(owner) ? true : await decide(owner, 'nineteen', () => ui.choose({ title: 'You counted 0', text: 'Play Nineteen Be Gone and peg 19 instead?', options: [{ label: 'Not now', value: false }, { label: 'Peg 19', value: true, primary: true }], card: nb }));
+          const go = !human(owner) ? true : await decide(owner, 'nineteen', () => ui.choose({ title: 'You counted 0', holdUse: true, options: [{ label: 'Hold', value: false }, { label: 'Use', sub: '· peg 19', value: true, primary: true }], card: nb }));
           if (go) { G.usedShow[owner] = true; spend(owner, nb); await played(owner, 'nineteen'); log(`${NAME[owner]} played Nineteen Be Gone`, owner); await award(owner, 19, 'Nineteen Be Gone'); }
         }
       }
@@ -1962,6 +1973,10 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     return '<i></i> One moment\u2026';
   }
   const btn = (label, attrs = '', cls = '') => `<button type="button" class="b ${cls}" ${attrs}>${label}</button>`;
+  // One-line effects for the Use / Hold rows
+  const SHORT_FX = { wild: 'Swap one card for any card you name.', bonus5: 'Add a 5 of any suit.', bonusFace: 'Add a J, Q or K.', flushFix: 'Every card counts as one suit.', capJack: 'Every Jack scores 3.', t29: 'Counts as 29, the best hand in cribbage.', nineteen: 'Peg 19 instead of 0.', pickCut: 'Pick any card you want for the cut.', steal: 'Take their points; they score 0.', prisoner: 'Swap hands with an opponent.', blindCrib: 'Take their crib before it counts.', radioCrib: 'Their crib moves them back instead.', skipDeal: 'You deal the next hand and get its crib.', nuke: 'Swap places with someone ahead of you.', peew: 'Send a runaway leader back to the skunk line.', missile: 'Blocks it.', sticks: 'Turns it back.', twofer: 'Trade it for 2 more Action Cards.' };
+  const shortFx = key => SHORT_FX[key] || (ACTION[key].type === 'Boost' ? `Peg ${ACTION[key].n}, or move an opponent back ${ACTION[key].n}.` : ACTION[key].text);
+  const useRow = (card, fx, attrs) => { const d = ACTION[card.key]; return `<div class="urow" style="--t:${TYPE_COLOR[d.type]}"><span class="tx"><i>${d.type}</i><b>${esc(d.name)}</b><small>${esc(fx)}</small></span>${btn('Use', attrs, 'primary use')}</div>`; };
   const SPEED = { relaxed: 1.4, normal: 1, fast: 0.25 };
   // Auto-continue: info-only steps move on by themselves after a short countdown.
   // Decisions (discard, pegging, pushes, responses, playing an Action Card) always wait for you. The chance to play a card
@@ -2020,17 +2035,30 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     UIS.live = new Set(cards.map(c => c.id)); render();
     return new Promise(res => {
       const done = v => { UIS.live = null; UIS.playAct = null; UIS.stopAuto = null; $('#modal').hidden = true; clearSheet(); render(); res(v); };
-      UIS.playAct = card => done(card);
-      const n = cards.length;
-      sheet(`<div class="sh-h"><h2>${esc(title)}</h2><span>1 per hand</span></div><p class="livebar"><i class="adot on"></i> ${n === 1 ? `${esc(ACTION[cards[0].key].name)} can be played now.` : `${n} of your cards can be played now.`} Tap a card with a green dot to play it.</p>${btn(goLabel, 'id="lw-go"', 'primary')}`, el => {
+      // A Boost asks who gets it first; Hold goes back to the list with the card still yours
+      const use = card => { if (ACTION[card.key].type === 'Boost') boostPick(card, v => { UIS.boostPick = { v }; done(card); }, draw); else done(card); };
+      UIS.playAct = use;
+      const draw = (auto) => sheet(`<div class="sh-h"><h2>${esc(title)}</h2><span>1 per hand</span></div>${cards.map(c => useRow(c, shortFx(c.key), `data-use="${c.id}"`)).join('')}${btn(`Hold <small>· ${esc(goLabel)}</small>`, 'id="lw-go"', 'ghost')}`, el => {
         el.querySelector('#lw-go').onclick = () => done(null);
-        UIS.stopAuto = autoMs ? autoGo(el, el.querySelector('#lw-go'), autoMs) : null;
+        el.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { if (UIS.stopAuto) UIS.stopAuto(); use(cards.find(c => c.id === b.dataset.use)); });
+        UIS.stopAuto = auto && autoMs ? autoGo(el, el.querySelector('#lw-go'), autoMs) : null;
       });
+      draw(true);
+    });
+  }
+  // Who gets a Boost: me, or an opponent (in the per-game push modes that uses a push). Hold backs out.
+  function boostPick(card, pick, back) {
+    const n = ACTION[card.key].n, costs = G.rules.push === 'tokens', canHit = !costs || (G.tokens && G.tokens.you > 0);
+    const opp = G.players.filter(q => q !== 'you');
+    sheet(`<div class="sh-h"><h2>${esc(ACTION[card.key].name)}</h2>${costs ? `<span>${G.tokens.you} push${G.tokens.you === 1 ? '' : 'es'} left</span>` : ''}</div>${canHit ? '' : '<p>You’re out of pushes, so it can only peg for you.</p>'}<div class="col">${btn(`Use on me<small>Peg ${n}</small>`, 'data-b="me"', 'primary stk')}${canHit ? opp.map(q => btn(`Use on ${esc(NAME[q])}<small>Back ${Math.min(n, G.scores[q])}${G.scores[q] < n ? ` (only has ${G.scores[q]})` : ''}${costs ? ' · uses a push' : ''}</small>`, `data-b="${q}"`, 'ghost stk')).join('') : ''}</div><button type="button" class="linkb" id="bp-hold">Hold it for later</button>`, el => {
+      el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => pick(b.dataset.b === 'me' ? null : b.dataset.b));
+      el.querySelector('#bp-hold').onclick = () => back(false);
     });
   }
 
   const ui = {
     render, sleep, coach, settle,
+    takeBoostPick() { const b = UIS.boostPick; UIS.boostPick = null; return b ? b.v : undefined; },
     think(on, p) { thinking = on; thinkingWho = on ? (p || 'cpu') : null; const idle = $('#sheet .idle'); if (idle) idle.innerHTML = idleText(); $('#opp').querySelectorAll('.sc').forEach(e => e.classList.toggle('thinking', on && e.id === 'sc-' + thinkingWho)); },
     log(t, who) { logLines.unshift({ t, who }); const el = $('#log-list'); if (el) el.innerHTML = logLines.map(l => `<li class="${l.who || ''}">${esc(l.t)}</li>`).join(''); const last = $('#ticker'); if (last) { last.innerHTML = `<span>${esc(t)}</span>`; last.className = who || ''; void last.offsetWidth; last.classList.add('flash'); } },
     async split(pts, targets, reason) {
@@ -2058,24 +2086,26 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       });
     },
     choose(o) {
-      return new Promise(res => sheet(`<div class="sh-h"><h2>${esc(o.title)}</h2></div>${o.card ? `<p class="cardline">${actHTML(o.card, 'mini')} ${esc(ACTION[o.card.key].text)}</p>` : ''}<p>${esc(o.text || '')}</p><div class="col">${o.options.map((x, i) => btn(esc(x.label), `data-o="${i}"`, x.primary ? 'primary' : 'ghost')).join('')}</div>`, el => {
+      const lab = x => esc(x.label) + (x.sub ? `<small>${esc(x.sub)}</small>` : '');
+      const opts = o.holdUse ? `<div class="hu">${o.options.map((x, i) => btn(lab(x), `data-o="${i}"`, x.primary ? 'primary' : 'ghost')).join('')}</div>` : `<div class="col">${o.options.map((x, i) => btn(lab(x), `data-o="${i}"`, (x.primary ? 'primary' : 'ghost') + (x.sub ? ' stk' : ''))).join('')}</div>`;
+      return new Promise(res => sheet(`<div class="sh-h"><h2>${esc(o.title)}</h2>${o.side ? `<span>${esc(o.side)}</span>` : ''}</div>${o.card ? (o.holdUse ? `<div class="urow" style="--t:${TYPE_COLOR[ACTION[o.card.key].type]}"><span class="tx"><i>${ACTION[o.card.key].type}</i><b>${esc(ACTION[o.card.key].name)}</b><small>${esc(shortFx(o.card.key))}</small></span></div>` : `<p class="cardline">${actHTML(o.card, 'mini')} ${esc(ACTION[o.card.key].text)}</p>`) : ''}${o.text ? `<p>${esc(o.text)}</p>` : ''}${opts}`, el => {
         el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { clearSheet(); res(o.options[+b.dataset.o].value); });
       }));
     },
     respond(owner, key, opts, desc, reflected) {
       coach('respond');
-      const lbl = o => o.act === 'block' ? 'Block it' : o.act === 'reflect' ? `Turn it back on ${G.n === 2 ? 'him' : OBJ[owner]}` : `Redirect it at ${OBJ[o.cands[0]]}`;
-      return new Promise(res => sheet(`<div class="alert"><span>INCOMING ATTACK</span><h2>${reflected ? `${NAME[owner]} turned your ${esc(ACTION[key].name)} back on you` : `${NAME[owner]} played ${esc(ACTION[key].name)} on you`}</h2></div><p>${esc(desc)}</p><div class="col">${opts.map((o, i) => `<button type="button" class="opt" data-o="${i}">${actHTML(o.card, 'mini')}<span><b>${lbl(o)}</b><small>${esc(ACTION[o.card.key].text)}</small></span></button>`).join('')}${btn('Let it happen', 'data-o="-1"', 'ghost')}</div><p class="fine">An attack never hits the same player twice.</p>`, el => {
+      const lbl = o => o.act === 'block' ? 'Blocks it.' : o.act === 'reflect' ? `Turns it back on ${G.n === 2 ? 'him' : OBJ[owner]}.` : `Sends it at ${OBJ[o.cands[0]]}.`;
+      return new Promise(res => sheet(`<div class="alert"><span>INCOMING ATTACK</span><h2>${reflected ? `${NAME[owner]} turned your ${esc(ACTION[key].name)} back on you` : `${NAME[owner]} played ${esc(ACTION[key].name)} on you`}</h2></div><p>${esc(desc)}</p>${opts.map((o, i) => useRow(o.card, lbl(o), `data-o="${i}"`)).join('')}${btn('Hold <small>· let it happen</small>', 'data-o="-1"', 'ghost')}`, el => {
         el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { clearSheet(); const i = +b.dataset.o; const o = i < 0 ? null : opts[i]; res(o && o.act === 'redirect' ? Object.assign({}, o, { to: o.cands[0] }) : o); });
       }));
     },
     // Before a count: no popup. Cards you can play now get a green dot; tap one to play it, or let the count go ahead.
     showWindow(w, cards) {
       const own = w.what === 'hand' && w.who === 'you';
-      return liveWindow(cards, `Before ${whose(w.who)} ${w.what} is counted`, own ? 'Count my hand' : 'Count it', own ? 0 : 4500);
+      return liveWindow(cards, `Before ${whose(w.who)} ${w.what} is counted`, own ? 'count my hand' : w.what === 'crib' && w.who === 'you' ? 'count my crib' : 'let it count', own ? 0 : 4500);
     },
     cutWindow(card) {
-      return liveWindow([card], `The cut card is ${cardLabel(G.starter)}`, 'Keep this cut card', 4500).then(c => !!c);
+      return liveWindow([card], `The cut card is ${cardLabel(G.starter)}`, `keep the ${cardLabel(G.starter)}`, 4500).then(c => !!c);
     },
     showWindowOld(w, cards) {
       // one choice per kind of card, so duplicates don't stack up and cover the hand
@@ -2200,8 +2230,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       const now = !!(UIS.live && UIS.live.has(card.id) && UIS.playAct);
       if (UIS.stopAuto) UIS.stopAuto();   // looking at a card pauses the countdown
       const when = d.type === 'Defense' ? 'Played when you are attacked. It doesn’t use your one card for the hand.' : card.key === 'pickCut' ? 'Played right after the cut.' : card.key === 'twofer' ? 'Traded in as soon as you get it.' : 'Played while hands are counted. One per hand.';
-      const status = now ? '<p class="cstat on"><i class="adot on"></i> You can play it now.</p>' : `<p class="cstat off"><i class="adot off"></i> ${d.type === 'Defense' ? 'Not now: you’ll be asked if someone attacks you.' : G.usedShow && G.usedShow.you && G.phase === 'count' ? 'Not now: you’ve played your one card this hand.' : 'Not now.'} ${esc(CARD_INFO[card.key] ? 'When: ' + CARD_INFO[card.key].when.split(' · ')[0] + '.' : '')}</p>`;
-      m.innerHTML = `<div class="mbox"><span class="mty" style="color:${TYPE_COLOR[d.type]}">${d.type}</span><h2>${esc(d.name)}</h2><p>${esc(d.text)}</p>${status}<p class="fine">${when}</p>${now ? `<div class="col">${btn('Play it now', 'id="mplay"', 'primary')}<div class="row2">${btn('See all cards', 'id="mall"', 'ghost')}${btn('Not now', 'id="mx"', 'ghost')}</div></div>` : `<div class="row2">${btn('See all cards', 'id="mall"', 'ghost')}${btn('Close', 'id="mx"', 'primary')}</div>`}</div>`;
+      const status = now ? `<p class="cstat on"><i class="adot on"></i> You can use it now.${d.type === 'Defense' ? '' : ' One card per hand.'}</p>` : `<p class="cstat off"><i class="adot off"></i> ${d.type === 'Defense' ? 'Not now: you’ll be asked if someone attacks you.' : G.usedShow && G.usedShow.you && G.phase === 'count' ? 'Not now: you’ve played your one card this hand.' : 'Not now.'} ${esc(CARD_INFO[card.key] ? 'When: ' + CARD_INFO[card.key].when.split(' · ')[0] + '.' : '')}</p>`;
+      m.innerHTML = `<div class="mbox"><span class="mty" style="color:${TYPE_COLOR[d.type]}">${d.type}</span><h2>${esc(d.name)}</h2><p>${esc(d.text)}</p>${status}${now ? '' : `<p class="fine">${when}</p>`}${now ? `<div class="hu">${btn('Hold', 'id="mx"', 'ghost')}${btn('Use', 'id="mplay"', 'primary')}</div>` : btn('Close', 'id="mx"', 'primary')}<button type="button" class="linkb" id="mall">See all cards</button></div>`;
       m.hidden = false; $('#mx').onclick = () => { m.hidden = true; }; $('#mall').onclick = () => { m.hidden = true; showGallery(card.key); };
       if (now) $('#mplay').onclick = () => { m.hidden = true; UIS.playAct(card); };
     }
