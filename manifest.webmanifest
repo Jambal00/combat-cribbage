@@ -1,7 +1,7 @@
 {
   "name": "Combat Cribbage",
   "short_name": "Combat Crib",
-  "description": "Cribbage, with a deck that fights back.",
+  "description": "Cribbage, with Action Cards that spice up the game. Play the computer or friends online.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#14302a",
