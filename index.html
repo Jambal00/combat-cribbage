@@ -2338,7 +2338,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     { title: 'Your game, your rules', dur: 14, caps: [[0, 'Want plain old cribbage? Pick Classic: no Action Cards, no pushing.'], [4, 'Short on time? Play a Sprint to 61.'], [7.2, 'Change how pushing works, from none at all to any score.'], [10.4, 'Play The Colonel, 3-player cutthroat, or friends online.']], html: () =>
       XT('<span class="xlbl">Rules</span>', 20, 20, IN(0), '', 320) + XP('Combat Cribbage', 30, 44, 'xin .4s .2s both, xoff .3s 1.6s forwards', '') + XP('Classic cribbage', 30, 44, POP(1.7), 'green') +
       XT('<span class="xlbl">Length</span>', 20, 90, IN(4), '', 320) + XP('Full game to 121', 30, 114, 'xin .4s 4.1s both, xoff .3s 5.2s forwards') + XP('Sprint to 61', 30, 114, POP(5.3), 'green') +
-      XT('<span class="xlbl">Pushing</span>', 20, 160, IN(7.2), '', 320) + ['5 per game', 'One per hand', 'None'].map((t, i) => XP(t, 30 + i * 108, 184, POP(7.4 + i * 0.5), i === 0 ? '' : 'blue')).join('') +
+      XT('<span class="xlbl">Pushing</span>', 20, 160, IN(7.2), '', 320) + ['3 per game', 'One per hand', 'None'].map((t, i) => XP(t, 30 + i * 108, 184, POP(7.4 + i * 0.5), i === 0 ? '' : 'blue')).join('') +
       XP('vs The Colonel', 18, 240, POP(10.4), 'red') + XP('Cutthroat', 140, 240, POP(10.8), 'red') + XP('Online', 250, 240, POP(11.2), 'red') }
   ];
   let XS = null;
