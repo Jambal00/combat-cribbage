@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cribbage Hand Calculator: Score Any Hand With the Cut</title>
+<meta name="description" content="Free cribbage hand calculator. Pick four cards and the cut to see the score, with every fifteen, pair, run, flush and nobs explained. Works for the crib too.">
+<link rel="canonical" href="https://combatcribbage.com/cribbage-calculator/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#14302a">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Combat Cribbage">
+<meta property="og:title" content="Cribbage Hand Calculator: Score Any Hand With the Cut">
+<meta property="og:description" content="Free cribbage hand calculator. Pick four cards and the cut to see the score, with every fifteen, pair, run, flush and nobs explained. Works for the crib too.">
+<meta property="og:url" content="https://combatcribbage.com/cribbage-calculator/">
+<meta property="og:image" content="https://combatcribbage.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Archivo:wght@400;600;700&display=swap">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cribbage Hand Calculator","url":"https://combatcribbage.com/cribbage-calculator/","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free cribbage hand calculator. Pick four cards and the cut to see the score, with every fifteen, pair, run, flush and nobs explained. Works for the crib too.","publisher":{"@type":"Organization","name":"Combat Cribbage","url":"https://combatcribbage.com/"}}</script>
+<style>
+:root{--felt:#14302a;--felt2:#1f4238;--ink:#f4f1e8;--paper:#f8f4ea;--text:#1d1a16;--mut:#5d574d;--red:#b5301f;--gold:#f2c75c;
+--nar:"Archivo Narrow","Arial Narrow",system-ui,sans-serif;--body:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--text);font:16px/1.55 var(--body)}
+a{color:var(--red)}
+.top{background:var(--felt);color:var(--ink)}
+.top .in{max-width:860px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--gold);text-decoration:none;font:700 15px var(--body);letter-spacing:.14em}
+.brand img{width:34px;height:34px;border-radius:8px}
+.top nav{margin-left:auto;display:flex;gap:16px;align-items:center;font:700 15px var(--nar)}
+.top nav a{color:#d5ddd8;text-decoration:none}.top nav a[aria-current]{color:var(--gold)}
+.play{background:var(--red);color:#fff!important;border-radius:10px;padding:8px 14px}
+.hero{background:radial-gradient(120% 90% at 50% 0%,#2b5a4c 0%,#173a31 60%,#0f241f 100%);color:var(--ink)}
+.hero .in{max-width:860px;margin:0 auto;padding:30px 20px 34px}
+h1{font:700 clamp(32px,6vw,46px)/1.05 var(--nar);margin:0 0 12px}
+.hero p{margin:0;color:#d5ddd8;max-width:640px;font-size:17px}
+.hero .cta{display:inline-block;margin-top:18px;background:var(--red);color:#fff;text-decoration:none;font:700 17px var(--body);padding:12px 22px;border-radius:12px}
+main{max-width:860px;margin:0 auto;padding:10px 20px 40px}
+h2{font:700 30px/1.1 var(--nar);margin:34px 0 6px}
+h3{font:700 22px/1.15 var(--nar);margin:0 0 4px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.jump a{text-decoration:none;color:#fff;background:var(--t);border-radius:999px;padding:6px 14px;font:700 15px var(--nar)}
+.sec-note{color:var(--mut);margin:0 0 14px}
+.card{display:flex;gap:18px;align-items:flex-start;background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.art{flex:none;width:96px;min-height:116px;border-radius:10px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.22);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.art .ty{background:var(--t);color:#fff;font:700 10px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px}
+.art .nm{padding:6px 8px;font:700 15px/1.02 var(--nar)}
+.art img,.art .num{position:absolute;right:7px;bottom:7px;width:40px;height:40px}
+.art .num{width:auto;height:auto;font:700 22px var(--nar);color:#0b45a8}
+.art.leg{box-shadow:0 0 0 3px var(--gold),0 2px 8px rgba(0,0,0,.22)}
+.meta{font:700 14px var(--nar);color:var(--t);letter-spacing:.02em;margin:0 0 6px}
+.card p{margin:0 0 6px}
+.card .when,.card .tip{font-size:15px;color:var(--mut)}
+.card b.lbl{color:var(--text)}
+.box{background:#fff;border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.box ul,main ul,main ol{padding-left:22px;margin:8px 0}
+main li{margin:4px 0}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;margin:10px 0;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #eee5d4;vertical-align:top}
+th{background:#efe8d8;font:700 15px var(--nar)}
+.vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0f241f;margin:14px 0 6px;box-shadow:0 2px 10px rgba(0,0,0,.18)}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.end{background:var(--felt);color:var(--ink);border-radius:16px;padding:24px;text-align:center;margin:36px 0 0}
+.end h2{margin:0 0 8px;color:var(--ink)}
+.end p{margin:0 0 16px;color:#d5ddd8}
+.end a.cta{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font:700 18px var(--body);padding:13px 26px;border-radius:12px}
+footer{max-width:860px;margin:0 auto;padding:0 20px 34px;color:var(--mut);font-size:14px}
+footer a{color:var(--mut)}
+@media (max-width:520px){.top nav a:not(.play){display:none}.card{gap:14px;padding:14px}.art{width:80px;min-height:100px}.art .nm{font-size:13px}.art img{width:32px;height:32px}}
+
+.calc{background:#fff;border:1.5px solid #e2dacb;border-radius:18px;padding:16px;margin:22px 0 8px;box-shadow:0 6px 18px rgba(20,48,42,.08)}
+.slots{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.slot{width:62px;height:86px;border-radius:10px;border:2px dashed #cfc6b4;background:var(--paper);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:6px 8px;font:700 22px/1 var(--nar);cursor:pointer;color:var(--text)}
+.slot.f{border:2px solid #d9cfbd;background:#fffdf7;box-shadow:0 2px 5px rgba(0,0,0,.12)}
+.slot.r{color:#c0301f}.slot .s{font-size:26px;margin-top:4px}
+.slot.on{outline:3px solid var(--gold);outline-offset:2px}
+.slot.cut{margin-left:14px}
+.slotlab{font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.grid{display:grid;grid-template-columns:28px repeat(13,1fr);gap:4px;margin-top:16px}
+.grid .sy{display:flex;align-items:center;justify-content:center;font-size:20px}
+.grid button{min-height:38px;border-radius:8px;border:1.5px solid #e2dacb;background:#fff;font:700 16px var(--nar);color:var(--text);cursor:pointer;padding:0}
+.grid button.r{color:#c0301f}
+.grid button:disabled{opacity:.25;cursor:default}
+.grid button:not(:disabled):hover{border-color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{border:1.5px solid #cfc6b4;background:#fff;border-radius:10px;padding:9px 14px;font:700 15px var(--body);cursor:pointer;color:var(--text)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600}.chk input{width:20px;height:20px;accent-color:var(--red)}
+.res{margin-top:16px;border-top:1px solid #eee4d3;padding-top:14px}
+.total{font:700 44px/1 var(--nar)}.total small{font:600 16px var(--body);color:var(--mut);margin-left:6px}
+.items{list-style:none;padding:0;margin:10px 0 0}
+.items li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #f1eadc}
+.items li b{font-weight:700}.items li span.c{color:var(--mut)}
+.hint{color:var(--mut);font-size:15px;margin:10px 0 0}
+table.sc{border-collapse:collapse;width:100%;margin:10px 0}table.sc th,table.sc td{text-align:left;padding:8px 10px;border-bottom:1px solid #e9e1d1;vertical-align:top}table.sc th{font:700 15px var(--nar);color:var(--mut)}
+@media (max-width:520px){.grid{grid-template-columns:22px repeat(13,1fr);gap:3px}.grid button{min-height:34px;font-size:14px;border-radius:6px}.slot{width:54px;height:76px}.slot.cut{margin-left:8px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a class="brand" href="/"><img src="/apple-touch-icon.png" alt="">COMBAT CRIBBAGE</a><nav><a href="/rules/">Rules</a><a href="/action-cards/">Action Cards</a><a href="/print-and-play/">Print & Play</a><a href="/cribbage-calculator/" aria-current="page">Calculator</a><a class="play" href="/">Play free</a></nav></div></header>
+<section class="hero"><div class="in"><h1>Cribbage hand calculator</h1><p>Pick your four cards and the cut card. See what the hand scores, with every fifteen, pair, run, flush and nobs spelled out. Tick the box to count it as a crib.</p></div></section>
+<main>
+<div class="calc" id="calc">
+  <p class="slotlab">Your hand <span style="float:right">Cut</span></p>
+  <div class="slots" id="slots"></div>
+  <div class="grid" id="grid" aria-label="Choose cards"></div>
+  <div class="row"><label class="chk"><input type="checkbox" id="crib"> Count it as the crib</label><button class="btn" id="rand" type="button">Random hand</button><button class="btn" id="clr" type="button">Clear</button><button class="btn" id="share" type="button">Copy link</button></div>
+  <div class="res" id="res" aria-live="polite"></div>
+</div>
+<p class="hint">Tap a card to fill the next empty spot. Tap a spot to empty it. The link updates as you go, so you can share a hand.</p>
+
+<h2 id="scoring">How a cribbage hand is scored</h2>
+<p>Every hand is counted together with the cut card, so you are scoring five cards.</p>
+<table class="sc"><tr><th>What</th><th>Points</th><th>Notes</th></tr>
+<tr><td>Fifteen</td><td>2 each</td><td>Every different group of cards that adds up to 15. Face cards count 10, aces 1.</td></tr>
+<tr><td>Pair</td><td>2 each</td><td>Three of a kind is 3 pairs (6), four of a kind is 6 pairs (12).</td></tr>
+<tr><td>Run</td><td>1 per card</td><td>Three or more ranks in a row. A double run like 3-4-4-5 counts twice (8 with the pair).</td></tr>
+<tr><td>Flush</td><td>4 or 5</td><td>All four hand cards one suit is 4, plus 1 if the cut matches. A crib only scores a 5-card flush.</td></tr>
+<tr><td>Nobs</td><td>1</td><td>The Jack in your hand that matches the cut card's suit.</td></tr>
+</table>
+
+<h2 id="highest">The best hand, and scores you can't get</h2>
+<p>The highest possible hand is <b>29</b>: three fives and the Jack of the fourth suit, with the matching five cut. Try it: <a href="#h=5C5D5HJS&c=5S">5♣ 5♦ 5♥ J♠, cut 5♠</a>. Next best is 28, four fives with any ten-card cut.</p>
+<p>Some totals can never happen: <b>19, 25, 26 and 27</b>. That's why cribbage players call a hand that scores nothing a “nineteen.”</p>
+
+<h2 id="combat">Make a bad hand better</h2>
+<p>In <a href="/">Combat Cribbage</a>, Upgrade cards change the hand before it's counted. <a href="/action-cards/#wild">Wild Card</a> swaps one card for any card you name, <a href="/action-cards/#bonus5">Bonus Five</a> adds a five, and the one <a href="/action-cards/#t29">29er</a> in the deck makes your hand a 29. Turn <a href="#h=4C5D6HKS&c=3S">4♣ 5♦ 6♥ K♠ with a 3 cut</a> (8 points) into 16 by swapping the King for a 6. Read the <a href="/rules/">rules</a>, or see <a href="/action-cards/">all 54 Action Cards</a>.</p>
+
+<section class="end"><h2>Deal me in.</h2><p>Play the computer or friends online. 1–3 players. Free. No download. No account.</p><a class="cta" href="/">Play Combat Cribbage</a></section>
+</main>
+<footer><a href="/">Play</a> · <a href="/rules/">Rules</a> · <a href="/action-cards/">Action Cards</a> · <a href="/3-player-cutthroat-cribbage/">3-player cutthroat</a> · <a href="/print-and-play/">Print &amp; Play</a> · <a href="/cribbage-calculator/">Hand calculator</a> · <a href="https://www.youtube.com/@combatcribbage">YouTube</a> · <a href="https://boardgamegeek.com/boardgame/485984/combat-cribbage">BoardGameGeek</a> · combatcribbage.com</footer>
+<script>
+const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const SYM = { S: '♠', H: '♥', D: '♦', C: '♣' };
+const val = c => Math.min(c.r, 10);
+// The same scorer the game uses
+function scoreCards(hand, starter, isCrib) {
+  const all = starter ? hand.concat([starter]) : hand.slice();
+  const items = [];
+  const n = all.length;
+  for (let m = 1; m < (1 << n); m++) {
+    let sum = 0; const cs = [];
+    for (let i = 0; i < n; i++) if (m & (1 << i)) { sum += val(all[i]); cs.push(all[i]); }
+    if (sum === 15 && cs.length >= 2) items.push({ kind: 'Fifteen', pts: 2, cards: cs });
+  }
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++)
+    if (all[i].r === all[j].r) items.push({ kind: 'Pair', pts: 2, cards: [all[i], all[j]] });
+  const cnt = {};
+  for (const c of all) cnt[c.r] = (cnt[c.r] || 0) + 1;
+  let r = 1;
+  while (r <= 13) {
+    if (!cnt[r]) { r++; continue; }
+    let e = r; while (cnt[e + 1]) e++;
+    const len = e - r + 1;
+    if (len >= 3) {
+      let mult = 1; for (let k = r; k <= e; k++) mult *= cnt[k];
+      const cs = all.filter(c => c.r >= r && c.r <= e);
+      items.push({ kind: mult > 1 ? `${mult} runs of ${len}` : `Run of ${len}`, pts: len * mult, cards: cs });
+    }
+    r = e + 1;
+  }
+  if (hand.length >= 4 && hand.every(c => c.s === hand[0].s)) {
+    const withStarter = starter && starter.s === hand[0].s;
+    if (!isCrib || withStarter) {
+      const k = hand.length + (withStarter ? 1 : 0);
+      items.push({ kind: `Flush of ${k}`, pts: k, cards: withStarter ? all : hand.slice() });
+    }
+  }
+  if (starter) for (const c of hand) if (c.r === 11 && c.s === starter.s) items.push({ kind: 'His Nobs', pts: 1, cards: [c] });
+  return { total: items.reduce((a, b) => a + b.pts, 0), items };
+}
+const S = ['S','H','D','C'], red = s => s === 'H' || s === 'D';
+let cards = [null, null, null, null, null], active = 0;
+const $ = q => document.querySelector(q);
+const key = c => RANKS[c.r] + c.s, lab = c => RANKS[c.r] + SYM[c.s];
+const used = (r, s) => cards.some(c => c && c.r === r && c.s === s);
+function nextEmpty() { const i = cards.findIndex(c => !c); return i < 0 ? 4 : i; }
+function draw() {
+  $('#slots').innerHTML = cards.map((c, i) => `<button type="button" class="slot ${c ? 'f' : ''} ${c && red(c.s) ? 'r' : ''} ${i === active ? 'on' : ''} ${i === 4 ? 'cut' : ''}" data-i="${i}" aria-label="${i === 4 ? 'Cut card' : 'Hand card ' + (i + 1)}${c ? ': ' + lab(c) : ', empty'}">${c ? RANKS[c.r] + '<span class="s">' + SYM[c.s] + '</span>' : ''}</button>`).join('');
+  $('#grid').innerHTML = S.map(s => `<span class="sy" style="color:${red(s) ? '#c0301f' : 'inherit'}">${SYM[s]}</span>` + RANKS.slice(1).map((R, k) => `<button type="button" class="${red(s) ? 'r' : ''}" data-r="${k + 1}" data-s="${s}" ${used(k + 1, s) ? 'disabled' : ''} aria-label="${R}${SYM[s]}">${R}</button>`).join('')).join('');
+  document.querySelectorAll('.slot').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (cards[i]) cards[i] = null; active = i; draw(); });
+  document.querySelectorAll('.grid button').forEach(b => b.onclick = () => { cards[active] = { r: +b.dataset.r, s: b.dataset.s }; active = nextEmpty(); draw(); });
+  result(); hash();
+}
+function result() {
+  const hand = cards.slice(0, 4).filter(Boolean), cut = cards[4];
+  if (hand.length < 4 || !cut) { $('#res').innerHTML = `<p class="hint" style="margin:0">Pick ${4 - hand.length > 0 ? (4 - hand.length) + ' more hand card' + (4 - hand.length === 1 ? '' : 's') : ''}${4 - hand.length > 0 && !cut ? ' and ' : ''}${!cut ? 'the cut card' : ''} to see the score.</p>`; return; }
+  const crib = $('#crib').checked, r = scoreCards(hand, cut, crib);
+  $('#res').innerHTML = `<div class="total">${r.total}<small>${r.total === 1 ? 'point' : 'points'}${crib ? ' (crib)' : ''}</small></div>` + (r.items.length ? `<ul class="items">${r.items.map(it => `<li><span><b>${it.kind}</b> <span class="c">${it.cards.map(lab).join(' ')}</span></span><b>${it.pts}</b></li>`).join('')}</ul>` : `<p class="hint">No points. Cribbage players call this a “nineteen.”</p>`);
+}
+function hash() { const h = cards.slice(0, 4).map(c => c ? key(c) : '').join(''), c = cards[4]; const v = '#h=' + h + (c ? '&c=' + key(c) : '') + ($('#crib').checked ? '&crib=1' : ''); history.replaceState(null, '', cards.some(Boolean) ? v : location.pathname); }
+function parse(str) { const out = []; const re = /(10|[A2-9JQK])([SHDC])/g; let m; while ((m = re.exec(str))) out.push({ r: RANKS.indexOf(m[1]), s: m[2] }); return out; }
+function load() { const q = new URLSearchParams(location.hash.slice(1)); if (!q.get('h') && !q.get('c')) return false; cards = [null, null, null, null, null]; parse(q.get('h') || '').slice(0, 4).forEach((c, i) => cards[i] = c); const c = parse(q.get('c') || '')[0]; if (c && !cards.some(x => x && x.r === c.r && x.s === c.s)) cards[4] = c; $('#crib').checked = q.get('crib') === '1'; active = nextEmpty(); return true; }
+$('#crib').onchange = () => { result(); hash(); };
+$('#clr').onclick = () => { cards = [null, null, null, null, null]; active = 0; $('#crib').checked = false; draw(); };
+$('#rand').onclick = () => { const d = []; for (const s of S) for (let r = 1; r <= 13; r++) d.push({ r, s }); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } cards = d.slice(0, 5); active = 4; draw(); };
+$('#share').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(location.href).then(() => { $('#share').textContent = 'Link copied'; setTimeout(() => $('#share').textContent = 'Copy link', 1500); }); };
+window.addEventListener('hashchange', () => { if (load()) draw(); });
+if (!load()) { cards = [{ r: 4, s: 'C' }, { r: 5, s: 'D' }, { r: 6, s: 'H' }, { r: 13, s: 'S' }, { r: 3, s: 'S' }]; active = 4; }
+draw();
+</script>
+</body></html>
