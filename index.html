@@ -657,9 +657,247 @@ html,body,*{touch-action:manipulation}
 .hostrow .b,.joinrow .b{min-width:118px}
 .onhint{font-size:13px!important;color:#4a453d!important;margin:0;line-height:1.45}
 .onhint b{color:#1d1a16}
+/* ===== Desktop (1000px and wider). Phones and tablets never see any of this. ===== */
+.desk{display:none!important}
+@media (min-width:1000px){
+.desk{display:revert!important}.desk[hidden],.desk [hidden]{display:none!important}
+.ph{display:none!important}
+.wrap{max-width:none}
+#start>:not(#dk-home){display:none!important}
+#start{display:block;padding:0;overflow-x:hidden;background:#1b4a3c;font-size:17px;line-height:1.5;scroll-behavior:smooth}
+.din{max-width:1280px;margin:0 auto;padding-left:32px;padding-right:32px}
+.dn,.desk h2,.desk h3{font-family:var(--nar);font-weight:700;margin:0}
+#start .desk p,.desk p{margin:0;color:inherit;font-size:inherit}
+/* top nav */
+.dtop{background:#0c1f1a}
+.dtop .din{display:flex;align-items:center;gap:32px;padding-top:14px;padding-bottom:14px}
+.dbrand{display:flex;align-items:center;gap:12px;font:700 16px var(--body);letter-spacing:2px;color:var(--ink);text-decoration:none;white-space:nowrap}.desk.dbrand{display:flex!important}
+.dbrand img{width:40px;height:40px}
+.dtop nav{display:flex;gap:4px;margin-left:auto;font:600 16px var(--body)}
+.dtop nav a{color:var(--ink);text-decoration:none;padding:10px 13px;border-radius:10px;white-space:nowrap}
+.dtop nav a:hover{background:#17352c}.dtop nav a[aria-current]{background:var(--felt2)}
+.dgear{width:44px;height:44px;border-radius:50%;border:1px solid #3d6b5c;background:none;color:var(--ink);display:grid;place-items:center;flex:none}
+.dgear:hover{background:var(--felt2)}
+@media (max-width:1200px){.dtop .din{gap:14px}.dtop nav{font-size:14.5px;gap:0}.dtop nav a{padding:10px 9px}.dbrand{letter-spacing:1px;font-size:14px}}@media (max-width:1080px){.dtop nav{font-size:14px}.dtop nav a{padding:10px 7px}.dbrand{letter-spacing:0;gap:8px}}
+/* first screen */
+.dplay{padding-top:36px;padding-bottom:56px}
+.dhero{display:flex;justify-content:space-between;align-items:center;gap:64px;margin-bottom:28px}
+.dhero h1,#start .dhero h1{font:700 clamp(72px,8vw,116px)/.92 var(--nar);letter-spacing:-2px;margin:0 0 14px}
+#start .dhero p{font-size:20px;max-width:34em;color:var(--ink)}
+.dvid{position:relative;flex:0 1 440px;height:160px;overflow:hidden;border:0;border-radius:22px;background:#0f2a22;color:var(--ink);display:flex;align-items:center;gap:20px;padding:0 0 0 28px;text-align:left}
+.dvid .go{flex:none;width:68px;height:68px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;transition:transform .15s}
+.dvid:hover .go{transform:scale(1.07)}
+.dvid b{display:block;font:700 29px/1.1 var(--nar)}.dvid small{font-size:17px;color:#c9d3cc}
+.dvid .fan{position:absolute;right:-14px;top:36px;display:flex;font:700 34px/1 var(--nar)}
+.dvid .fan i{font-style:normal;width:84px;height:120px;border-radius:10px;background:#fbf8f1;color:var(--red);padding:8px 10px;transform:rotate(-10deg) translateY(8px)}
+.dvid .fan i+i{margin-left:-38px;color:#1d1a16;transform:rotate(6deg);box-shadow:-4px 4px 14px rgba(0,0,0,.3)}
+/* new game */
+.dtabs{display:flex;gap:6px;padding:0 22px}
+.dtabs button{border:0;border-radius:18px 18px 0 0;background:#0f2a22;color:var(--ink);padding:16px 28px;font:700 25px/1.15 var(--nar)}
+.dtabs button:hover{background:#17382e}
+.dtabs button[aria-pressed=true]{background:var(--paper);color:var(--pink)}
+.dpanel{border-radius:24px;overflow:hidden;color:var(--pink)}
+.dbody{color-scheme:light;background:var(--paper);padding:28px 32px 32px}
+.dbody h2{font-size:25px;line-height:1.1;margin-bottom:16px}
+.dpicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dpick{text-align:left;background:#fff;border:4px solid #e0d8c6;border-radius:18px;padding:18px 22px;color:var(--pink);display:flex;flex-direction:column;gap:4px;line-height:1.35}
+.dpick:hover{border-color:#c9bda3}
+.dpick[aria-pressed=true]{border-color:var(--red)}
+.dpick .dots{display:flex;gap:6px;margin-bottom:6px}.dpick .dots i{width:16px;height:16px;border-radius:50%}
+.dpick b{font:700 31px/1.1 var(--nar)}.dpick span{font-size:17px;color:#4a453d}.dpick em{font:700 15px var(--body);margin-top:8px}
+.dfield{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.dfield label{font-weight:700}.dfield small{font-size:15px;line-height:1.4;color:#4a453d}
+.dfield input{font:600 18px var(--body);width:100%;padding:12px 14px;border:2px solid #b9ae97;border-radius:12px;background:#fff;color:var(--pink)}
+.dfield input.code{text-transform:uppercase;letter-spacing:.18em}.dfield input.code::placeholder{text-transform:none;letter-spacing:0}
+.djoin{display:grid;grid-template-columns:380px 1fr;gap:64px;align-items:center}
+.djoin h2{font-size:38px;margin-bottom:10px}#start .djoin .tx p{font-size:19px;color:#4a453d}
+.drules{margin-top:28px;padding-top:26px;border-top:2px solid #d9cfba;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px}
+.drules .c{display:flex;flex-direction:column;gap:12px;transition:opacity .2s}.drules .c.off{opacity:.45}
+.drules h2{margin:0}
+.dopt{text-align:left;background:#fff;border:3px solid #e0d8c6;border-radius:14px;padding:9px 14px;color:var(--pink);line-height:1.3}
+.dopt[aria-pressed=true]{border-color:var(--red)}
+.dopt b{display:block;font:700 21px/1.3 var(--nar)}.dopt span{font-size:15px;color:#4a453d}
+.dseg{display:grid;grid-template-columns:3fr 2.4fr;background:#e8e0d0;border-radius:13px;padding:4px}
+.dseg button{border:0;border-radius:10px;background:none;min-height:44px;font:600 15px var(--body);color:var(--pink)}.dseg button[aria-pressed=true]{background:#fff}
+.dnum{display:flex;align-items:center;gap:18px;font:700 112px/96px var(--nar);height:96px}
+.dwin{height:96px;overflow:hidden}.dwin .roll{transition:transform .4s cubic-bezier(.2,.9,.3,1.15)}
+.dnum .pct{min-width:176px;letter-spacing:-3px;white-space:nowrap}.dnum .pct small{font-size:58px;letter-spacing:0;line-height:0}
+.ddots{display:flex;flex-wrap:wrap;gap:7px;width:138px}.ddots.seven{width:116px}
+.ddots i{width:22px;height:22px;border-radius:50%;border:3px solid #a32817;transition:background .2s}.ddots i.on{background:var(--red)}
+.ddots.seven i{border-color:#8a5f08}.ddots.seven i.on{background:var(--gold)}
+.drules input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--red);cursor:pointer}
+.dchk{display:flex;align-items:center;gap:12px;font-weight:600;min-height:34px;cursor:pointer}.dchk input{width:22px;height:22px;margin:0;accent-color:var(--red)}
+.drules .say{font-weight:500;min-height:51px}
+.dbar{background:var(--gold);padding:20px 24px 20px 32px;display:flex;align-items:center;justify-content:space-between;gap:32px}
+.dbar .who{font:700 28px/1.15 var(--nar)}#start .dbar .wh2{font-size:17px;font-weight:500}
+.dbar .act2{display:flex;align-items:center;gap:12px;flex:none}
+.dbar button{font:700 18px/1.2 var(--body);border-radius:14px;padding:15px 24px;border:2px solid #1d1a16;background:none;color:#1d1a16}
+.dbar button.std{border-color:transparent;font-weight:600;font-size:17px;text-decoration:underline;padding:14px 10px}
+.dbar button.go{background:var(--red);border-color:var(--red);color:#fff;font-size:20px;padding:17px 34px}
+.dbar button.go:hover{background:#9c2718;border-color:#9c2718}
+#start .d-msg{margin-top:14px;font-weight:600;color:var(--ink)}.d-msg:empty{display:none}.d-msg.err{color:#ffc9bf!important}
+#rejoin{color:var(--pink);margin-bottom:24px}#rejoin .row2{max-width:420px}
+/* bands */
+.dband{padding-top:60px;padding-bottom:68px}
+.dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:48px;margin-bottom:32px}
+.dhead h2{font-size:60px;line-height:1;letter-spacing:-1px}
+.dcta{border-radius:14px;padding:14px 24px;font:700 17px var(--body);text-decoration:none;color:#fff;white-space:nowrap}
+.dcards{background:var(--gold);color:var(--pink)}.dcards .dcta{background:#1d1a16}
+.dcg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+.dcard{background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:var(--pink);transition:transform .15s}.dcard:hover{transform:translateY(-5px)}
+.dcard>span{background:var(--t);color:#fff;padding:9px 16px;font:700 14px var(--body);letter-spacing:1.5px;text-transform:uppercase}
+.dcard div{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.dcard b{font:700 25px/1.05 var(--nar)}.dcard small{font-size:15px;line-height:1.4}
+.dcard img{width:92px;height:92px;object-fit:contain;margin:auto 0 0 auto}
+.dinsta{background:var(--paper);color:var(--pink)}.dinsta .dcta{background:var(--red)}
+.dig{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:16px}
+.dig a{display:block;border-radius:14px;overflow:hidden;position:relative;background:#e8e0d0;aspect-ratio:4/5}
+.dig img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s}.dig a:hover img{transform:scale(1.04)}
+.dmore .din{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.dtile{background:var(--paper);color:var(--pink);border-radius:22px;padding:30px 32px;display:flex;flex-direction:column;gap:12px;text-decoration:none}
+.dtile h2{font-size:34px;line-height:1.05;margin-top:10px}#start .dtile p{color:#4a453d}
+.dtile u{margin-top:auto;padding-top:8px;color:#a32817;font-weight:700}
+.dtile .art{display:flex;align-items:center;height:74px;gap:8px;font:700 24px/1.05 var(--nar)}
+.dtile .art i{font-style:normal;width:50px;height:70px;border:1px solid #d5ccb8;border-radius:8px;background:#fff;padding:5px 7px}
+.dtile .art i.r{color:var(--red)}.dtile .art i.t{border-top:18px solid var(--t);padding:0}.dtile .art b{font-size:54px;line-height:1;margin-left:12px}
+.dfoot{background:#0c1f1a}
+.dfoot .din{padding-top:44px;padding-bottom:44px;display:flex;justify-content:space-between;gap:80px}
+.dfoot h2{font-size:24px;margin-bottom:8px}#start .dfoot p{max-width:580px;color:#c9d3cc}
+.dfoot nav{display:grid;grid-template-columns:repeat(3,auto);gap:8px 44px;align-content:start;font-weight:600}
+.dfoot nav a,.dfoot nav button{color:var(--ink);text-decoration:none;background:none;border:0;padding:0;font:600 17px var(--body);text-align:left}.dfoot nav a:hover,.dfoot nav button:hover{text-decoration:underline}
+
+/* ---- the game table ---- */
+#game{--cw:clamp(66px,min(12vh,7.5vw),136px);--bw:0px!important;display:grid;height:100%;grid-template-columns:clamp(236px,21vw,300px) minmax(0,1fr) clamp(270px,23vw,330px);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"hd hd hd" "bd bd bd" "sd tb tr" "sd hn tr" "sd dk tr";column-gap:24px;padding:0}
+#game[hidden]{display:none}
+#game #main{display:contents}
+#game header{grid-area:hd;height:auto;padding:8px 28px;background:#0c1f1a;gap:20px}
+#hdr-title{font-size:22px;line-height:1.2}#hdr-sub{font-size:14px}
+#game header>.ib{order:3}
+#game header #b-quit{font-size:15px}
+.dgl{display:flex!important;gap:2px;order:2}.dgl button{border:0;background:none;color:var(--ink);font:600 15px var(--body);padding:11px 12px;border-radius:10px}.dgl button:hover{background:var(--felt2)}
+#game header .dbrand{font-size:14px;flex:0 0 auto;background:none;border:0}#game header .dbrand img{width:34px;height:34px}
+#menu{right:24px;top:56px}
+#board{grid-area:bd;position:static;width:auto!important;display:block;background:#8a5a34;border-bottom:5px solid #54331a;padding:4px 28px}
+#btrack{position:relative;width:auto;flex:none}
+#board .peg{width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.6)}
+#board .peg.shark{background:#4cc27e}
+#away{grid-column:1/-1}
+#opp{grid-area:sd;align-self:start;overflow:visible!important;display:flex!important;flex-direction:column;gap:12px;height:auto!important;padding:20px 0 0 28px!important}
+#opp .sc,#opp.n3 .sc{display:block;width:100%!important;flex:none;align-self:stretch;position:relative;border:2px solid transparent;border-radius:16px;padding:12px 82px 12px 16px;min-height:88px;overflow:visible}
+#opp.n3 .sc{min-height:80px;padding-top:9px;padding-bottom:9px}
+#opp .sc.dealer{border-color:var(--gold)}
+#opp .sc .l1,#opp.n3 .sc .l1{display:flex;align-items:center;gap:8px}
+#opp .sc .dot,#opp.n3 .sc .dot{display:block;width:13px;height:13px}
+#opp .sc .l1 b,#opp.n3 .sc .l1 b{font:700 22px/1.15 var(--nar)}
+#opp .sc.dealer .crib,#opp.n3 .sc.dealer .crib{display:inline-block;font-size:11px;padding:2px 6px}
+#opp .sc .l1 em,#opp.n3 .sc .l1 em{position:absolute;right:16px;top:50%;margin:0;font-size:56px;transform:translateY(-50%)}
+#opp .sc .sub,#opp.n3 .sc .sub{display:flex;justify-content:flex-start;font-size:14px;gap:8px;min-height:20px;margin-top:2px;color:#c9d3cc}
+#opp .sc .pips i,#opp.n3 .sc .pips i{width:9px;height:13px;border-radius:2px}#opp .sc .pips{gap:3px!important}
+#opp .sc .acn{margin-left:0;font-size:14px}#opp .sc .acn::after{content:" Action Cards";font-weight:500;color:#c9d3cc}#opp .sc .pips~.acn::after{content:""}#opp .sc .acn i{width:10px;height:14px}
+#opp .sc .pd{display:flex;align-items:center;gap:5px;margin-top:2px;font-size:14px}#opp .sc .pd span{font-size:14px!important;letter-spacing:0;text-transform:none;font-weight:400;color:#c9d3cc}
+#opp .sc .pd i{width:12px!important;height:12px!important}
+#game #ticker{display:none!important}
+#dlog{grid-area:sd;margin:calc(var(--oh,220px) + 12px) 0 24px 28px;background:#10271f;border-radius:16px;padding:14px 16px;overflow:auto;min-height:0}
+#dlog h2{font-size:19px;margin-bottom:8px}#dlog ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.35;color:#dfe6e1}
+#dlog li{padding-left:18px;position:relative}#dlog li::before{content:"";position:absolute;left:0;top:6px;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+#dlog li.you::before{background:#e0503c}#dlog li.cpu::before{background:#5b8cf0}#dlog li.shark::before{background:#4cc27e}
+#dlog li:first-child{font-weight:600;color:#fff}
+#table,#table.tall{grid-area:tb;height:auto;min-height:0!important;margin-top:20px;background:#1b4a3c;border-radius:22px;padding:18px 24px;justify-content:center;overflow:auto;gap:14px}
+#table.tall{justify-content:flex-start}
+#game .card{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:12px;padding:7px 11px}
+#game .card .r{font-size:calc(var(--cw)*.32)}#game .card .s{font-size:calc(var(--cw)*.52);margin-top:calc(var(--cw)*.05)}
+#game .card.sm{width:calc(var(--cw)*.86);height:calc(var(--cw)*1.2)}#game .card.sm .r{font-size:calc(var(--cw)*.28)}#game .card.sm .s{font-size:calc(var(--cw)*.44);margin-top:2px}
+.back{width:calc(var(--cw)*.6);height:calc(var(--cw)*.84)}
+.msg{font-size:18px}.msg.turn small.said{font-size:15px}
+.pegarea{grid-template-columns:calc(var(--cw)*.95) minmax(0,1fr) 120px;gap:24px;max-width:900px}
+.pile{min-height:calc(var(--cw)*1.4)}.pile .card{margin-left:calc(var(--cw)*-.42)}
+.count b{font-size:76px}.count small,.starter small{font-size:15px}
+.order{gap:8px;font-size:15px}.order li{padding:7px 12px}#game.three .order{gap:8px}#game.three .order li{font-size:15px;padding:7px 12px}
+.countbox{background:none;padding:4px 0 0;display:grid;grid-template-columns:auto minmax(170px,1fr);gap:10px 30px;align-items:center;max-width:980px}
+#table .countbox .cards{align-items:flex-start;justify-content:flex-start}
+#table .countbox{margin-top:auto;margin-bottom:auto}.cb-h{grid-column:1/-1;font-size:24px}
+.countbox .cards{gap:8px;flex-wrap:nowrap}.countbox .cards .card{flex:0 1 auto;min-width:0}.countbox .starter{margin-left:14px;flex:none}
+.brk .tot{font-size:46px;line-height:1}.brk ul{font-size:16px;gap:3px;margin-top:8px}.brk .note,.countbox .note{font-size:16px}
+#hand{grid-area:hn;height:auto;padding:14px 0 0}
+#hand .hand-h,#tray .tray-h{font:700 19px/1.2 var(--nar);color:var(--ink);margin-bottom:10px}
+#hand .cards{justify-content:center;gap:clamp(6px,.85vw,12px);padding-top:4px}
+#hand .card{width:var(--cw);aspect-ratio:auto}
+.card.tap:hover{transform:translateY(-6px)}.card.sel,.card.sel.tap:hover{transform:translateY(-14px)}
+#dock{grid-area:dk;position:static!important;border-radius:22px!important;margin:16px 0 24px;box-shadow:none;min-height:104px;justify-content:center;max-height:52vh}
+#sheet{max-height:52vh;padding:16px 22px;gap:10px;min-height:0}
+#sheet p{font-size:16px}.sh-h h2{font-size:25px}.sh-h span{font-size:15px}
+#sheet .col:not(.keep){flex-direction:row;flex-wrap:wrap}#sheet .col>.b{flex:1 1 180px}
+#sheet .b{min-height:50px;font-size:17px}#sheet>.b.primary:only-of-type{align-self:flex-end;min-width:240px}
+#sheet .urow{min-height:60px}.urow .tx b{font-size:19px}.urow .tx small{font-size:15px}
+.idle{font-size:17px}
+#sheet .ranks{grid-template-columns:repeat(13,minmax(0,1fr))}
+#coach p{font-size:15px}
+#sheet:has(.split){flex-direction:row;flex-wrap:wrap;align-items:center}#sheet:has(.split)>.sh-h,#sheet:has(.split)>p{flex:1 1 100%}#sheet:has(.split)>.tgts{flex:1 1 200px;margin:0}#sheet:has(.split)>.split{flex:1.4 1 230px;margin:0}#sheet:has(.split)>.row2{flex:2 1 220px}#sheet:has(.split) .b{white-space:nowrap}
+#hand:not(:has(.card:not(.slot))){display:none}#sheet:has(.split)>#sp-go{flex:1 1 130px;min-width:0}
+#tray{grid-area:tr;margin-left:-14px;padding:20px 20px 16px 6px;overflow:auto;height:auto}
+#tray .tray-h{display:flex;justify-content:space-between;align-items:baseline;font-size:21px}
+#tray .trlive{color:#7ceb5f;font:700 15px var(--body)}#tray .trlive .adot{display:none}
+#tray .acts{display:flex;flex-direction:column;flex-wrap:nowrap;gap:12px;padding:5px 8px 10px}#tray .tray-h{padding:0 8px}
+.act.dact{flex-direction:column;width:100%!important;min-height:0!important;border-radius:14px;background:#e9e5da;box-shadow:none;animation:none;filter:none;transition:box-shadow .2s,background .2s}
+.act.dact.dim{background:#b9bfb4}.act.dact.dim .dic{opacity:.55}
+.act.dact.live{background:#fff;box-shadow:0 0 0 5px #7ceb5f,0 0 22px 4px rgba(124,235,95,.45);animation:dpulse .7s ease-out 1}
+.act.dact.live:hover{transform:translateY(-2px)}
+@keyframes dpulse{0%{box-shadow:0 0 0 0 #7ceb5f,0 0 0 0 rgba(124,235,95,.45)}55%{box-shadow:0 0 0 10px #7ceb5f,0 0 40px 12px rgba(124,235,95,.6)}100%{box-shadow:0 0 0 5px #7ceb5f,0 0 22px 4px rgba(124,235,95,.45)}}
+.dnow{display:flex;justify-content:space-between;gap:10px;background:#7ceb5f;color:#10271f;padding:5px 14px;font:700 15px/1.4 var(--body)}
+.drow{display:flex;align-items:center;width:100%}
+.dtx{flex:1;min-width:0;padding:7px 0 9px 14px;display:flex;flex-direction:column;gap:2px;font:400 14px/1.35 var(--body)}
+.dtx i{font:700 12px var(--body);letter-spacing:1px;text-transform:uppercase;color:color-mix(in srgb,var(--t) 82%,#000)}.dact.dim .dtx i{color:#2e2b24}
+.dtx b{font:700 21px/1.1 var(--nar)}.dtx .wh{font-size:13px;font-weight:600;color:#2e2b24}
+.dic{flex:none;width:46px;height:46px;object-fit:contain;margin:0 12px 0 6px}.dic.num{font:700 25px var(--nar);color:#0b45a8;width:auto;height:auto}
+.act.dact.legend{box-shadow:0 0 0 3px #f2c75c}.act.dact.legend.live{box-shadow:0 0 0 5px #7ceb5f,0 0 22px 4px rgba(124,235,95,.45)}.act.dact.legend::after{display:none}
+#modal .mbox{max-width:560px;padding:26px 28px}#modal .mbox h2{font-size:30px}
+#gallery{box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
+.wbox{max-width:680px;padding-top:44px}
+}
+@media (min-width:1000px) and (max-width:1199px){#tray .tray-h{font-size:18px;white-space:nowrap}.countbox{grid-template-columns:minmax(0,1fr);gap:8px}.countbox .starter small,.cb-h{display:none}#game .countbox .card.sm{width:54px;height:76px}#game .countbox .card.sm .r{font-size:19px}#game .countbox .card.sm .s{font-size:28px;margin-top:0}.brk{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:start}.brk .tot{font-size:32px}.brk ul{margin:0;font-size:15px}.brk .note{grid-column:1/-1;margin:0}#opp .sc,#opp.n3 .sc{padding-right:78px}#opp .sc .l1 em,#opp.n3 .sc .l1 em{font-size:44px}.pegarea{gap:14px;grid-template-columns:calc(var(--cw)*.95) minmax(0,1fr) 80px}.order{flex-wrap:wrap}}
+@media (min-width:1000px) and (max-height:760px){
+.cb-h,.countbox .starter small{display:none}#game .countbox .card.sm{width:62px;height:87px}#game .countbox .card.sm .r{font-size:21px}#game .countbox .card.sm .s{font-size:32px;margin-top:0}.brk .tot{font-size:32px}.brk ul{font-size:15px;gap:1px;margin-top:4px}.pile{min-height:0}
+#game header{padding:4px 28px}#opp{padding-top:12px!important;gap:8px}#opp .sc,#opp.n3 .sc{min-height:70px;padding-top:7px;padding-bottom:7px}#opp .sc .l1 em,#opp.n3 .sc .l1 em{font-size:44px}
+#table,#table.tall{margin-top:12px;padding:10px 20px;gap:8px}.count b{font-size:56px}#hand{padding-top:8px}#hand .hand-h{display:none}
+#dock{margin:10px 0 12px;min-height:84px}#sheet{padding:10px 18px}#dlog{margin-bottom:12px;padding:10px 14px}#tray{padding-top:12px;padding-bottom:12px}#tray .acts{gap:11px}.dtx{padding:6px 4px 7px 14px}.dic{width:38px;height:38px}.dact .wh{display:none}
+}
+@media (min-width:1000px) and (prefers-reduced-motion:reduce){.act.dact.live{animation:none}#start{scroll-behavior:auto}.dcard:hover,.dig a:hover img{transform:none}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
 <div class="wrap">
   <section id="start">
+    <div class="desk" id="dk-home">
+      <div class="dtop"><div class="din"><a class="dbrand" href="/"><img src="/favicon.svg" alt="">COMBAT CRIBBAGE</a><nav aria-label="Main"><a href="/" aria-current="page">Play</a><a href="/rules/">How to Play</a><a href="/action-cards/">Action Cards</a><a href="/3-player-cutthroat-cribbage/">3-Player Cutthroat</a><a href="/print-and-play/">Print &amp; Play</a><a href="/cribbage-calculator/">Hand Calculator</a><a href="#instagram">Instagram</a></nav><button type="button" class="dgear" id="d-gear" aria-label="More settings" title="More settings"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></div>
+      <div class="din dplay">
+        <div class="dhero"><div><h1>Deal me in.</h1><p>Cribbage, with Action Cards that spice up the game. Take on Computer personas or play with friends online. 1-3 Players.</p></div>
+          <button type="button" class="dvid" id="d-how" aria-label="Watch how to play, 1 minute 40"><span class="go"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span><b>How to play</b><small>Learn it in 1:40</small></span><span class="fan" aria-hidden="true"><i>5<br>♥&#xFE0E;</i><i>J<br>♠&#xFE0E;</i></span></button></div>
+        <div id="d-rejoin"></div>
+        <div class="dtabs" role="group" aria-label="New game"><button type="button" data-mode="cpu" aria-pressed="true">Play the Computer</button><button type="button" data-mode="host" aria-pressed="false">Play with Friends</button><button type="button" data-mode="join" aria-pressed="false">Join with a code</button></div>
+        <div class="dpanel"><div class="dbody">
+          <div data-for="cpu"><h2>Pick your opponent</h2><div class="dpicks">
+            <button type="button" class="dpick" data-foe="cpu"><span class="dots" aria-hidden="true"><i style="background:#5b8cf0"></i></span><b>“The Colonel”</b><span>an aggressive attacker</span><em>2-Player</em></button>
+            <button type="button" class="dpick" data-foe="shark"><span class="dots" aria-hidden="true"><i style="background:#4cc27e"></i></span><b>“Card Shark”</b><span>waits for the moment</span><em>2-Player</em></button>
+            <button type="button" class="dpick" data-foe="both"><span class="dots" aria-hidden="true"><i style="background:#5b8cf0"></i><i style="background:#4cc27e"></i></span><b>Both of them</b><span>every player for themselves</span><em>3-Player Cutthroat</em></button></div></div>
+          <div data-for="host" hidden><h2>Who’s coming?</h2><div class="dpicks">
+            <button type="button" class="dpick" data-friends="2"><span class="dots" aria-hidden="true"><i style="background:#5b8cf0"></i></span><b>One friend</b><span>head-to-head</span><em>2-Player</em></button>
+            <button type="button" class="dpick" data-friends="3"><span class="dots" aria-hidden="true"><i style="background:#5b8cf0"></i><i style="background:#4cc27e"></i></span><b>Two friends</b><span>every player for themselves</span><em>3-Player Cutthroat</em></button>
+            <div class="dfield"><label for="d-name">Your name</label><input id="d-name" maxlength="14" autocomplete="nickname" placeholder="Your name"><small>You’ll get a 4-character code to send. Your rules apply to everyone.</small></div></div></div>
+          <div data-for="join" hidden><div class="djoin"><div class="dfield"><label for="d-name2">Your name</label><input id="d-name2" maxlength="14" autocomplete="nickname" placeholder="Your name"><label for="d-code">Game code</label><input class="code" id="d-code" maxlength="4" autocomplete="off" spellcheck="false" placeholder="4-character code"></div><div class="tx"><h2>Your friend picked the rules.</h2><p>Everyone at the table plays by the host’s settings, so there’s nothing to choose here. Type the code and sit down.</p></div></div></div>
+          <div class="drules" id="d-rules" hidden>
+            <div class="c"><h2>Rules</h2><button type="button" class="dopt" data-game="combat"><b>Combat Cribbage</b><span>Play Action Cards, push opponents back</span></button><button type="button" class="dopt" data-game="classic"><b>Classic cribbage</b><span>Just cribbage, nothing added</span></button><div class="dseg" role="group" aria-label="Length"><button type="button" data-len="full">Full game to 121</button><button type="button" data-len="sprint">Sprint to 61</button></div></div>
+            <div class="c" id="d-cn"><h2 id="d-l1">How often can you push?</h2><div class="dnum" aria-hidden="true"><div class="dwin"><div class="roll" id="d-roll"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div></div></div><div class="ddots seven" id="d-dots7"></div></div><input type="range" id="d-n" min="1" max="7" step="1" aria-labelledby="d-l1"><label class="dchk"><input type="checkbox" id="d-every">Once every hand instead</label><div class="say" id="d-nt"></div></div>
+            <div class="c" id="d-cp"><h2 id="d-l2">How hard can you push?</h2><div class="dnum" aria-hidden="true"><div class="pct"><span id="d-pv"></span><small>%</small></div><div class="ddots" id="d-dots10"></div></div><input type="range" id="d-pct" min="0" max="100" step="5" aria-labelledby="d-l2"><div class="say" id="d-pt"></div></div>
+          </div></div>
+          <div class="dbar"><div aria-live="polite"><div class="who" id="d-who"></div><p class="wh2" id="d-what"></p></div><div class="act2"><button type="button" class="std" id="d-std" hidden>Back to standard</button><button type="button" id="d-change" aria-expanded="false" aria-controls="d-rules">Change rules</button><button type="button" class="go" id="d-go">Start a game</button></div></div></div>
+        <p class="d-msg" role="status"></p>
+      </div>
+      <section class="dcards"><div class="din dband"><div class="dhead"><h2>54 Action Cards.<br>You get five.</h2><a class="dcta" href="/action-cards/">See all 54 cards</a></div><div class="dcg" id="d-cards"></div></div></section>
+      <section class="dinsta" id="instagram"><div class="din dband"><div class="dhead"><h2>Between games</h2><a class="dcta" href="https://www.instagram.com/combatcribbage/">Follow @combatcribbage</a></div><div class="dig" id="d-insta"></div></div></section>
+      <section class="dmore"><div class="din dband">
+        <a class="dtile" href="/3-player-cutthroat-cribbage/"><span class="art" id="d-art" aria-hidden="true"></span><h2>Three at the table?</h2><p>Cutthroat rules: the deal, the crib, pegging with three and counting order.</p><u>3-player cutthroat rules</u></a>
+        <a class="dtile" href="/print-and-play/"><span class="art" aria-hidden="true"><i class="t" style="--t:#8a5f08"></i><i class="t" style="--t:#8a5f08"></i><i class="t" style="--t:#a32817"></i><i class="t" style="--t:#2f5fb3"></i><i class="t" style="--t:#2f7d4f"></i></span><h2>Got a real board?</h2><p>Print the 54-card Action deck, free, and add it to any deck of cards.</p><u>Print &amp; Play deck</u></a>
+        <a class="dtile" href="/cribbage-calculator/"><span class="art" aria-hidden="true"><i>5<br>♣&#xFE0E;</i><i class="r">5<br>♥&#xFE0E;</i><i>5<br>♠&#xFE0E;</i><i class="r">J<br>♦&#xFE0E;</i><i class="r">5<br>♦&#xFE0E;</i><b>29</b></span><h2>Arguing over a count?</h2><p>Pick four cards and the cut. See every fifteen, pair, run and flush.</p><u>Hand calculator</u></a></div></section>
+      <div class="dfoot"><div class="din"><div><h2>What is Combat Cribbage?</h2><p>Combat Cribbage is a free cribbage variant for 1–3 players. It adds a 54-card Action deck and lets you push points at an opponent to move them back.</p></div><nav aria-label="Footer"><a href="/rules/">Rules</a><a href="/3-player-cutthroat-cribbage/">3-player cutthroat</a><a href="https://www.youtube.com/@combatcribbage">YouTube</a><a href="/action-cards/">Action Cards</a><a href="/cribbage-calculator/">Hand calculator</a><a href="https://boardgamegeek.com/boardgame/485984/combat-cribbage">BoardGameGeek</a><a href="/print-and-play/">Print &amp; Play</a><a href="https://www.instagram.com/combatcribbage/">Instagram</a><button type="button" id="d-fb">Send feedback</button></nav></div></div>
+    </div>
     <div class="topbar"><span class="brand">COMBAT CRIBBAGE</span><nav class="tlinks"><button type="button" class="tl gear" id="go-set" aria-label="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav></div>
     <h1>Deal me in.</h1>
     <p>Cribbage, with Action Cards that spice up the game. Take on Computer personas or play with friends online. 1-3 Players.</p>
@@ -694,7 +932,9 @@ html,body,*{touch-action:manipulation}
     <div id="away" role="status" hidden></div>
     <header>
       <button type="button" class="ib" id="b-quit">Quit</button>
+      <button type="button" class="desk dbrand" id="dg-home" aria-label="Combat Cribbage, back to start"><img src="/favicon.svg" alt="">COMBAT CRIBBAGE</button>
       <div class="t"><div id="hdr-title"></div><div id="hdr-sub"></div></div>
+      <div class="desk dgl"><button type="button" id="dg-rules">How to play</button><button type="button" id="dg-cards">All cards</button><button type="button" id="dg-set">Settings</button></div>
       <button type="button" class="ib" id="b-menu" aria-label="Menu: log, rules, settings" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </header>
     <div id="menu" hidden><button type="button" id="b-fb" class="fbk">Send feedback</button><button type="button" id="b-log">Log: what happened</button><button type="button" id="b-cards">Action Card gallery</button><button type="button" id="b-rules">Rules</button><button type="button" id="b-coach" role="switch" aria-checked="false"><span>Coach tips</span><span class="sw"><i></i></span><span class="st">Off</span></button><button type="button" id="b-set">Settings</button></div>
@@ -704,6 +944,7 @@ html,body,*{touch-action:manipulation}
       <section id="table" aria-live="polite"></section>
       <section id="hand"></section>
       <section id="tray"></section>
+      <section class="desk" id="dlog" aria-label="What happened"><h2>What happened</h2><ul id="dlog-list"></ul></section>
     </div>
     <aside id="board" aria-label="Board"><div class="bscore"><b class="you" id="bs-you">0</b><small>You</small><b class="cpu" id="bs-cpu">0</b><small>Colonel</small></div><div class="btrack" id="btrack"></div></aside>
     <div id="dock"><div id="coach" hidden></div><div id="sheet"></div></div>
@@ -1547,7 +1788,7 @@ function makeGame(G, ui) {
     ui.render();
   }
 
-  return { playHand, playable, award };
+  return { playHand, playable, award, odds: { bestReplace, capJackBonus, bestFlushSuit } };
 }
 
 // A card written like '10D' or 'KS' (the How to play explainer draws its cards with it)
@@ -1771,6 +2012,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   window.addEventListener('pagehide', () => trackQuit('closed'));
   const whose = p => p === 'you' ? 'your' : POSS[p], Whose = p => p === 'you' ? 'Your' : POSS[p];
   const COLOR = { you: '#e0503c', cpu: '#5b8cf0', shark: '#3fae6a' };
+  // Desktop layout: on from 1000px wide (the matching styles are at the end of the style block)
+  const DESK = matchMedia('(min-width:1000px)');
   let G = null, game = null, logLines = [], seen = {}, UIS = { mode: null, sel: [], resolve: null };
 
   const cardHTML = (c, extra = '', attrs = '') => `<div class="card ${isRed(c) ? 'red' : ''} ${extra}" ${attrs}><span class="r">${RANKS[c.r]}</span><span class="s">${SYM[c.s]}</span></div>`;
@@ -1815,7 +2058,24 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     $('#hand').hidden = counting && UIS.mode !== 'wild';
     $('#hand').innerHTML = handHTML();
     const live = UIS.live, nLive = live ? G.action.you.filter(a => live.has(a.id)).length : 0;
-    $('#tray').innerHTML = G.action.you.length ? `<div class="tray-h">Your Action Cards${nLive ? ` <span class="trlive"><i class="adot on"></i>${nLive === 1 ? '1 can' : nLive + ' can'} be played now</span>` : ''}</div><div class="acts">${G.action.you.map(a => actHTML(a, live && live.has(a.id) ? 'live' : 'notnow', `data-info="${a.id}"`)).join('')}</div>` : G.classic ? '' : '<div class="tray-h">No Action Cards left</div>';
+    $('#tray').innerHTML = G.action.you.length ? `<div class="tray-h">Your Action Cards${nLive ? ` <span class="trlive"><i class="adot on"></i>${DESK.matches ? nLive + ' you can play' : (nLive === 1 ? '1 can' : nLive + ' can') + ' be played now'}</span>` : ''}</div><div class="acts">${G.action.you.map(a => DESK.matches ? deskAct(a, !!(live && live.has(a.id))) : actHTML(a, live && live.has(a.id) ? 'live' : 'notnow', `data-info="${a.id}"`)).join('')}</div>` : G.classic ? '' : '<div class="tray-h">No Action Cards left</div>';
+  }
+
+  // Desktop: your Action Cards with their full text. Playable ones get a green edge and, when it can be worked out, what they'd do.
+  function liveGain(a) {
+    const c = G.counting, w = c && c.current, H = game && game.odds; if (!w || !H || !G.starter || !/^(hand|crib)$/.test(w.what)) return '';
+    const own = w.who === 'you', crib = w.what === 'crib', hand = c.hands[crib ? 'crib' : w.who];
+    if (!hand || (crib && !own)) return '';
+    const sc = h => scoreCards(h, G.starter, crib).total, now = sc(hand), k = a.key, pt = n => `${n} point${n === 1 ? '' : 's'}`;
+    if (k === 'steal') return own ? '' : `Take ${pt(now)}`;
+    if (!own) return '';
+    const most = /^(wild|bonus5|bonusFace)$/.test(k);
+    const to = k === 't29' ? 29 : k === 'capJack' ? now + H.capJackBonus(hand) : k === 'flushFix' ? sc(hand.map(x => ({ r: x.r, s: H.bestFlushSuit(hand, crib) }))) : most ? now + H.bestReplace(hand, k, crib).gain : -1;
+    return to < 0 ? '' : to > now ? `${now} becomes ${most ? 'up to ' : ''}${to}` : 'No extra points';
+  }
+  function deskAct(a, on) {
+    const d = ACTION[a.key], inf = CARD_INFO[a.key], g = on ? liveGain(a) : '';
+    return `<button type="button" class="act dact ${on ? 'live' : 'dim'} ${LEGEND[a.key] ? 'legend' : ''}" data-info="${a.id}" style="--t:${TYPE_COLOR[d.type]}">${on ? `<span class="dnow"><span>Play now</span><span>${g}</span></span>` : ''}<span class="drow"><span class="dtx"><i>${d.type}</i><b>${esc(d.name)}</b><span>${esc(d.type === 'Defense' ? d.text : shortFx(a.key))}</span>${on || !inf ? '' : `<span class="wh">${esc(inf.when.split(' · ')[0].replace('Right before', 'Before'))}</span>`}</span>${iconHTML(a.key, 'dic')}</span></button>`;
   }
 
   // Pegging pile: squeeze the cards closer as more are played so the count beside them always shows.
@@ -1896,14 +2156,45 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   }
   // A full game runs 60 holes up and 60 back; a Sprint (to 61) runs 30 up and 30 back.
   function pos(p, s) {
+    if (DESK.matches) {
+      const g = dgeo(), i = G.players.indexOf(p), R = rowLen();
+      if (s <= 0) return { x: g.x0 - g.step * 1.6, y: g.yt[i] };
+      if (s >= 2 * R + 1) return { x: g.x0 - g.step * 1.6, y: g.fy };
+      return s <= R ? { x: g.hx(s), y: g.yt[i] } : { x: g.hx(s), y: g.yb[i] };
+    }
     const g = geo(), Y = layout(), L = Y.L[p], R = rowLen(), W = 2 * R + 1;
     if (s <= 0) return { x: L.out, y: B.h - 14 };
     if (s >= W) return { x: Y.W / 2, y: B.h - 14 };
     if (s <= R) return { x: L.out, y: g.yk(s) };
     return { x: L.inn, y: g.yk(W - s) };
   }
+  // Desktop: one traditional board everyone shares, lying on its side. Out along the top, around the bend, home along the bottom.
+  const PAINT = { you: '#8f2f20', cpu: '#2c4d8f', shark: '#1f6b43' };
+  function dgeo() {
+    const n = G.players.length, R = rowLen(), short = innerHeight <= 760, st = short ? 21 : n === 3 ? 24 : 26, gap = short ? 34 : 42, top = 32;
+    const yt = G.players.map((_, i) => top + i * st), inner = yt[n - 1], yb = G.players.map((_, i) => inner + gap + (n - 1 - i) * st);
+    const x0 = 150, bend = (yb[0] - yt[0]) / 2 + 14, step = (B.w - x0 - bend - 6) / (R - 1 + (R / 5 - 1) * 0.9 + 1);
+    const hx = h => { const k = h <= R ? h - 1 : 2 * R - h; return x0 + k * step + Math.floor(k / 5) * step * 0.9; };
+    return { n, R, yt, yb, x0, step, hx, xb: hx(R) + step, mid: inner + gap / 2, fy: (yb[0] + yb[n - 1]) / 2, H: yb[0] + 32 };
+  }
+  function drawDeskBoard(el) {
+    el.style.width = ''; B.w = el.clientWidth; if (B.w < 300) return;
+    const g = dgeo(), { R, yt, yb, hx } = g, xs = g.x0 - g.step * 1.6, tx = xs - 20, rail = g.step * .9; B.h = g.H; el.style.height = g.H + 'px';
+    const holes = Array.from({ length: 2 * R }, (_, k) => k + 1), sk = R * 1.5, sx = (hx(sk) + hx(sk + 1)) / 2;
+    el.innerHTML = `<svg width="${B.w}" height="${g.H}" viewBox="0 0 ${B.w} ${g.H}" aria-hidden="true" font-family="Archivo,sans-serif" style="display:block">
+      ${G.players.map((p, i) => { const r = (yb[i] - yt[i]) / 2; return `<path d="M${g.x0 - rail} ${yt[i]} H${g.xb} A${r} ${r} 0 0 1 ${g.xb} ${yb[i]} H${g.x0 - rail}" fill="none" stroke="${PAINT[p]}" stroke-width="19" stroke-linecap="round"/>`; }).join('')}
+      <g fill="#24140a">${G.players.map((p, i) => holes.map(h => `<circle cx="${hx(h).toFixed(1)}" cy="${h <= R ? yt[i] : yb[i]}" r="4"/>`).join('') + `<circle cx="${xs}" cy="${yt[i]}" r="4"/>`).join('')}</g>
+      <g fill="#fbe9d3" font-size="13" font-weight="600" text-anchor="middle">${holes.filter(h => h % 10 === 0).map(h => `<text x="${hx(h)}" y="${h <= R ? yt[0] - 16 : yb[0] + 25}">${h}</text>`).join('')}</g>
+      <path d="M${sx} ${yb[g.n - 1] - 13} V${yb[0] + 13}" stroke="#f2c75c" stroke-width="4"/><text x="${sx}" y="${g.mid + 5}" fill="#f2c75c" font-size="14" font-weight="700" text-anchor="middle">Skunk line</text>
+      <circle cx="${xs}" cy="${g.fy}" r="13" fill="#24140a" stroke="#f2c75c" stroke-width="4"/><text x="${tx}" y="${g.fy + 6}" fill="#f2c75c" font-size="18" font-weight="700" text-anchor="end">${2 * R + 1}</text>
+      ${G.players.map((p, i) => `<text x="${tx}" y="${yt[i] + 5}" fill="#fff" font-size="15" font-weight="700" text-anchor="end">${p === 'you' ? 'You' : esc(SHORT[p])}</text>`).join('')}
+    </svg>` + G.players.map(p => `<div class="peg ${p}" id="pf-${p}"></div>`).join('');
+    placePegs();
+  }
   function drawBoard() {
     const el = $('#btrack'); if (!el || !G) return;
+    if (DESK.matches) return drawDeskBoard(el);
+    el.style.height = '';
     const H = el.clientHeight; if (!H) return; B.h = H;
     const g = geo(), Y = layout(), W = Y.W, dots = [], arcs = [], cols = [];
     for (const p of G.players) { const L = Y.L[p]; cols.push(L.out, L.inn); const a = Math.min(L.out, L.inn), b = Math.max(L.out, L.inn);
@@ -1964,7 +2255,9 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     $('#board').setAttribute('aria-label', 'Board: ' + G.players.map(p => `${NAME[p]} ${G.scores[p]}`).join(', '));
     placePegs();
   }
-  const boardObserver = new ResizeObserver(() => drawBoard());
+  const boardObserver = new ResizeObserver(() => { if (!DESK.matches || !G || $('#btrack').clientWidth !== B.w || $('#btrack').clientHeight !== dgeo().H) drawBoard(); });
+
+  new ResizeObserver(() => { $('#game').style.setProperty('--oh', $('#opp').offsetHeight + 'px'); }).observe($('#opp'));
 
   // the bottom sheet: one prompt at a time
   function sheet(html, bind) {
@@ -2035,7 +2328,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     cut: G => G.action.you.some(a => a.key === 'pickCut') ? 'The cut card counts in every hand and the crib. You hold <b>New Cut Card</b>: right now is the only moment it can be played.' : null,
     peg: G => `Take turns playing toward 31. You score for 15s, pairs, runs, a Go and the last card. New in Combat Cribbage: <b>when you score, you can send ${G.pushPct >= 100 ? 'some or all' : 'up to ' + G.pushPct + '%'} of the points at ${G.n === 2 ? NAME[G.players[1]] : 'one opponent'}</b> to move ${G.n === 2 && G.players[1] === 'cpu' ? 'him' : 'them'} back. ` + (G.n === 3 ? 'With three players, play passes to the left and a Go only ends the count once nobody can play. ' : '') + (G.rules.push === 'perHand' ? 'You get one push per hand, so pick your moment.' : G.rules.push === 'tokens' ? `You get ${G.rules.n} pushes for the whole game.` : ''),
     countCpu: G => G.action.you.some(a => a.key === 'steal') ? (G.n === 3 ? 'Hands are counted one at a time, starting left of the dealer. Each one is on the table before it scores.' : `Counting starts with ${POSS[G.players[1]]} hand.`) + (G.n === 3 ? '' : ' It’s on the table, so you can see what it’s worth.') + ' <b>Steal a Hand</b> played now takes its points for you.' : null,
-    countYou: () => 'Now your hand. Upgrades like <b>Wild Card</b> only work right before your own count. Cards with a <b>green dot</b> can be played now: tap one. You get <b>one</b> per hand.',
+    countYou: () => `Now your hand. Upgrades like <b>Wild Card</b> only work right before your own count. Cards with a <b>green ${DESK.matches ? 'border' : 'dot'}</b> can be played now: ${DESK.matches ? 'click' : 'tap'} one. You get <b>one</b> per hand.`,
     crib: G => G.dealer === 'you' ? `Last, your crib. Crib attacks only work on someone else\u2019s crib, so ${G.n === 2 ? 'he' : 'an opponent'} may try one on yours.` : `Last, ${POSS[G.dealer]} crib. Blind Crib Theft or Radioactive Crib would hit it now.`,
     respond: G => 'You’re under attack. A Defense card answers it right away, and it doesn’t use your one card for the hand.'
   };
@@ -2044,12 +2337,13 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   // Resolves with the card played, or null.
   function liveWindow(cards, title, goLabel, autoMs) {
     UIS.live = new Set(cards.map(c => c.id)); render();
+    if (DESK.matches) { const f = $('#tray .dact.live'); if (f) f.scrollIntoView({ block: 'nearest' }); }
     return new Promise(res => {
       const done = v => { UIS.live = null; UIS.playAct = null; UIS.stopAuto = null; $('#modal').hidden = true; clearSheet(); render(); res(v); };
       // A Boost asks who gets it first; Hold goes back to the list with the card still yours
       const use = card => { if (ACTION[card.key].type === 'Boost') boostPick(card, v => { UIS.boostPick = { v }; done(card); }, draw); else done(card); };
       UIS.playAct = use;
-      const draw = (auto) => sheet(`<div class="sh-h"><h2>${esc(title)}</h2><span>1 per hand</span></div>${cards.map(c => useRow(c, shortFx(c.key), `data-use="${c.id}"`)).join('')}${btn(`Hold <small>· ${esc(goLabel)}</small>`, 'id="lw-go"', 'ghost')}`, el => {
+      const draw = (auto) => sheet(`<div class="sh-h"><h2>${esc(title)}</h2><span>1 per hand</span></div>${DESK.matches ? `<p>Play a <b>green card</b> on the right, or hold.</p>` : cards.map(c => useRow(c, shortFx(c.key), `data-use="${c.id}"`)).join('')}${btn(`Hold <small>· ${esc(goLabel)}</small>`, 'id="lw-go"', 'ghost')}`, el => {
         el.querySelector('#lw-go').onclick = () => done(null);
         el.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { if (UIS.stopAuto) UIS.stopAuto(); use(cards.find(c => c.id === b.dataset.use)); });
         UIS.stopAuto = auto && autoMs ? autoGo(el, el.querySelector('#lw-go'), autoMs) : null;
@@ -2071,7 +2365,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     render, sleep, coach, settle,
     takeBoostPick() { const b = UIS.boostPick; UIS.boostPick = null; return b ? b.v : undefined; },
     think(on, p) { thinking = on; thinkingWho = on ? (p || 'cpu') : null; const idle = $('#sheet .idle'); if (idle) idle.innerHTML = idleText(); $('#opp').querySelectorAll('.sc').forEach(e => e.classList.toggle('thinking', on && e.id === 'sc-' + thinkingWho)); },
-    log(t, who) { logLines.unshift({ t, who }); const el = $('#log-list'); if (el) el.innerHTML = logLines.map(l => `<li class="${l.who || ''}">${esc(l.t)}</li>`).join(''); const last = $('#ticker'); if (last) { last.innerHTML = `<span>${esc(t)}</span>`; last.className = who || ''; void last.offsetWidth; last.classList.add('flash'); } },
+    log(t, who) { logLines.unshift({ t, who }); const el = $('#log-list'), dl = $('#dlog-list'); if (el) el.innerHTML = dl.innerHTML = logLines.map(l => `<li class="${l.who || ''}">${esc(l.t)}</li>`).join(''); const last = $('#ticker'); if (last) { last.innerHTML = `<span>${esc(t)}</span>`; last.className = who || ''; void last.offsetWidth; last.classList.add('flash'); } },
     async split(pts, targets, reason) {
       const lead = targets.slice().sort((a, b) => G.scores[b.id] - G.scores[a.id])[0];
       const mode = G.trial ? 'ask' : settings.split;
@@ -2408,21 +2702,24 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     load(0); setPlay(true); XS.raf = requestAnimationFrame(tick);
   }
 
+  // Pushing in plain words, for the size sliders
+  const pushWords = (pct, who = 'your opponent') => { const n = Math.ceil(10 * pct / 100 - 1e-9); return !pct ? 'No pushing. Every point you score is yours.' : n >= 10 ? `If you have 10 points to peg, you could push all 10 at ${who}.` : `If you have 10 points to peg, you could push up to ${n} at ${who} and peg the rest.`; };
+  const pushTimes = n => `Make your opponent peg backward ${n === 0 ? 'once every hand' : n === 1 ? 'once a game' : `up to ${n} times a game`}.`;
   function showSettings() {
     const m = $('#modal');
-    m.innerHTML = `<div class="mbox stg"><h2>Settings</h2><p class="fine">Game and pushing changes start with your next game.</p><h3 class="stsec">Game</h3><label class="set">Rules<select id="st-game"><option value="combat">Combat Cribbage</option><option value="classic">Classic cribbage (old school)</option></select></label><p class="fine" id="st-game-t"></p><label class="set">Length<select id="st-len"><option value="full">Full game to 121</option><option value="sprint">Sprint to 61</option></select></label><p class="fine" id="st-len-t"></p><div id="st-combat"><h3 class="stsec">Pushing</h3><label class="set"><span>Pushes per game: <b id="st-n-v"></b></span><input type="range" id="st-n" min="1" max="7" step="1" style="width:100%;accent-color:#c8962a;margin:6px 0 0;min-height:32px"></label><label class="chk"><input type="checkbox" id="st-every"><span>1 every hand<small>Instead of a set number for the game.</small></span></label><p class="fine" id="st-push-t"></p><div id="st-pushon"><label class="set"><span>Push size: <b id="st-pct-v"></b></span><input type="range" id="st-pct" min="0" max="100" step="5" style="width:100%;accent-color:#c8962a;margin:6px 0 0;min-height:32px"></label><p class="fine" id="st-pct-t"></p><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points (recommended)</option><option value="ask">Ask every time</option><option value="keep">Always keep</option><option value="max">Always send the most</option></select></label><p class="fine" id="st-split-t"></p></div></div><h3 class="stsec">While you play</h3><label class="set">Auto-continue<select id="st-auto"><option value="normal">On</option><option value="slow">Slow</option><option value="off">Off</option></select></label><p class="fine" id="st-auto-t"></p><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label><p class="fine" id="st-speed-t"></p><label class="chk"><input type="checkbox" id="st-coach"><span>Coach tips<small>Hints about what to do next, as you play.</small></span></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
+    m.innerHTML = `<div class="mbox stg"><h2>Settings</h2><p class="fine">Game and pushing changes start with your next game.</p><h3 class="stsec">Game</h3><label class="set">Rules<select id="st-game"><option value="combat">Combat Cribbage</option><option value="classic">Classic cribbage (old school)</option></select></label><p class="fine" id="st-game-t"></p><label class="set">Length<select id="st-len"><option value="full">Full game to 121</option><option value="sprint">Sprint to 61</option></select></label><p class="fine" id="st-len-t"></p><div id="st-combat"><h3 class="stsec">Pushing</h3><label class="set"><span>How often can you push? <b id="st-n-v"></b></span><input type="range" id="st-n" min="1" max="7" step="1" style="width:100%;accent-color:#c8962a;margin:6px 0 0;min-height:32px"></label><label class="chk"><input type="checkbox" id="st-every"><span>Once every hand instead</span></label><p class="fine" id="st-push-t"></p><div id="st-pushon"><label class="set"><span>How hard can you push? <b id="st-pct-v"></b></span><input type="range" id="st-pct" min="0" max="100" step="5" style="width:100%;accent-color:#c8962a;margin:6px 0 0;min-height:32px"></label><p class="fine" id="st-pct-t"></p><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points (recommended)</option><option value="ask">Ask every time</option><option value="keep">Always keep</option><option value="max">Always send the most</option></select></label><p class="fine" id="st-split-t"></p></div></div><h3 class="stsec">While you play</h3><label class="set">Auto-continue<select id="st-auto"><option value="normal">On</option><option value="slow">Slow</option><option value="off">Off</option></select></label><p class="fine" id="st-auto-t"></p><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label><p class="fine" id="st-speed-t"></p><label class="chk"><input type="checkbox" id="st-coach"><span>Coach tips<small>Hints about what to do next, as you play.</small></span></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
     m.hidden = false;
     $('#st-game').value = settings.classic ? 'classic' : 'combat'; const gt = () => { const c = $('#st-game').value === 'classic'; $('#st-game-t').textContent = c ? 'Straight cribbage: no Action Cards and no pushing.' : 'Cribbage plus Action Cards and pushing.'; $('#st-combat').hidden = c; }; gt(); $('#st-game').onchange = gt; $('#st-len').value = settings.sprint ? 'sprint' : 'full'; const lt = () => { $('#st-len-t').textContent = $('#st-len').value === 'sprint' ? 'First to 61 wins. About half as long.' : 'First to 121 wins.'; }; lt(); $('#st-len').onchange = lt; const pk = settings.push, pn = /^tokens\d$/.test(pk) ? +pk.slice(6) : 3; $('#st-n').value = pn; $('#st-every').checked = pk === 'perHand';
     const pushVal = () => $('#st-every').checked ? 'perHand' : 'tokens' + $('#st-n').value;
-    const pt = () => { const ev = $('#st-every').checked; $('#st-n').disabled = ev; $('#st-n').style.opacity = ev ? .35 : 1; $('#st-n-v').textContent = ev ? '1 every hand' : $('#st-n').value + ($('#st-n').value === '3' ? ' (standard)' : ''); $('#st-push-t').textContent = PUSH_RULES[pushVal()].text; }; pt(); $('#st-n').oninput = pt; $('#st-every').onchange = pt; $('#st-pct').value = settings.pushPct; const pp = () => { const v = +$('#st-pct').value; $('#st-pct-v').textContent = v ? `${v}%` : 'Off'; $('#st-pct-t').textContent = v ? `Score 10, send up to ${Math.ceil(10 * v / 100 - 1e-9)}. Score 4, send up to ${Math.ceil(4 * v / 100 - 1e-9)}.${v === 100 ? ' (Standard)' : ''}` : 'At 0%, nobody can push; you keep every point.'; }; pp(); $('#st-pct').oninput = pp; $('#st-split').value = settings.split; const SPLIT_T = { big: 'You choose on scores of 5 or more; smaller scores are kept.', ask: 'You choose keep or push on every score.', keep: 'You never push from a score; Action Cards still work.', max: 'Every score sends the most it can at the leader.' }; const stt = () => { $('#st-split-t').textContent = SPLIT_T[$('#st-split').value]; }; stt(); $('#st-split').onchange = stt; $('#st-coach').checked = settings.coachOn; $('#st-speed').value = settings.speed || 'relaxed'; const SPEED_T = { relaxed: 'Easy to follow each computer move.', normal: 'A steady pace.', fast: 'For players who know the game.' }; const spt = () => { $('#st-speed-t').textContent = SPEED_T[$('#st-speed').value]; }; spt(); $('#st-speed').onchange = spt; $('#st-auto').value = settings.auto || 'normal'; const AUTO_T = { normal: 'Info steps, and chances to play a card on others’ counts, move on after a moment.', slow: 'Same, with more time to read.', off: 'Nothing moves on until you tap.' }; const at = () => { $('#st-auto-t').textContent = AUTO_T[$('#st-auto').value]; }; at(); $('#st-auto').onchange = at;
-    $('#mx').onclick = () => { settings.classic = $('#st-game').value === 'classic'; settings.sprint = $('#st-len').value === 'sprint'; syncClassic(); settings.push = pushVal(); settings.pushPct = +$('#st-pct').value; settings.split = $('#st-split').value; settings.coachOn = $('#st-coach').checked; syncCoach(); settings.speed = $('#st-speed').value; settings.auto = $('#st-auto').value; store('settings', settings); m.hidden = true; };
+    const pt = () => { const ev = $('#st-every').checked; $('#st-n').disabled = ev; $('#st-n').style.opacity = ev ? .35 : 1; $('#st-n-v').textContent = ev ? 'Every hand' : $('#st-n').value + ($('#st-n').value === '3' ? ' (standard)' : ''); $('#st-push-t').textContent = pushTimes(ev ? 0 : +$('#st-n').value); }; pt(); $('#st-n').oninput = pt; $('#st-every').onchange = pt; $('#st-pct').value = settings.pushPct; const pp = () => { const v = +$('#st-pct').value; $('#st-pct-v').textContent = v ? `${v}%` : 'Off'; $('#st-pct-t').textContent = pushWords(v); }; pp(); $('#st-pct').oninput = pp; $('#st-split').value = settings.split; const SPLIT_T = { big: 'You choose on scores of 5 or more; smaller scores are kept.', ask: 'You choose keep or push on every score.', keep: 'You never push from a score; Action Cards still work.', max: 'Every score sends the most it can at the leader.' }; const stt = () => { $('#st-split-t').textContent = SPLIT_T[$('#st-split').value]; }; stt(); $('#st-split').onchange = stt; $('#st-coach').checked = settings.coachOn; $('#st-speed').value = settings.speed || 'relaxed'; const SPEED_T = { relaxed: 'Easy to follow each computer move.', normal: 'A steady pace.', fast: 'For players who know the game.' }; const spt = () => { $('#st-speed-t').textContent = SPEED_T[$('#st-speed').value]; }; spt(); $('#st-speed').onchange = spt; $('#st-auto').value = settings.auto || 'normal'; const AUTO_T = { normal: 'Info steps, and chances to play a card on others’ counts, move on after a moment.', slow: 'Same, with more time to read.', off: 'Nothing moves on until you tap.' }; const at = () => { $('#st-auto-t').textContent = AUTO_T[$('#st-auto').value]; }; at(); $('#st-auto').onchange = at;
+    $('#mx').onclick = () => { settings.classic = $('#st-game').value === 'classic'; settings.sprint = $('#st-len').value === 'sprint'; syncClassic(); settings.push = pushVal(); settings.pushPct = +$('#st-pct').value; settings.split = $('#st-split').value; settings.coachOn = $('#st-coach').checked; syncCoach(); settings.speed = $('#st-speed').value; settings.auto = $('#st-auto').value; store('settings', settings); syncDesk(); m.hidden = true; };
   }
 
   // Online: friends sit in the 'cpu' and 'shark' seats, under their own names.
   const DEF_NAMES = { cpu: ['The Colonel', 'Colonel'], shark: ['Card Shark', 'Shark'] };
   function setNames(names) {
     for (const id of ['cpu', 'shark']) {
-      const nm = names && names[id];
+      const nm = names && names[id] && String(names[id]).replace(/[<>&"]/g, '').trim().slice(0, 14); // names come from other players
       NAME[id] = nm || DEF_NAMES[id][0]; OBJ[id] = NAME[id]; SHORT[id] = nm || DEF_NAMES[id][1]; POSS[id] = NAME[id] + '\u2019s';
     }
   }
@@ -2617,13 +2914,13 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   $('#classic-off').onclick = () => { settings.classic = false; settings.sprint = false; store('settings', settings); syncClassic(); };
 
   // ---- Online lobby ----
-  const onMsg = (t, err) => { const m = $('#on-msg'); m.textContent = t || ''; m.classList.toggle('err', !!err); };
+  const onMsg = (t, err) => { const m = $('#on-msg'); m.textContent = t || ''; m.classList.toggle('err', !!err); const d = $('#dk-home .d-msg'); d.textContent = DESK.matches && t ? t.replace('tap Join', 'click Join the game') : ''; d.classList.toggle('err', !!err); };
   const myName = () => { const v = $('#on-name').value.trim().slice(0, 14); if (v) store('name', v); return v; };
   $('#on-name').value = store('name') || '';
   const roomParam = new URLSearchParams(location.search).get('room');
   if (roomParam) { $('#on-code').value = roomParam.toUpperCase().slice(0, 4); setTimeout(() => $('#online').scrollIntoView({ block: 'center' }), 50); onMsg('Add your name, then tap Join.'); }
-  function needName() { const n = myName(); if (!n) { onMsg('Add your name first, so your friend knows who they\u2019re playing.', true); $('#on-name').focus(); } return n; }
-  function busy(on) { ['#go-host', '#go-join'].forEach(s => { $(s).disabled = on; }); }
+  function needName() { const n = myName(); if (!n) { onMsg('Add your name first, so your friend knows who they\u2019re playing.', true); (DESK.matches ? $(D.mode === 'join' ? '#d-name2' : '#d-name') : $('#on-name')).focus(); } return n; }
+  function busy(on) { ['#go-host', '#go-join', '#d-go'].forEach(s => { $(s).disabled = on; }); }
   // Head-to-head or 3-player cutthroat
   let onN = 2;
   document.querySelectorAll('#on-n button').forEach(b => { b.onclick = () => { onN = +b.dataset.n; document.querySelectorAll('#on-n button').forEach(x => x.classList.toggle('on', x === b)); }; });
@@ -2718,6 +3015,94 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   $('#b-fb').onclick = () => { closeMenu(); showFeedback(); };
   $('#go-fb').onclick = () => showFeedback();
   $('#b-cards').onclick = () => { closeMenu(); showGallery(); };
+
+  // ===== Desktop start screen: one new-game panel. Settings here are the same saved settings the ⋯ menu uses. =====
+  const D = Object.assign({ mode: 'cpu', foe: 'cpu', three: false }, store('desk') || {}, { mode: 'cpu', open: false });
+  const dTimes = k => k === 1 ? 'once' : k + ' times';
+  function syncDesk() {
+    const s = settings, cpu = D.mode === 'cpu', host = D.mode === 'host', join = D.mode === 'join';
+    const every = s.push === 'perHand', n = /^tokens[1-7]$/.test(s.push) ? +s.push.slice(6) : 3, pct = s.pushPct, send = Math.ceil(10 * pct / 100 - 1e-9);
+    const std = !s.classic && !s.sprint && s.push === 'tokens3' && pct === 100;
+    const opp = D.three ? 'an opponent' : 'your opponent', press = (el, on) => el.setAttribute('aria-pressed', String(!!on));
+    const all = q => document.querySelectorAll('#dk-home ' + q);
+    all('[data-mode]').forEach(b => press(b, b.dataset.mode === D.mode));
+    all('[data-for]').forEach(b => { b.hidden = b.dataset.for !== D.mode; });
+    all('[data-foe]').forEach(b => press(b, D.three ? b.dataset.foe === 'both' : b.dataset.foe === D.foe));
+    all('[data-friends]').forEach(b => press(b, (+b.dataset.friends === 3) === D.three));
+    all('[data-game]').forEach(b => press(b, (b.dataset.game === 'classic') === !!s.classic));
+    all('[data-len]').forEach(b => press(b, (b.dataset.len === 'sprint') === !!s.sprint));
+    const shown = D.open && !join;
+    $('#d-rules').hidden = !shown; $('#d-change').hidden = join; $('#d-std').hidden = join || std;
+    $('#d-change').textContent = shown ? 'Hide rules' : 'Change rules'; $('#d-change').setAttribute('aria-expanded', String(shown));
+    $('#d-n').value = n; $('#d-n').disabled = s.classic || every || !pct; $('#d-every').checked = every; $('#d-every').disabled = s.classic || !pct;
+    $('#d-pct').value = pct; $('#d-pct').disabled = !!s.classic;
+    $('#d-roll').style.transform = `translateY(${-96 * ((every ? 1 : n) - 1)}px)`; $('#d-pv').textContent = pct;
+    $('#d-dots7').innerHTML = Array.from({ length: 7 }, (_, i) => `<i class="${i < (every ? 1 : n) ? 'on' : ''}"></i>`).join('');
+    $('#d-dots10').innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < send ? 'on' : ''}"></i>`).join('');
+    $('#d-cn').classList.toggle('off', !!s.classic || !pct); $('#d-cp').classList.toggle('off', !!s.classic);
+    $('#d-nt').textContent = s.classic ? 'Classic cribbage has no pushing.' : !pct ? 'Pushing is off.' : `Make ${opp} peg backward ${every ? 'once every hand' : (n > 1 ? 'up to ' : '') + dTimes(n) + ' a game'}.`;
+    $('#d-pt').textContent = s.classic ? 'Every point you score is yours.' : pushWords(pct, opp);
+    $('#d-pct').setAttribute('aria-valuetext', `${pct}%. ${$('#d-pt').textContent}`);
+    $('#d-who').textContent = join ? 'Joining a friend’s game' : host ? (D.three ? 'You and two friends' : 'You and a friend') : D.three ? 'You vs. “The Colonel” and “Card Shark”' : D.foe === 'shark' ? 'You vs. “Card Shark”' : 'You vs. “The Colonel”';
+    $('#d-what').textContent = join ? 'The host’s rules apply.' : `${std ? 'Standard rules' : 'Your rules'}: ${s.classic ? 'classic cribbage' : 'Combat Cribbage'} to ${s.sprint ? 61 : 121}${s.classic ? '.' : !pct ? ', no pushing.' : `. Push ${opp} back ${every ? 'once every hand' : (n > 1 ? 'up to ' : '') + dTimes(n)}${pct < 100 ? `, with up to ${pct}% of your points` : ''}.`}`;
+    $('#d-go').textContent = join ? 'Join the game' : host ? 'Get a code to share' : 'Start a game';
+  }
+  {
+    const all = q => document.querySelectorAll('#dk-home ' + q);
+    const pick = o => { Object.assign(D, o); store('desk', { foe: D.foe, three: D.three }); syncDesk(); };
+    const rule = o => { Object.assign(settings, o); store('settings', settings); syncClassic(); syncDesk(); };
+    all('[data-mode]').forEach(b => { b.onclick = () => { onMsg(''); pick({ mode: b.dataset.mode }); }; });
+    all('[data-foe]').forEach(b => { b.onclick = () => pick(b.dataset.foe === 'both' ? { three: true } : { foe: b.dataset.foe, three: false }); });
+    all('[data-friends]').forEach(b => { b.onclick = () => pick({ three: b.dataset.friends === '3' }); });
+    all('[data-game]').forEach(b => { b.onclick = () => rule({ classic: b.dataset.game === 'classic' }); });
+    all('[data-len]').forEach(b => { b.onclick = () => rule({ sprint: b.dataset.len === 'sprint' }); });
+    const pushNow = () => rule({ push: $('#d-every').checked ? 'perHand' : 'tokens' + $('#d-n').value });
+    $('#d-n').oninput = pushNow; $('#d-every').onchange = pushNow; $('#d-pct').oninput = () => rule({ pushPct: +$('#d-pct').value });
+    $('#d-change').onclick = () => { D.open = !D.open; syncDesk(); if (D.open) $('#dk-home .dbar').scrollIntoView({ block: 'nearest' }); };
+    $('#d-std').onclick = () => rule({ classic: false, sprint: false, push: 'tokens3', pushPct: 100 });
+    const names = [$('#d-name'), $('#d-name2')]; names.forEach(i => { i.value = $('#on-name').value; i.oninput = () => { names.forEach(x => { if (x !== i) x.value = i.value; }); $('#on-name').value = i.value; }; });
+    $('#d-code').value = $('#on-code').value; $('#d-code').oninput = () => { $('#on-code').value = $('#d-code').value; };
+    $('#d-go').onclick = () => {
+      if (D.mode === 'cpu') return startGame(false, D.three ? 3 : 2, undefined, D.foe);
+      if (D.mode === 'host') { onN = D.three ? 3 : 2; return $('#go-host').onclick(); }
+      $('#go-join').onclick();
+    };
+    [...names, $('#d-code')].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') $('#d-go').click(); }));
+    if (roomParam) D.mode = 'join';
+    $('#d-how').onclick = () => showExplainer('start'); $('#d-gear').onclick = showSettings; $('#d-fb').onclick = () => showFeedback();
+    $('#dg-rules').onclick = () => showExplainer('game'); $('#dg-cards').onclick = () => showGallery(); $('#dg-set').onclick = showSettings; $('#dg-home').onclick = () => $('#b-quit').onclick();
+    $('#d-cards').innerHTML = ['wild', 'bonus5', 't29', 'capJack', 'steal', 'missile'].map(k => { const d = ACTION[k]; return `<a class="dcard" href="/action-cards/#${k}" style="--t:${{ Upgrade: '#8a5f08', Attack: '#a32817', Defense: '#2f5fb3' }[d.type]}"><span>${d.type}</span><div><b>${esc(d.name)}</b><small>${esc(k === 'missile' ? 'When you are attacked, cancel the attack.' : SHORT_FX[k])}</small>${iconHTML(k, '')}</div></a>`; }).join('');
+    $('#d-art').innerHTML = `<svg viewBox="0 0 330 74" width="330" height="74">${[['#e0503c', 11], ['#5b8cf0', 14], ['#4cc27e', 7]].map(([c, at], r) => { const y = 13 + r * 24, x = k => 14 + k * 17 + Math.floor(k / 5) * 8; return `<rect y="${y - 9}" width="318" height="18" rx="9" fill="#6e4527"/><g fill="#24140a">${Array.from({ length: 17 }, (_, k) => `<circle cx="${x(k)}" cy="${y}" r="3.6"/>`).join('')}</g><circle cx="${x(at)}" cy="${y}" r="10" fill="${c}" stroke="#fff" stroke-width="3"/>`; }).join('')}</svg>`;
+  }
+
+  // Instagram: @combatcribbage's newest posts, through a Behold feed. To turn it on, paste the feed's ID below
+  // (behold.so > the feed > JSON). Until then, or if the feed can't be reached, the saved posts in /insta/ show instead.
+  const INSTA_FEED = '';
+  const INSTA_SAVED = [['gas-prices', 'The only war that won’t raise gas prices'], ['strategeric', 'Be strategeric'], ['no-board', 'No board? No problem'], ['one-code', 'Your cribbage buddy is one code away'], ['a-29', 'All I want for Christmas is a 29']];
+  function drawInsta(posts) {
+    const el = $('#d-insta'); el.style.setProperty('--n', Math.min(5, posts.length));
+    el.innerHTML = posts.slice(0, 5).map(p => `<a href="${esc(p.url)}"><img loading="lazy" src="${esc(p.img)}" alt="${esc('Instagram post: ' + p.alt)}"></a>`).join('');
+  }
+  let instaDone = false;
+  async function loadInsta() {
+    if (instaDone || !DESK.matches) return; instaDone = true;
+    drawInsta(INSTA_SAVED.map(([f, alt]) => ({ url: 'https://www.instagram.com/combatcribbage/', img: `/insta/${f}.jpg`, alt })));
+    const id = INSTA_FEED || (location.hostname === 'localhost' && new URLSearchParams(location.search).get('feed')) || '';
+    if (!id) return;
+    try {
+      const r = await fetch('https://feeds.behold.so/' + encodeURIComponent(id)); if (!r.ok) return;
+      const https = u => typeof u === 'string' && /^https:\/\//.test(u) ? u : '';
+      const posts = ((await r.json()).posts || []).map(p => { const z = p.sizes || {}; return { url: https(p.permalink), img: https((z.medium || z.small || z.large || {}).mediaUrl) || https(p.thumbnailUrl) || (p.mediaType === 'VIDEO' ? '' : https(p.mediaUrl)), alt: String(p.altText || p.prunedCaption || 'from @combatcribbage').replace(/\s+/g, ' ').slice(0, 120) }; }).filter(p => p.url && p.img);
+      if (posts.length) drawInsta(posts);
+    } catch (e) { /* keep the saved posts */ }
+  }
+
+  // Crossing between phone and desktop widths: move the rejoin card and redraw
+  function onDesk() {
+    const rj = $('#rejoin'); if (DESK.matches) $('#d-rejoin').appendChild(rj); else $('#classic-note').before(rj);
+    loadInsta(); syncDesk(); if (G && !$('#game').hidden) { drawBoard(); render(); }
+  }
+  DESK.addEventListener('change', onDesk); onDesk();
   $('#go-cards').onclick = () => { track('open-cards'); showGallery(); };
   $('#log-x').onclick = () => { $('#log').hidden = true; };
   $('#b-quit').onclick = () => { if ($('#game').hidden) return; trackQuit('quit-button'); backToStart(); };
