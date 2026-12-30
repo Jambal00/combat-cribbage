@@ -853,9 +853,49 @@ html,body,*{touch-action:manipulation}
 #modal .mbox{max-width:560px;padding:26px 28px}#modal .mbox h2{font-size:30px}
 #gallery{box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
 .wbox{max-width:680px;padding-top:44px}
+
+/* a calmer table: one thing to look at, everything else quiet until it matters */
+#game{grid-template-columns:clamp(200px,20vw,300px) minmax(0,760px) clamp(220px,22vw,320px);justify-content:center;column-gap:clamp(14px,2.4vw,36px);background:#17392f}
+#game .dgl{display:none!important}
+#game header{background:none;padding:10px 32px 6px}
+#board{background:#7a5030;border:0;border-bottom:4px solid #54331a;border-radius:20px;width:min(1180px,100% - 64px)!important;margin:4px auto 0;padding:0 14px}
+#opp{padding:26px 0 0 32px!important;gap:6px}
+#opp .sc,#opp.n3 .sc{background:none;border:0;border-left:4px solid transparent;border-radius:0;padding:6px 72px 6px 14px;min-height:0;max-width:280px;justify-self:end}
+#opp .sc.dealer{border-color:var(--gold)}
+#opp .sc .l1 em,#opp.n3 .sc .l1 em{font-size:48px;right:4px}
+#opp .sc .acn,#opp .sc .sub>span[title="Action Cards"]{display:none}#opp .sc .sub{min-height:0}
+#dlog{background:none;margin:calc(var(--oh,220px) + 22px) 0 0 32px;padding:0 0 0 18px;overflow:hidden;max-width:280px;align-self:start}
+#dlog li{font-size:15px;color:#b9c8c0;padding-left:0}#dlog li::before{display:none}#dlog li:first-child{color:#fff;font-weight:600}#dlog li:nth-child(n+4){display:none}
+#dlog button{margin-top:12px;padding:0;border:0;background:none;color:#b9c8c0;font:500 14px var(--body);text-decoration:underline}#dlog button:hover{color:#fff}
+#table,#table.tall{background:none;padding:0;margin-top:22px}.pickmsg{display:none}
+.order li{background:none!important;border-bottom:3px solid #2e5a4c;border-radius:0!important;color:#b9c8c0;padding:6px 4px!important}.order li.on{border-color:var(--gold);color:#fff}
+#hand .hand-h{display:none}
+#dock{border-radius:18px!important}
+#tray{padding:26px 32px 16px 0;margin-left:-10px}#tray .tray-h{font-size:17px;color:#b9c8c0;padding:0 10px;margin-bottom:6px}
+#tray .acts{gap:8px;max-width:300px;padding:6px 10px 10px}
+.act.dact.dim{flex-direction:row!important;align-items:center;gap:12px;background:none;border:0;border-radius:10px;padding:7px 10px;color:#dfe6e1;text-align:left}
+.act.dact.dim:hover{background:#1f4a3d}
+.act.dact.dim b{font:600 17px/1.2 var(--nar);font-weight:700}
+.act.dact.dim .dic{order:0;width:34px;height:34px;padding:4px;margin:0;opacity:1;background:#e9e5da;border-radius:7px}.act.dact.dim .dic.num{display:grid;place-items:center;font-size:14px;letter-spacing:-.5px}
+.act.dact.legend.dim{box-shadow:none}
+
+#game header{position:relative}#game header .t{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}#game header>.ib:first-child,#game header #b-quit{margin-left:auto}
+#game{--cw:clamp(66px,min(13.4vh,7.9vw),132px)}
+#hand .cards{gap:clamp(6px,.75vw,10px)}
+.pegarea{grid-template-columns:calc(var(--cw)*.95) minmax(0,400px) 100px;justify-content:center;gap:26px}
+.countbox>.msg{display:none}.countbox:has(>.msg) .cards{grid-column:1/-1;justify-content:center}.countbox:has(>.msg) .cb-h{text-align:center}
+#sheet:has(>.sh-h+.b:last-child),#sheet:has(>.sh-h+p+.b:last-child){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 24px;align-items:center;align-content:center}
+#sheet:has(>.sh-h+.b:last-child) .sh-h,#sheet:has(>.sh-h+p+.b:last-child) .sh-h{justify-content:flex-start;gap:14px;align-items:baseline}
+#sheet:has(>.sh-h+p+.b:last-child)>p{grid-column:1;margin:0}
+#sheet:has(>.sh-h+.b:last-child)>.b,#sheet:has(>.sh-h+p+.b:last-child)>.b{grid-column:2;grid-row:1/span 2;min-width:220px;width:auto}
+#dock{min-height:86px}
+#tray .acts:has(.live){gap:18px}#tray .acts .dim+.dim{margin-top:-8px}
+.act.dact.live .dtx i{display:none}
+
+#opp.n3 .sc .sub{min-height:0;margin:0}#sheet:has(.split)>.tgts{flex:1 1 150px}#sheet:has(.split)>.split{flex:1.3 1 190px}#sheet:has(.split)>.row2{flex:1.6 1 190px}#sheet:has(.split)>#sp-go{flex:1 1 105px}#sheet:has(.split) .b{padding-left:10px;padding-right:10px}
 }
-@media (min-width:1000px) and (max-width:1199px){#tray .tray-h{font-size:18px;white-space:nowrap}.countbox{grid-template-columns:minmax(0,1fr);gap:8px}.countbox .starter small,.cb-h{display:none}#game .countbox .card.sm{width:54px;height:76px}#game .countbox .card.sm .r{font-size:19px}#game .countbox .card.sm .s{font-size:28px;margin-top:0}.brk{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:start}.brk .tot{font-size:32px}.brk ul{margin:0;font-size:15px}.brk .note{grid-column:1/-1;margin:0}#opp .sc,#opp.n3 .sc{padding-right:78px}#opp .sc .l1 em,#opp.n3 .sc .l1 em{font-size:44px}.pegarea{gap:14px;grid-template-columns:calc(var(--cw)*.95) minmax(0,1fr) 80px}.order{flex-wrap:wrap}}
-@media (min-width:1000px) and (max-height:760px){
+@media (min-width:1000px) and (max-width:1199px){#opp,#opp.n3{padding-left:14px!important}#opp .sc,#opp.n3 .sc{padding-right:52px}#dlog{margin-left:14px;padding-left:18px}#tray{padding-right:10px}#game .act.dact.dim b{white-space:nowrap}#tray .tray-h{font-size:18px;white-space:nowrap}.countbox{grid-template-columns:minmax(0,1fr);gap:8px}.countbox .starter small,.cb-h{display:none}#game .countbox .card.sm{width:54px;height:76px}#game .countbox .card.sm .r{font-size:19px}#game .countbox .card.sm .s{font-size:28px;margin-top:0}.brk{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:start}.brk .tot{font-size:32px}.brk ul{margin:0;font-size:15px}.brk .note{grid-column:1/-1;margin:0}#opp .sc .l1 em,#opp.n3 .sc .l1 em{font-size:44px}.pegarea{gap:14px;grid-template-columns:calc(var(--cw)*.95) minmax(0,1fr) 80px}.order{flex-wrap:wrap}}
+@media (min-width:1000px) and (max-height:760px){#game{--cw:clamp(60px,min(11vh,7.9vw),100px)}#table,#table.tall{margin-top:12px!important}#opp{padding-top:14px!important}#tray{padding-top:14px!important}#dock{margin:10px 0 12px!important;min-height:74px!important}
 .cb-h,.countbox .starter small{display:none}#game .countbox .card.sm{width:62px;height:87px}#game .countbox .card.sm .r{font-size:21px}#game .countbox .card.sm .s{font-size:32px;margin-top:0}.brk .tot{font-size:32px}.brk ul{font-size:15px;gap:1px;margin-top:4px}.pile{min-height:0}
 #game header{padding:4px 28px}#opp{padding-top:12px!important;gap:8px}#opp .sc,#opp.n3 .sc{min-height:70px;padding-top:7px;padding-bottom:7px}#opp .sc .l1 em,#opp.n3 .sc .l1 em{font-size:44px}
 #table,#table.tall{margin-top:12px;padding:10px 20px;gap:8px}.count b{font-size:56px}#hand{padding-top:8px}#hand .hand-h{display:none}
@@ -944,7 +984,7 @@ html,body,*{touch-action:manipulation}
       <section id="table" aria-live="polite"></section>
       <section id="hand"></section>
       <section id="tray"></section>
-      <section class="desk" id="dlog" aria-label="What happened"><h2>What happened</h2><ul id="dlog-list"></ul></section>
+      <section class="desk" id="dlog" aria-label="What happened"><ul id="dlog-list"></ul><button type="button" id="dlog-all">See the full log</button></section>
     </div>
     <aside id="board" aria-label="Board"><div class="bscore"><b class="you" id="bs-you">0</b><small>You</small><b class="cpu" id="bs-cpu">0</b><small>Colonel</small></div><div class="btrack" id="btrack"></div></aside>
     <div id="dock"><div id="coach" hidden></div><div id="sheet"></div></div>
@@ -2074,8 +2114,9 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     return to < 0 ? '' : to > now ? `${now} becomes ${most ? 'up to ' : ''}${to}` : 'No extra points';
   }
   function deskAct(a, on) {
-    const d = ACTION[a.key], inf = CARD_INFO[a.key], g = on ? liveGain(a) : '';
-    return `<button type="button" class="act dact ${on ? 'live' : 'dim'} ${LEGEND[a.key] ? 'legend' : ''}" data-info="${a.id}" style="--t:${TYPE_COLOR[d.type]}">${on ? `<span class="dnow"><span>Play now</span><span>${g}</span></span>` : ''}<span class="drow"><span class="dtx"><i>${d.type}</i><b>${esc(d.name)}</b><span>${esc(d.type === 'Defense' ? d.text : shortFx(a.key))}</span>${on || !inf ? '' : `<span class="wh">${esc(inf.when.split(' · ')[0].replace('Right before', 'Before'))}</span>`}</span>${iconHTML(a.key, 'dic')}</span></button>`;
+    const d = ACTION[a.key], g = on ? liveGain(a) : '';
+    if (!on) return `<button type="button" class="act dact dim" data-info="${a.id}" style="--t:${TYPE_COLOR[d.type]}" title="${esc(d.type === 'Defense' ? d.text : shortFx(a.key))}">${iconHTML(a.key, 'dic')}<b>${esc(d.name)}</b></button>`;
+    return `<button type="button" class="act dact ${on ? 'live' : 'dim'} ${LEGEND[a.key] ? 'legend' : ''}" data-info="${a.id}" style="--t:${TYPE_COLOR[d.type]}">${on ? `<span class="dnow"><span>Play now</span><span>${g}</span></span>` : ''}<span class="drow"><span class="dtx"><i>${d.type}</i><b>${esc(d.name)}</b><span>${esc(d.type === 'Defense' ? d.text : shortFx(a.key))}</span></span>${iconHTML(a.key, 'dic')}</span></button>`;
   }
 
   // Pegging pile: squeeze the cards closer as more are played so the count beside them always shows.
@@ -2092,14 +2133,14 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   window.addEventListener('resize', () => { if (G && G.phase === 'peg') fitPile(); });
 
   function tableHTML() {
-    if (G.phase === 'discard') return `<div class="msg">Choose ${G.n === 2 ? '2 cards' : '1 card'} for ${whose(G.dealer)} crib</div><div class="crib">${backHTML(G.crib.length || 0)}</div>`;
+    if (G.phase === 'discard') return `<div class="msg pickmsg">Choose ${G.n === 2 ? '2 cards' : '1 card'} for ${whose(G.dealer)} crib</div><div class="crib">${backHTML(G.crib.length || 0)}</div>`;
     const starter = G.starter ? `<div class="starter">${cardHTML(G.starter, 'sm')}<small>Cut card</small></div>` : '';
     if (G.phase === 'cut') return `<div class="center">${starter}</div>`;
     if (G.phase === 'peg') {
       const P = G.peg;
       const by = c => G.players.find(p => P.played[p].includes(c));
       const gone = G.players.filter(p => P.said && P.said[p] && G.hands[p].length).map(p => p === 'you' ? 'You' : SHORT[p]);
-      return `<div class="pegarea">${starter}<div class="pile">${P.pile.map((c, i) => cardHTML(c, 'pl o-' + by(c), `style="--i:${i}"`)).join('') || '<span class="msg">Lead a card</span>'}</div><div class="count"><b>${P.count}</b><small>Count</small></div></div><div class="msg turn">${P.turn === 'you' ? 'Your turn' : `${NAME[P.turn]} is thinking\u2026`}${gone.length ? ` <small class="said">\u00b7 Go: ${gone.join(', ')}</small>` : ''}</div>`;
+      return `<div class="pegarea">${starter}<div class="pile">${P.pile.map((c, i) => cardHTML(c, 'pl o-' + by(c), `style="--i:${i}"`)).join('') || '<span class="msg">Lead a card</span>'}</div><div class="count"><b>${P.count}</b><small>Count</small></div></div>${DESK.matches ? (gone.length ? `<div class="msg turn"><small class="said">Go: ${gone.join(', ')}</small></div>` : '') : `<div class="msg turn">${P.turn === 'you' ? 'Your turn' : `${NAME[P.turn]} is thinking\u2026`}${gone.length ? ` <small class="said">\u00b7 Go: ${gone.join(', ')}</small>` : ''}</div>`}`;
     }
     if (G.phase === 'count' && G.counting) {
       const c = G.counting, v = c.view, w = c.current;
@@ -2169,7 +2210,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     return { x: L.inn, y: g.yk(W - s) };
   }
   // Desktop: one traditional board everyone shares, lying on its side. Out along the top, around the bend, home along the bottom.
-  const PAINT = { you: '#8f2f20', cpu: '#2c4d8f', shark: '#1f6b43' };
+  const PAINT = { you: '#7d3a26', cpu: '#4a4f66', shark: '#4c5e3c' };
   function dgeo() {
     const n = G.players.length, R = rowLen(), short = innerHeight <= 760, st = short ? 21 : n === 3 ? 24 : 26, gap = short ? 34 : 42, top = 32;
     const yt = G.players.map((_, i) => top + i * st), inner = yt[n - 1], yb = G.players.map((_, i) => inner + gap + (n - 1 - i) * st);
@@ -2184,7 +2225,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     el.innerHTML = `<svg width="${B.w}" height="${g.H}" viewBox="0 0 ${B.w} ${g.H}" aria-hidden="true" font-family="Archivo,sans-serif" style="display:block">
       ${G.players.map((p, i) => { const r = (yb[i] - yt[i]) / 2; return `<path d="M${g.x0 - rail} ${yt[i]} H${g.xb} A${r} ${r} 0 0 1 ${g.xb} ${yb[i]} H${g.x0 - rail}" fill="none" stroke="${PAINT[p]}" stroke-width="19" stroke-linecap="round"/>`; }).join('')}
       <g fill="#24140a">${G.players.map((p, i) => holes.map(h => `<circle cx="${hx(h).toFixed(1)}" cy="${h <= R ? yt[i] : yb[i]}" r="4"/>`).join('') + `<circle cx="${xs}" cy="${yt[i]}" r="4"/>`).join('')}</g>
-      <g fill="#fbe9d3" font-size="13" font-weight="600" text-anchor="middle">${holes.filter(h => h % 10 === 0).map(h => `<text x="${hx(h)}" y="${h <= R ? yt[0] - 16 : yb[0] + 25}">${h}</text>`).join('')}</g>
+      <g fill="#fbe9d3" font-size="13" font-weight="600" text-anchor="middle">${holes.filter(h => h % 30 === 0).map(h => `<text x="${hx(h)}" y="${h <= R ? yt[0] - 16 : yb[0] + 25}">${h}</text>`).join('')}</g>
       <path d="M${sx} ${yb[g.n - 1] - 13} V${yb[0] + 13}" stroke="#f2c75c" stroke-width="4"/><text x="${sx}" y="${g.mid + 5}" fill="#f2c75c" font-size="14" font-weight="700" text-anchor="middle">Skunk line</text>
       <circle cx="${xs}" cy="${g.fy}" r="13" fill="#24140a" stroke="#f2c75c" stroke-width="4"/><text x="${tx}" y="${g.fy + 6}" fill="#f2c75c" font-size="18" font-weight="700" text-anchor="end">${2 * R + 1}</text>
       ${G.players.map((p, i) => `<text x="${tx}" y="${yt[i] + 5}" fill="#fff" font-size="15" font-weight="700" text-anchor="end">${p === 'you' ? 'You' : esc(SHORT[p])}</text>`).join('')}
@@ -3070,7 +3111,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     [...names, $('#d-code')].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') $('#d-go').click(); }));
     if (roomParam) D.mode = 'join';
     $('#d-how').onclick = () => showExplainer('start'); $('#d-gear').onclick = showSettings; $('#d-fb').onclick = () => showFeedback();
-    $('#dg-rules').onclick = () => showExplainer('game'); $('#dg-cards').onclick = () => showGallery(); $('#dg-set').onclick = showSettings; $('#dg-home').onclick = () => $('#b-quit').onclick();
+    $('#dg-rules').onclick = () => showExplainer('game'); $('#dg-cards').onclick = () => showGallery(); $('#dg-set').onclick = showSettings; $('#dlog-all').onclick = () => { $('#log').hidden = false; }; $('#dg-home').onclick = () => $('#b-quit').onclick();
     $('#d-cards').innerHTML = ['wild', 'bonus5', 't29', 'capJack', 'steal', 'missile'].map(k => { const d = ACTION[k]; return `<a class="dcard" href="/action-cards/#${k}" style="--t:${{ Upgrade: '#8a5f08', Attack: '#a32817', Defense: '#2f5fb3' }[d.type]}"><span>${d.type}</span><div><b>${esc(d.name)}</b><small>${esc(k === 'missile' ? 'When you are attacked, cancel the attack.' : SHORT_FX[k])}</small>${iconHTML(k, '')}</div></a>`; }).join('');
     $('#d-art').innerHTML = `<svg viewBox="0 0 330 74" width="330" height="74">${[['#e0503c', 11], ['#5b8cf0', 14], ['#4cc27e', 7]].map(([c, at], r) => { const y = 13 + r * 24, x = k => 14 + k * 17 + Math.floor(k / 5) * 8; return `<rect y="${y - 9}" width="318" height="18" rx="9" fill="#6e4527"/><g fill="#24140a">${Array.from({ length: 17 }, (_, k) => `<circle cx="${x(k)}" cy="${y}" r="3.6"/>`).join('')}</g><circle cx="${x(at)}" cy="${y}" r="10" fill="${c}" stroke="#fff" stroke-width="3"/>`; }).join('')}</svg>`;
   }
