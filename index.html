@@ -3087,13 +3087,17 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   async function loadInsta() {
     if (instaDone || !DESK.matches) return; instaDone = true;
     drawInsta(INSTA_SAVED.map(([f, alt]) => ({ url: 'https://www.instagram.com/combatcribbage/', img: `/insta/${f}.jpg`, alt })));
+    // The free feed plan counts views per month, so only ask once someone scrolls near the row, and reuse the answer for 6 hours
     const id = INSTA_FEED || (location.hostname === 'localhost' && new URLSearchParams(location.search).get('feed')) || '';
     if (!id) return;
+    const kept = store('insta');
+    if (kept && kept.id === id && Date.now() - kept.t < 6 * 3600e3 && Array.isArray(kept.posts) && kept.posts.length) return drawInsta(kept.posts);
+    await new Promise(go => { const o = new IntersectionObserver(v => { if (v.some(x => x.isIntersecting)) { o.disconnect(); go(); } }, { root: $('#start'), rootMargin: '300px' }); o.observe($('#d-insta')); });
     try {
       const r = await fetch('https://feeds.behold.so/' + encodeURIComponent(id)); if (!r.ok) return;
       const https = u => typeof u === 'string' && /^https:\/\//.test(u) ? u : '';
       const posts = ((await r.json()).posts || []).map(p => { const z = p.sizes || {}; return { url: https(p.permalink), img: https((z.medium || z.small || z.large || {}).mediaUrl) || https(p.thumbnailUrl) || (p.mediaType === 'VIDEO' ? '' : https(p.mediaUrl)), alt: String(p.altText || p.prunedCaption || 'from @combatcribbage').replace(/\s+/g, ' ').slice(0, 120) }; }).filter(p => p.url && p.img);
-      if (posts.length) drawInsta(posts);
+      if (posts.length) { drawInsta(posts); store('insta', { id, t: Date.now(), posts: posts.slice(0, 5) }); }
     } catch (e) { /* keep the saved posts */ }
   }
 
