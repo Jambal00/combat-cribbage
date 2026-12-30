@@ -893,6 +893,22 @@ html,body,*{touch-action:manipulation}
 .act.dact.live .dtx i{display:none}
 
 #opp.n3 .sc .sub{min-height:0;margin:0}#sheet:has(.split)>.tgts{flex:1 1 150px}#sheet:has(.split)>.split{flex:1.3 1 190px}#sheet:has(.split)>.row2{flex:1.6 1 190px}#sheet:has(.split)>#sp-go{flex:1 1 105px}#sheet:has(.split) .b{padding-left:10px;padding-right:10px}
+
+/* board along the bottom edge, like it's lying in front of you */
+#game{grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"hd hd hd" "sd tb tr" "sd hn tr" "sd dk tr" "bd bd bd"}
+#board{margin:0 auto 14px}
+#opp,#tray{padding-top:20px!important}
+#dock{margin-bottom:16px}
+
+/* one compact table in the middle of the screen, however big the monitor is */
+.wrap:has(#game:not([hidden])){background:#0f2821;justify-content:center}
+#game{--cw:clamp(60px,min(11.6vh,7.4vw),98px);width:100%;max-width:1120px;height:100%;max-height:880px;margin:0 auto;grid-template-columns:clamp(190px,19vw,216px) minmax(0,1fr) clamp(216px,21vw,248px);column-gap:clamp(12px,2vw,28px)}
+#game header{padding-left:26px;padding-right:14px}
+#board{width:calc(100% - 44px)!important}
+#opp,#opp.n3{padding-left:22px!important}#dlog{margin-left:22px}
+#tray{padding-right:16px;margin-left:-8px}#tray .tray-h{white-space:nowrap}
+#opp .sc,#opp.n3 .sc{padding-right:56px}#opp .sc .l1 em,#opp.n3 .sc .l1 em{font-size:42px}#opp .sc .l1 b,#opp.n3 .sc .l1 b{font-size:20px}
+#opp .sc .l1,#opp.n3 .sc .l1{gap:6px}#opp .sc .l1 b,#opp.n3 .sc .l1 b{flex:none}#opp .sc,#opp.n3 .sc{padding-right:40px!important}#opp .sc.dealer .crib,#opp.n3 .sc.dealer .crib{font-size:10px;padding:2px 5px}.tgt small{display:none}.dnow{font-size:14px;white-space:nowrap}.pegarea{grid-template-columns:calc(var(--cw)*.95) minmax(0,300px) 84px;gap:22px}.count b{font-size:64px}
 }
 @media (min-width:1000px) and (max-width:1199px){#opp,#opp.n3{padding-left:14px!important}#opp .sc,#opp.n3 .sc{padding-right:52px}#dlog{margin-left:14px;padding-left:18px}#tray{padding-right:10px}#game .act.dact.dim b{white-space:nowrap}#tray .tray-h{font-size:18px;white-space:nowrap}.countbox{grid-template-columns:minmax(0,1fr);gap:8px}.countbox .starter small,.cb-h{display:none}#game .countbox .card.sm{width:54px;height:76px}#game .countbox .card.sm .r{font-size:19px}#game .countbox .card.sm .s{font-size:28px;margin-top:0}.brk{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:start}.brk .tot{font-size:32px}.brk ul{margin:0;font-size:15px}.brk .note{grid-column:1/-1;margin:0}#opp .sc .l1 em,#opp.n3 .sc .l1 em{font-size:44px}.pegarea{gap:14px;grid-template-columns:calc(var(--cw)*.95) minmax(0,1fr) 80px}.order{flex-wrap:wrap}}
 @media (min-width:1000px) and (max-height:760px){#game{--cw:clamp(60px,min(11vh,7.9vw),100px)}#table,#table.tall{margin-top:12px!important}#opp{padding-top:14px!important}#tray{padding-top:14px!important}#dock{margin:10px 0 12px!important;min-height:74px!important}
@@ -901,6 +917,27 @@ html,body,*{touch-action:manipulation}
 #table,#table.tall{margin-top:12px;padding:10px 20px;gap:8px}.count b{font-size:56px}#hand{padding-top:8px}#hand .hand-h{display:none}
 #dock{margin:10px 0 12px;min-height:84px}#sheet{padding:10px 18px}#dlog{margin-bottom:12px;padding:10px 14px}#tray{padding-top:12px;padding-bottom:12px}#tray .acts{gap:11px}.dtx{padding:6px 4px 7px 14px}.dic{width:38px;height:38px}.dact .wh{display:none}
 }
+@media (min-width:1000px){
+.side #game{width:min(860px,100%);height:min(860px,100%);--cw:clamp(66px,min(12.5vh,7.9vw),104px);grid-template-columns:minmax(0,1fr) 116px;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"hd hd" "sc bd" "tb bd" "hn bd" "tr bd" "dk bd";column-gap:22px}
+.side #game.three{grid-template-columns:minmax(0,1fr) 132px}
+.side #board{display:flex;justify-content:center;width:auto!important;margin:8px 22px 22px 0;padding:10px 0;border-radius:18px;background:#7a5030}
+.side #btrack{height:100%!important}.side #board .peg{width:17px;height:17px;margin:-8.5px 0 0 -8.5px;border-width:3px}
+.side #opp,.side #opp.n3{grid-area:sc;flex-direction:row;padding:10px 0 0 24px!important;gap:12px}
+.side #opp .sc,.side #opp.n3 .sc{flex:1;border-left:0;border-radius:14px;background:#1f4a3d;padding:9px 58px 9px 14px;border:2px solid transparent}.side #opp .sc.dealer{border-color:var(--gold)}.side #opp .pips{display:none}
+.side #opp.n3 .sc .l1 em,.side #opp .sc .l1 em{right:12px}
+.side #dlog{display:none!important}.side #game #ticker{display:none!important}
+.side #table,.side #table.tall{margin:14px 0 0 24px}.side #hand{margin-left:24px}
+.side #tray{grid-area:tr;margin:0 0 0 24px;padding:12px 0 0!important;overflow:visible}.side #tray .tray-h{display:none}
+.side #tray .acts{flex-direction:row;gap:10px!important;max-width:none;padding:0;justify-content:center}
+.side #tray .act.dact{flex:0 1 126px;width:auto!important;margin:0!important;min-height:76px!important;border-radius:12px}
+.side .act.dact.dim{flex-direction:column!important;justify-content:center;gap:5px;background:#1f4a3d;padding:7px 6px;text-align:center}.side .act.dact.dim b{font-size:14.5px;line-height:1.1;white-space:normal!important}.side .act.dact.dim .dic{width:30px;height:30px}
+.side .act.dact.live{box-shadow:0 0 0 4px #7ceb5f,0 0 16px 2px rgba(124,235,95,.4)}.side .dnow{justify-content:center;padding:3px 4px;font-size:12px}.side .dnow span:first-child:not(:only-child):has(+span:not(:empty)){display:none}
+.side .live .drow{flex:1;flex-direction:column;justify-content:center;gap:4px;padding:5px 6px}.side .live .dtx{padding:0;text-align:center;flex:none}.side .live .dtx b{font-size:14.5px}.side .live .dtx span{display:none}.side .live .dic{order:-1;width:26px;height:26px;margin:0}.side .live .dic.num{width:auto;height:auto;font-size:19px}
+.side #dock{margin:14px 0 22px 24px}
+.side .countbox{grid-template-columns:auto minmax(160px,1fr)}
+}
+@media (min-width:1000px) and (max-height:760px){.side #game{--cw:clamp(56px,10.5vh,80px)}.side #tray .act.dact{min-height:64px!important}.side #dock{margin:10px 0 12px 24px!important}}
+@media (min-width:1180px) and (min-height:800px){#game{border-radius:26px;box-shadow:0 24px 70px rgba(0,0,0,.35);height:calc(100% - 28px)}}
 @media (min-width:1000px) and (prefers-reduced-motion:reduce){.act.dact.live{animation:none}#start{scroll-behavior:auto}.dcard:hover,.dig a:hover img{transform:none}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
 <div class="wrap">
@@ -2054,6 +2091,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const COLOR = { you: '#e0503c', cpu: '#5b8cf0', shark: '#3fae6a' };
   // Desktop layout: on from 1000px wide (the matching styles are at the end of the style block)
   const DESK = matchMedia('(min-width:1000px)');
+  const SIDE = new URLSearchParams(location.search).get('board') === 'side'; // mockup switch
+  if (SIDE) document.documentElement.classList.add('side');
   let G = null, game = null, logLines = [], seen = {}, UIS = { mode: null, sel: [], resolve: null };
 
   const cardHTML = (c, extra = '', attrs = '') => `<div class="card ${isRed(c) ? 'red' : ''} ${extra}" ${attrs}><span class="r">${RANKS[c.r]}</span><span class="s">${SYM[c.s]}</span></div>`;
@@ -2197,7 +2236,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   }
   // A full game runs 60 holes up and 60 back; a Sprint (to 61) runs 30 up and 30 back.
   function pos(p, s) {
-    if (DESK.matches) {
+    if (DESK.matches && !SIDE) {
       const g = dgeo(), i = G.players.indexOf(p), R = rowLen();
       if (s <= 0) return { x: g.x0 - g.step * 1.6, y: g.yt[i] };
       if (s >= 2 * R + 1) return { x: g.x0 - g.step * 1.6, y: g.fy };
@@ -2212,7 +2251,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   // Desktop: one traditional board everyone shares, lying on its side. Out along the top, around the bend, home along the bottom.
   const PAINT = { you: '#7d3a26', cpu: '#4a4f66', shark: '#4c5e3c' };
   function dgeo() {
-    const n = G.players.length, R = rowLen(), short = innerHeight <= 760, st = short ? 21 : n === 3 ? 24 : 26, gap = short ? 34 : 42, top = 32;
+    const n = G.players.length, R = rowLen(), short = innerHeight <= 760, st = short ? 20 : 23, gap = short ? 32 : 38, top = 30;
     const yt = G.players.map((_, i) => top + i * st), inner = yt[n - 1], yb = G.players.map((_, i) => inner + gap + (n - 1 - i) * st);
     const x0 = 150, bend = (yb[0] - yt[0]) / 2 + 14, step = (B.w - x0 - bend - 6) / (R - 1 + (R / 5 - 1) * 0.9 + 1);
     const hx = h => { const k = h <= R ? h - 1 : 2 * R - h; return x0 + k * step + Math.floor(k / 5) * step * 0.9; };
@@ -2234,7 +2273,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   }
   function drawBoard() {
     const el = $('#btrack'); if (!el || !G) return;
-    if (DESK.matches) return drawDeskBoard(el);
+    if (DESK.matches && !SIDE) return drawDeskBoard(el);
     el.style.height = '';
     const H = el.clientHeight; if (!H) return; B.h = H;
     const g = geo(), Y = layout(), W = Y.W, dots = [], arcs = [], cols = [];
@@ -2296,7 +2335,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     $('#board').setAttribute('aria-label', 'Board: ' + G.players.map(p => `${NAME[p]} ${G.scores[p]}`).join(', '));
     placePegs();
   }
-  const boardObserver = new ResizeObserver(() => { if (!DESK.matches || !G || $('#btrack').clientWidth !== B.w || $('#btrack').clientHeight !== dgeo().H) drawBoard(); });
+  const boardObserver = new ResizeObserver(() => { if (!DESK.matches || SIDE || !G || $('#btrack').clientWidth !== B.w || $('#btrack').clientHeight !== dgeo().H) drawBoard(); });
 
   new ResizeObserver(() => { $('#game').style.setProperty('--oh', $('#opp').offsetHeight + 'px'); }).observe($('#opp'));
 
@@ -2384,7 +2423,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       // A Boost asks who gets it first; Hold goes back to the list with the card still yours
       const use = card => { if (ACTION[card.key].type === 'Boost') boostPick(card, v => { UIS.boostPick = { v }; done(card); }, draw); else done(card); };
       UIS.playAct = use;
-      const draw = (auto) => sheet(`<div class="sh-h"><h2>${esc(title)}</h2><span>1 per hand</span></div>${DESK.matches ? `<p>Play a <b>green card</b> on the right, or hold.</p>` : cards.map(c => useRow(c, shortFx(c.key), `data-use="${c.id}"`)).join('')}${btn(`Hold <small>· ${esc(goLabel)}</small>`, 'id="lw-go"', 'ghost')}`, el => {
+      const draw = (auto) => sheet(`<div class="sh-h"><h2>${esc(title)}</h2><span>1 per hand</span></div>${DESK.matches ? `<p>Play a <b>green card</b>, or hold.</p>` : cards.map(c => useRow(c, shortFx(c.key), `data-use="${c.id}"`)).join('')}${btn(`Hold <small>· ${esc(goLabel)}</small>`, 'id="lw-go"', 'ghost')}`, el => {
         el.querySelector('#lw-go').onclick = () => done(null);
         el.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { if (UIS.stopAuto) UIS.stopAuto(); use(cards.find(c => c.id === b.dataset.use)); });
         UIS.stopAuto = auto && autoMs ? autoGo(el, el.querySelector('#lw-go'), autoMs) : null;
