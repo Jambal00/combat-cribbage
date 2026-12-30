@@ -3081,7 +3081,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   const INSTA_SAVED = [['gas-prices', 'The only war that won’t raise gas prices'], ['strategeric', 'Be strategeric'], ['no-board', 'No board? No problem'], ['one-code', 'Your cribbage buddy is one code away'], ['a-29', 'All I want for Christmas is a 29']];
   function drawInsta(posts) {
     const el = $('#d-insta'); el.style.setProperty('--n', Math.min(5, posts.length));
-    el.innerHTML = posts.slice(0, 5).map(p => `<a href="${esc(p.url)}"><img loading="lazy" src="${esc(p.img)}" alt="${esc('Instagram post: ' + p.alt)}"></a>`).join('');
+    el.innerHTML = posts.slice(0, 5).map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(p.img)}" alt="${esc('Instagram post: ' + p.alt + ' (opens in a new tab)')}"></a>`).join('');
   }
   let instaDone = false;
   async function loadInsta() {
