@@ -938,6 +938,14 @@ html,body,*{touch-action:manipulation}
 #game .act.dact.on:hover{background:#28574a}
 #game .act.dact.dim{opacity:.72}#game .act.dact.dim:hover{opacity:1}
 #game #tray .acts{gap:6px}#game #tray .acts .dim+.dim{margin-top:0}#tray .trlive{color:#a9e39b}
+
+/* scores in one row across the top, like the phone; the latest play on one line under them */
+#game{max-width:980px;grid-template-columns:clamp(222px,25vw,250px) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"hd hd" "sd sd" "tr lg" "tr tb" "tr hn" "tr dk" "bd bd"}
+#opp,#opp.n3{flex-direction:row!important;padding:8px 22px 0!important;gap:12px!important}
+#opp .sc,#opp.n3 .sc{flex:1 1 0!important;width:auto!important;min-width:0}
+#dlog{grid-area:lg;margin:14px 22px 0 0;padding:0;max-width:none;display:flex!important;justify-content:center;align-items:baseline;gap:14px}
+#dlog li:nth-child(n+2){display:none}#dlog li:first-child{font-weight:500}#dlog button{margin:0;flex:none}
+#tray{padding-top:14px!important}#dock,#hand,#table,#table.tall{margin-right:22px}#table,#table.tall{margin-top:8px!important}
 }
 @media (min-width:1000px) and (max-width:1199px){#opp .sc .l1 em,#opp.n3 .sc .l1 em{font-size:34px!important;right:9px!important}#opp .sc .l1 b,#opp.n3 .sc .l1 b{font-size:18px!important}#opp .sc.dealer .crib,#opp.n3 .sc.dealer .crib{font-size:9px!important;padding:2px 4px!important}#game #tray .tray-h{font-size:16px}#opp,#opp.n3{padding-left:14px!important}#opp .sc,#opp.n3 .sc{padding-right:52px}#dlog{margin-left:14px;padding-left:18px}#tray{padding-right:10px}#game .act.dact.dim b{white-space:nowrap}#tray .tray-h{font-size:18px;white-space:nowrap}.countbox{grid-template-columns:minmax(0,1fr);gap:8px}.countbox .starter small,.cb-h{display:none}#game .countbox .card.sm{width:54px;height:76px}#game .countbox .card.sm .r{font-size:19px}#game .countbox .card.sm .s{font-size:28px;margin-top:0}.brk{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:start}.brk .tot{font-size:32px}.brk ul{margin:0;font-size:15px}.brk .note{grid-column:1/-1;margin:0}#opp .sc .l1 em,#opp.n3 .sc .l1 em{font-size:44px}.pegarea{gap:14px;grid-template-columns:calc(var(--cw)*.95) minmax(0,1fr) 80px}.order{flex-wrap:wrap}}
 @media (min-width:1000px) and (max-height:760px){#dlog li:nth-child(n+3){display:none}#opp,#opp.n3{gap:6px!important}#opp .sc,#opp.n3 .sc{padding-top:5px!important;padding-bottom:5px!important}#game{--cw:clamp(60px,min(11vh,7.9vw),100px)}#table,#table.tall{margin-top:12px!important}#opp{padding-top:14px!important}#tray{padding-top:14px!important}#dock{margin:10px 0 12px!important;min-height:74px!important}
@@ -1050,7 +1058,7 @@ html,body,*{touch-action:manipulation}
       <section id="table" aria-live="polite"></section>
       <section id="hand"></section>
       <section id="tray"></section>
-      <section class="desk" id="dlog" aria-label="What happened"><ul id="dlog-list"></ul><button type="button" id="dlog-all">See the full log</button></section>
+      <section class="desk" id="dlog" aria-label="What happened"><ul id="dlog-list"></ul><button type="button" id="dlog-all">Full log</button></section>
     </div>
     <aside id="board" aria-label="Board"><div class="bscore"><b class="you" id="bs-you">0</b><small>You</small><b class="cpu" id="bs-cpu">0</b><small>Colonel</small></div><div class="btrack" id="btrack"></div></aside>
     <div id="dock"><div id="coach" hidden></div><div id="sheet"></div></div>
