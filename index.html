@@ -3223,7 +3223,14 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   // (behold.so > the feed > JSON). Until then, or if the feed can't be reached, the saved posts in /insta/ show instead.
   const INSTA_FEED = 'JvrZX6yyedTktCkkrGEY';
   const INSTA_SAVED = [['gas-prices', 'The only war that won’t raise gas prices'], ['strategeric', 'Be strategeric'], ['no-board', 'No board? No problem'], ['one-code', 'Your cribbage buddy is one code away'], ['a-29', 'All I want for Christmas is a 29']];
-  function drawInsta(posts) {
+  // Pinned posts: always first in the row, in this order. To change one, save its picture in /insta/ and edit its line.
+  const INSTA_PINS = [
+    { url: 'https://www.instagram.com/p/DhTvImWPZe3/', img: '/insta/pin-founders.jpg', alt: 'The three friends who came up with Combat Cribbage' },
+    { url: 'https://www.instagram.com/p/DP_3p66jpC0/', img: '/insta/pin-first-playtest.jpg', alt: 'An early playtest: a cribbage board and the first Action Cards' }
+  ];
+  const postId = u => (/\/(?:p|reel|tv)\/([\w-]+)/.exec(u) || [])[1] || u;
+  function drawInsta(newest) {
+    const pinned = new Set(INSTA_PINS.map(p => postId(p.url))), posts = INSTA_PINS.concat(newest.filter(p => !pinned.has(postId(p.url))));
     const el = $('#d-insta'); el.style.setProperty('--n', Math.min(5, posts.length));
     el.innerHTML = posts.slice(0, 5).map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(p.img)}" alt="${esc('Instagram post: ' + p.alt + ' (opens in a new tab)')}"></a>`).join('');
   }
@@ -3241,7 +3248,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       const r = await fetch('https://feeds.behold.so/' + encodeURIComponent(id)); if (!r.ok) return;
       const https = u => typeof u === 'string' && /^https:\/\//.test(u) ? u : '';
       const posts = ((await r.json()).posts || []).map(p => { const z = p.sizes || {}; return { url: https(p.permalink), img: https((z.medium || z.small || z.large || {}).mediaUrl) || https(p.thumbnailUrl) || (p.mediaType === 'VIDEO' ? '' : https(p.mediaUrl)), alt: String(p.altText || p.prunedCaption || 'from @combatcribbage').replace(/\s+/g, ' ').slice(0, 120) }; }).filter(p => p.url && p.img);
-      if (posts.length) { drawInsta(posts); store('insta', { id, t: Date.now(), posts: posts.slice(0, 5) }); }
+      if (posts.length) { drawInsta(posts); store('insta', { id, t: Date.now(), posts }); }
     } catch (e) { /* keep the saved posts */ }
   }
 
