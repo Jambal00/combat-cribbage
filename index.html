@@ -3257,7 +3257,7 @@ return(cur,inGame,done)=>{from=document.activeElement;save=done;tab=0;root.query
     if (canSheet()) {
       try {
         await navigator.share({ title: 'Combat Cribbage', text: msg, url: link });
-        track('share', { from, how: 'phone' });
+        track(from === 'result' ? 'share-result' : 'share-page', { how: 'phone' });
       } catch (e) { if (e && e.name !== 'AbortError') sharePanel(from, msg, link, pic); }
       return;
     }
@@ -3267,7 +3267,7 @@ return(cur,inGame,done)=>{from=document.activeElement;save=done;tab=0;root.query
   async function sharePicture(msg, link, pic) {
     try {
       const file = new File([pic.blob], 'combat-cribbage-result.jpg', { type: 'image/jpeg' });
-      if (canSheet() && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); track('share', { from: 'result', how: 'picture' }); return; }
+      if (canSheet() && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); track('share-result', { how: 'picture' }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
     sharePanel('result', msg, link, pic);
   }
@@ -3285,10 +3285,10 @@ return(cur,inGame,done)=>{from=document.activeElement;save=done;tab=0;root.query
     $('#shr-x').onclick = close; el.onclick = e => { if (e.target === el) close(); };
     el.onkeydown = e => { if (e.key === 'Escape') close(); if (e.key !== 'Tab') return; const f = [...el.querySelectorAll('button,a')], i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } };
     $('#shr-copy').onclick = async () => {
-      try { await navigator.clipboard.writeText(full); $('#shr-copy').textContent = 'Copied. Paste it anywhere.'; track('share', { from, how: 'copy' }); }
+      try { await navigator.clipboard.writeText(full); $('#shr-copy').textContent = 'Copied. Paste it anywhere.'; track(from === 'result' ? 'share-result' : 'share-page', { how: 'copy' }); }
       catch (e) { $('#shr-msg').textContent = 'Couldn’t copy it. The link is combatcribbage.com.'; }
     };
-    for (const [id, how] of [['#shr-save', 'picture'], ['#shr-mail', 'email'], ['#shr-fb', 'facebook']]) { const a = $(id); if (a) a.addEventListener('click', () => track('share', { from, how })); }
+    for (const [id, how] of [['#shr-save', 'picture'], ['#shr-mail', 'email'], ['#shr-fb', 'facebook']]) { const a = $(id); if (a) a.addEventListener('click', () => track(from === 'result' ? 'share-result' : 'share-page', { how })); }
   }
   const shareGame = from => share(from, 'Up for some cribbage? This one has Action Cards, and you can push my peg backward. It’s free, with nothing to download.', SITE + '?from=friend');
   $('#sh-home').onclick = () => shareGame('home'); $('#sh-desk').onclick = () => shareGame('home');
