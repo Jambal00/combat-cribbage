@@ -231,7 +231,7 @@ html,body{height:100%;overflow:hidden}
 .bscore small{font-size:9px;color:var(--mut);margin-bottom:3px}
 .btrack{position:relative;flex:1;width:64px;min-height:0}
 .btrack svg{position:absolute;inset:0}
-.peg{position:absolute;width:8px;height:16px;margin-left:-4px;margin-top:-12px;border-radius:4px;border:1px solid #1d1a16;transition:top .8s cubic-bezier(.3,1.2,.5,1),left .8s ease;z-index:2;box-shadow:0 2px 2px rgba(0,0,0,.35)}
+.peg{position:absolute;box-sizing:border-box;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;border:2px solid #fff;transition:top .8s cubic-bezier(.3,1.2,.5,1),left .8s ease;z-index:2;box-shadow:0 2px 2px rgba(0,0,0,.35)}
 .peg.you{background:#e0503c}.peg.cpu{background:#5b8cf0}.peg.back{opacity:.4;z-index:1;transition:top .5s ease,left .5s ease}
 .flashv{position:absolute;right:62px;margin-top:0;font:700 13px var(--body);padding:1px 6px;border-radius:99px;color:#fff;pointer-events:none;animation:fl 1.6s ease-out forwards;z-index:5;white-space:nowrap}
 .flashv.up{background:#2f7d4f}.flashv.down{background:#b5301f}
@@ -368,7 +368,7 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 #log-list li.shark{color:#1f7a45}#ticker.shark{background:#1d5235;color:#fff}
 .bscore b.shark{color:#7fe0a3}.peg.shark{background:#3fae6a}
 .fx.shark.out .fxcard{animation-name:fxoutup}
-#game.three .bscore b{font-size:17px}#game.three .bscore small{margin-bottom:2px}
+#game.three .bscore b{font-size:17px}#game.three #board .peg{width:12px;height:12px;margin:-6px 0 0 -6px}#game.three .bscore small{margin-bottom:2px}
 #opp .oc.two{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;padding:3px 9px;border-radius:10px;min-width:0;flex:1 1 0}
 #opp .oc.two b{font-size:12px;display:flex;align-items:center;gap:5px;white-space:nowrap}#opp .oc.two small{font-size:10px;opacity:.85;white-space:nowrap}
 #game.three #opp{gap:6px;justify-content:stretch}
@@ -781,6 +781,7 @@ html,body,*{touch-action:manipulation}
 #btrack{position:relative;width:auto;flex:none}
 #board .peg{width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.6)}
 #board .peg.shark{background:#4cc27e}
+#game.three #board .peg{width:24px;height:24px;margin:-12px 0 0 -12px}
 #away{grid-column:1/-1}
 #opp{grid-area:sd;align-self:start;overflow:visible!important;display:flex!important;flex-direction:column;gap:12px;height:auto!important;padding:20px 0 0 28px!important}
 #opp .sc,#opp.n3 .sc{display:block;width:100%!important;flex:none;align-self:stretch;position:relative;border:2px solid transparent;border-radius:16px;padding:12px 82px 12px 16px;min-height:88px;overflow:visible}
@@ -2461,15 +2462,16 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   }
 
 
-  // the vertical peg board: each player goes up one row (1-60) and back down another (61-120), game hole at the bottom.
-  // 3 players: a 3-track board, all three racing up side by side on the left and back down on the right.
+  // Phones: one traditional board everyone shares, standing up. Side by side up the left (1-60), around the bend,
+  // and side by side back down the right (61-120), game hole at the bottom. Same idea as the desktop board.
   const B = { h: 0 };
   const layout = () => G && G.n === 3
-    ? { W: 86, track: true, L: { you: { out: 9, inn: 77 }, cpu: { out: 20, inn: 66 }, shark: { out: 31, inn: 55 } }, div: [43] }
-    : { W: 64, L: { you: { out: 9, inn: 21 }, [G ? G.players[1] : 'cpu']: { out: 55, inn: 43 } }, div: [32] };
+    ? { W: 86, lane: 11, L: { you: { out: 11, inn: 75 }, cpu: { out: 23, inn: 63 }, shark: { out: 35, inn: 51 } } }
+    : { W: 64, lane: 12, L: { you: { out: 11, inn: 53 }, [G ? G.players[1] : 'cpu']: { out: 24, inn: 40 } } };
+  const FINX = Y => (Y.L.you.inn + Y.L[G.players[G.n - 1]].inn) / 2; // the game hole, at the foot of the homeward lanes
   const rowLen = () => G && G.target === 61 ? 30 : 60;
   function geo() {
-    const top = layout().track ? 22 : 12, bot = B.h - 30;
+    const { L } = layout(), top = (L.you.inn - L.you.out) / 2 + 13, bot = B.h - 34;
     const R = rowLen(), step = (bot - top) / (R - 1 + (R / 5 - 1) * 0.9), gap = step * 0.9;
     const yk = k => bot - (k - 1) * step - Math.floor((k - 1) / 5) * gap;
     return { top, bot, yk };
@@ -2483,8 +2485,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       return s <= R ? { x: g.hx(s), y: g.yt[i] } : { x: g.hx(s), y: g.yb[i] };
     }
     const g = geo(), Y = layout(), L = Y.L[p], R = rowLen(), W = 2 * R + 1;
-    if (s <= 0) return { x: L.out, y: B.h - 14 };
-    if (s >= W) return { x: Y.W / 2, y: B.h - 14 };
+    if (s <= 0) return { x: L.out, y: B.h - 15 };
+    if (s >= W) return { x: FINX(Y), y: B.h - 15 };
     if (s <= R) return { x: L.out, y: g.yk(s) };
     return { x: L.inn, y: g.yk(W - s) };
   }
@@ -2516,20 +2518,16 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     if (DESK.matches && !SIDE) return drawDeskBoard(el);
     el.style.height = '';
     const H = el.clientHeight; if (!H) return; B.h = H;
-    const g = geo(), Y = layout(), W = Y.W, dots = [], arcs = [], cols = [];
-    for (const p of G.players) { const L = Y.L[p]; cols.push(L.out, L.inn); const a = Math.min(L.out, L.inn), b = Math.max(L.out, L.inn);
-      if (Y.track) { const lift = 4 + (b - a) / 9; arcs.push(`<path d="M${a} ${g.top - 4} Q${(a + b) / 2} ${g.top - 4 - lift} ${b} ${g.top - 4}" fill="none" stroke="${COLOR[p]}" stroke-width="1.3" opacity=".75"/><line x1="${L.out - 3}" x2="${L.out + 3}" y1="${g.yk(1) + 7}" y2="${g.yk(1) + 7}" stroke="${COLOR[p]}" stroke-width="2" opacity=".8"/><line x1="${L.inn - 3}" x2="${L.inn + 3}" y1="${g.yk(1) + 7}" y2="${g.yk(1) + 7}" stroke="${COLOR[p]}" stroke-width="2" opacity=".8"/>`); continue; }
-      arcs.push(`<path d="M${a} ${g.top - 6} Q${(a + b) / 2} ${g.top - 12} ${b} ${g.top - 6}" fill="none" stroke="#8d5d37" stroke-width="1.2"/><line x1="${(a + b) / 2}" x2="${(a + b) / 2}" y1="10" y2="${g.bot + 4}" stroke="#5a3820" stroke-width="1"/><line x1="${a - 3}" x2="${b + 3}" y1="${g.yk(1) + 7}" y2="${g.yk(1) + 7}" stroke="${COLOR[p]}" stroke-width="2" opacity=".7"/>`); }
-    for (let k = 1; k <= rowLen(); k++) { const y = g.yk(k).toFixed(1); for (const x of cols) dots.push(`<circle cx="${x}" cy="${y}" r="1.7"/>`); }
-    const y90 = g.yk(rowLen() === 30 ? 16 : 31); // the skunk line: 90 (or 45 in a Sprint)
+    const g = geo(), Y = layout(), W = Y.W, R = rowLen(), rows = Array.from({ length: R }, (_, k) => g.yk(k + 1).toFixed(1));
+    const sk = R / 2 + 1, sy = (g.yk(sk) + g.yk(sk - 1)) / 2, yF = H - 15; // the skunk line: just past 90 (or 45 in a Sprint), on the way home
+    const inner = Y.L[G.players[G.n - 1]].inn - Y.lane / 2 - 1, outer = Y.L.you.inn + Y.lane / 2 + 1;
     el.style.width = W + 'px';
     el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-      <rect x="1" y="0" width="${W - 2}" height="${H}" rx="14" fill="#6e4527"/><rect x="1" y="0" width="10" height="${H}" rx="5" fill="#86552f"/>
-      ${Y.div.map(x => `<line x1="${x}" x2="${x}" y1="8" y2="${H - 26}" stroke="#4a2c15" stroke-width="1.5"/>`).join('')}
-      ${arcs.join('')}
-      <line x1="4" x2="${W - 4}" y1="${y90 + 4}" y2="${y90 + 4}" stroke="#f2c75c" stroke-width="2"/>
-      <g fill="#2b1a0e">${dots.join('')}${G.players.map(p => `<circle cx="${Y.L[p].out}" cy="${H - 14}" r="2"/>`).join('')}</g>
-      <circle cx="${W / 2}" cy="${H - 14}" r="4.5" fill="#2b1a0e" stroke="#f2c75c" stroke-width="1.5"/>
+      <rect x="1" y="0" width="${W - 2}" height="${H}" rx="14" fill="#7a5030"/>
+      ${G.players.map(p => { const L = Y.L[p], r = (L.inn - L.out) / 2; return `<path d="M${L.out} ${g.bot + 1} V${g.top - 5} A${r} ${r} 0 0 1 ${L.inn} ${g.top - 5} V${g.bot + 1}" fill="none" stroke="${PAINT[p]}" stroke-width="${Y.lane}" stroke-linecap="round"/>`; }).join('')}
+      <g fill="#24140a">${G.players.map(p => rows.map(y => `<circle cx="${Y.L[p].out}" cy="${y}" r="1.9"/><circle cx="${Y.L[p].inn}" cy="${y}" r="1.9"/>`).join('') + `<circle cx="${Y.L[p].out}" cy="${yF}" r="2.2"/>`).join('')}</g>
+      <line x1="${inner}" x2="${outer}" y1="${sy}" y2="${sy}" stroke="#f2c75c" stroke-width="2.5"/>
+      <circle cx="${FINX(Y)}" cy="${yF}" r="6" fill="#24140a" stroke="#f2c75c" stroke-width="2"/>
     </svg>` + G.players.map(p => `<div class="peg ${p}" id="pf-${p}"></div>`).join('');
     placePegs();
   }
