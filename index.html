@@ -3005,6 +3005,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   function feedbackContext() {
     const c = { page: location.host || 'claude.ai', when: new Date().toISOString(), device: navigator.userAgent, screen: innerWidth + 'x' + innerHeight,
       settings: { pushing: settings.push, pushPct: settings.pushPct, game: settings.classic ? 'classic' : 'combat', whenYouScore: settings.split, pace: settings.speed, autoContinue: settings.auto, coach: !!settings.coachOn } };
+    if (store('owner')) c.owner = true; // Pete's own browser: kept out of the players' average on feedback.html
     if (G) Object.assign(c, { mode: MODE(), hand: G.handNo, phase: G.phase, pushRule: G.pushKey,
       scores: Object.fromEntries(G.players.map(p => [p === 'you' ? 'you' : NAME[p], G.scores[p]])),
       yourActionCards: G.action.you.map(a => ACTION[a.key].name), recentLog: logLines.slice(0, 20).map(l => l.t) });

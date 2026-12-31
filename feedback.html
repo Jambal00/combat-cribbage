@@ -34,6 +34,11 @@ button{font:inherit;cursor:pointer}
 details{margin-top:8px;font-size:13px}
 summary{color:var(--mut);cursor:pointer}
 pre{background:#1d1a16;color:#e8e2d6;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
+.tag.me{background:#1d1a16;color:#f2c75c}
+.it.mine{background:#faf7f0;border-style:dashed}
+.me-b{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--ink);margin-top:10px}
+.note{color:var(--mut);font-size:13.5px;margin:0 0 14px}
+.err{color:var(--red);font-weight:600}
 .face{font-size:22px;vertical-align:-3px;margin-right:4px}
 .empty{color:var(--mut);text-align:center;padding:30px}
 </style>
@@ -52,7 +57,22 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const FACES = ['', '\u{1F616}', '\u{1F615}', '\u{1F642}', '\u{1F604}', '\u{1F929}'];
 const KIND = { bug: 'Something broke', confusing: 'Confusing', idea: 'Idea', love: 'Love it', other: 'Note', checkin: 'Post-game' };
 const LEN = { short: 'Too short', right: 'About right', long: 'Too long' };
-let all = [], tab = 'all';
+let all = [], tab = 'all', note = '';
+// "This is me": which browsers are Pete's own. Nothing is ever deleted or changed; his entries just stay out of the players' numbers.
+// Saved to the database as small 'mine' entries, so every device he reads this on agrees. This browser keeps a copy too.
+let marks = {}, fromDb = {};
+try { marks = JSON.parse(localStorage.getItem('cc.fb-mine') || '{}') || {}; } catch (e) { marks = {}; }
+const markOf = u => { const a = marks[u], b = fromDb[u]; return a && b ? (b.t >= a.t ? b : a) : a || b; };
+const isMine = e => { const m = e.uid && markOf(e.uid); return m ? m.on : !!(e.ctx && e.ctx.owner); };
+function setMine(uid, on) {
+  marks[uid] = { on, t: Date.now() };
+  try { localStorage.setItem('cc.fb-mine', JSON.stringify(marks)); } catch (e) { /* private browsing */ }
+  note = ''; render();
+  const me = firebase.auth().currentUser;
+  firebase.database().ref('feedback').push({ type: 'mine', who: uid, on, uid: me.uid, t: firebase.database.ServerValue.TIMESTAMP })
+    .catch(() => { note = 'Saved on this device only, so your other devices won\u2019t show it.'; render(); });
+}
+const avgOf = l => l.length ? (l.reduce((a, e) => a + e.fun, 0) / l.length).toFixed(1) : '\u2013';
 function signIn() { firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => { $('#main').innerHTML = `<div class="msg">Sign-in didn’t work: ${esc(e.message)}</div>`; }); }
 function signedOut() {
   $('#hdr-btn').innerHTML = '';
@@ -60,17 +80,21 @@ function signedOut() {
   $('#si').onclick = signIn;
 }
 function render() {
-  const fb = all.filter(e => e.type !== 'checkin'), ck = all.filter(e => e.type === 'checkin');
-  const rated = ck.filter(e => e.fun), avg = rated.length ? (rated.reduce((a, e) => a + e.fun, 0) / rated.length).toFixed(1) : '–';
+  const theirs = all.filter(e => !isMine(e)), mine = all.filter(isMine);
+  const fb = theirs.filter(e => e.type !== 'checkin'), ck = theirs.filter(e => e.type === 'checkin');
+  const rated = ck.filter(e => e.fun), mineRated = mine.filter(e => e.type === 'checkin' && e.fun);
   const lens = { short: 0, right: 0, long: 0 }; ck.forEach(e => { if (lens[e.length] != null) lens[e.length]++; });
-  const shown = all.filter(e => tab === 'all' || (tab === 'checkin' ? e.type === 'checkin' : e.type !== 'checkin' && (tab === 'feedback' || e.kind === tab)));
+  const shown = all.filter(e => tab === 'all' || (tab === 'mine' ? isMine(e) : (tab === 'checkin' ? e.type === 'checkin' : e.type !== 'checkin' && (tab === 'feedback' || e.kind === tab))));
   $('#main').innerHTML = `
     <div class="sum"><div><b>${fb.length}</b><small>feedback notes</small></div><div><b>${ck.length}</b><small>post-game check-ins</small></div>
-      <div><b>${avg}${rated.length ? ' / 5' : ''}</b><small>average fun (${rated.length} rated)</small></div>
+      <div><b>${avgOf(rated)}${rated.length ? ' / 5' : ''}</b><small>players’ average fun (${rated.length} rated)</small></div>
+      <div><b>${avgOf(mineRated)}${mineRated.length ? ' / 5' : ''}</b><small>your own average (${mineRated.length} rated)</small></div>
       <div><b>${lens.short} · ${lens.right} · ${lens.long}</b><small>too short · about right · too long</small></div></div>
-    <div class="tabs">${[['all', 'Everything'], ['feedback', 'All notes'], ['bug', 'Broke'], ['confusing', 'Confusing'], ['idea', 'Ideas'], ['love', 'Love it'], ['checkin', 'Post-game']].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <p class="note">${mine.length ? `Your own ${mine.length === 1 ? 'entry is' : mine.length + ' entries are'} saved under Mine and left out of the players’ numbers.` : 'See one of yours? Tap “This is me” to leave it out of the players’ numbers. It stays saved under Mine.'}${note ? ` <span class="err">${note}</span>` : ''}</p>
+    <div class="tabs">${[['all', 'Everything'], ['feedback', 'All notes'], ['bug', 'Broke'], ['confusing', 'Confusing'], ['idea', 'Ideas'], ['love', 'Love it'], ['checkin', 'Post-game'], ['mine', `Mine (${mine.length})`]].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${shown.length ? shown.map(item).join('') : '<div class="empty">Nothing here yet.</div>'}`;
   document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => { tab = b.dataset.t; render(); }; });
+  document.querySelectorAll('.me-b').forEach(b => { b.onclick = () => setMine(b.dataset.u, b.dataset.on === '1'); });
 }
 function item(e) {
   const c = e.ctx || {}, when = e.t ? new Date(e.t).toLocaleString() : '';
@@ -79,16 +103,20 @@ function item(e) {
   const body = e.type === 'checkin'
     ? `<div class="txt">${e.fun ? `<span class="face">${FACES[e.fun]}</span>${e.fun}/5` : ''}${e.length ? ` · ${LEN[e.length] || e.length}` : ''}${e.text ? `\n“${esc(e.text)}”` : ''}</div>`
     : `<div class="txt">${esc(e.text) || '<i>(no text)</i>'}</div>${e.contact ? `<div class="who">Reply to: ${esc(e.contact)}</div>` : ''}`;
-  return `<div class="it"><div class="top"><span><span class="tag ${kind}">${KIND[kind] || kind}</span>${esc(where)}</span><span>${esc(when)}</span></div>${body}
-    ${e.ctx ? `<details><summary>Game details</summary><pre>${esc(JSON.stringify(e.ctx, null, 2))}</pre></details>` : '<details><summary>No game details (the player turned them off)</summary></details>'}</div>`;
+  const me = isMine(e);
+  return `<div class="it${me ? ' mine' : ''}"><div class="top"><span>${me ? '<span class="tag me">You</span>' : ''}<span class="tag ${kind}">${KIND[kind] || kind}</span>${esc(where)}</span><span>${esc(when)}</span></div>${body}
+    ${e.ctx ? `<details><summary>Game details</summary><pre>${esc(JSON.stringify(e.ctx, null, 2))}</pre></details>` : '<details><summary>No game details (the player turned them off)</summary></details>'}
+    ${e.uid ? `<button class="me-b" data-u="${esc(e.uid)}" data-on="${me ? 0 : 1}">${me ? 'Not me' : 'This is me'}</button>` : ''}</div>`;
 }
 firebase.auth().onAuthStateChanged(u => {
   if (!u || u.isAnonymous) return signedOut();
   $('#who').textContent = 'Signed in as ' + u.email;
   $('#hdr-btn').innerHTML = '<button class="b ghost" id="so">Sign out</button>'; $('#so').onclick = () => firebase.auth().signOut();
   if (u.email !== OWNER) { $('#main').innerHTML = `<div class="msg">This page is only for the game’s owner.</div>`; return; }
+  try { localStorage.setItem('cc.owner', 'true'); } catch (e) { /* private browsing */ } // the game marks ratings from this browser as Pete's from now on
   firebase.database().ref('feedback').orderByChild('t').limitToLast(500).on('value', s => {
-    all = []; s.forEach(c => { all.push(Object.assign({ id: c.key }, c.val())); }); all.reverse(); render();
+    all = []; fromDb = {};
+    s.forEach(c => { const v = c.val(); if (v.type === 'mine') { if (v.uid === u.uid) fromDb[v.who] = { on: !!v.on, t: v.t || 0 }; } else all.push(Object.assign({ id: c.key }, v)); }); all.reverse(); render();
   }, err => { $('#main').innerHTML = `<div class="msg">Can’t read feedback: ${esc(err.message)}</div>`; });
 });
 </script>
