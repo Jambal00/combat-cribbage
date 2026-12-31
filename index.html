@@ -1155,10 +1155,9 @@ html,body,*{touch-action:manipulation}
 #start .ptabs button:focus-visible,.gsrow:focus-visible{outline:3px solid #f2c75c;outline-offset:-3px}
 #start #cpu,#start #online{gap:12px;border-radius:0 0 18px 18px}#start #cpu[hidden],#start #online[hidden]{display:none}
 #start #classic-note{display:none}
-.gsrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid #e0a92e;border-radius:14px;padding:10px 10px 10px 14px;min-height:64px;color:var(--pink);cursor:pointer;font:15px/1.3 var(--body)}
-.gsrow .tx{flex:1;min-width:0}.gsrow b{display:block;font:700 18px/1.2 var(--nar)}.gsrow .now{display:block;font-size:14px;color:#4a453d}
-
-.gsrow .chg{display:inline-flex;align-items:center;gap:7px;background:#f2c75c;border-radius:10px;padding:10px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.gsrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;width:100%;min-height:44px;padding:4px 0;margin:-4px 0 -6px;border:0;border-radius:10px;background:none;color:#4a453d;cursor:pointer;font:14px/1.3 var(--body)}
+.gsrow svg{flex:none;color:#a32817}.gsrow b{font:700 17px/1.2 var(--nar);color:#a32817;text-decoration:underline;text-underline-offset:3px}
+#start #cpu-foe{margin:0}
 #online #on-name{width:100%}#online .onhint{margin:-4px 0 0}
 .orline{display:flex;align-items:center;gap:10px;color:#5d574d;font:700 16px var(--nar);margin-top:4px}.orline::before,.orline::after{content:"";flex:1;height:1px;background:#d9d0be}
 #start .topbar .tlinks{gap:0}
@@ -1232,16 +1231,16 @@ html,body,*{touch-action:manipulation}
     </div>
     <div class="ptabs" role="tablist" aria-label="New game"><button type="button" role="tab" id="pt-cpu" aria-controls="cpu" aria-selected="true">Play the Computer</button><button type="button" role="tab" id="pt-online" aria-controls="online" aria-selected="false">Play with Friends</button></div>
     <div class="choice" id="cpu" role="tabpanel" aria-labelledby="pt-cpu">
-      <ul class="bots" id="cpu-foe" aria-label="Your opponent"><li class="cpu"><button type="button" data-foe="cpu" class="on" aria-pressed="true"><i></i><b>“The Colonel”</b> an aggressive attacker<span class="pick">✓</span></button></li><li class="shark"><button type="button" data-foe="shark" aria-pressed="false"><i></i><b>“Card Shark”</b> waits for the moment<span class="pick">✓</span></button></li></ul>
       <div class="seg" id="cpu-n" role="group" aria-label="Opponents"><button type="button" data-n="2" class="on" aria-pressed="true">2-Player</button><button type="button" data-n="3" aria-pressed="false">3-Player Cutthroat</button></div>
-      <button type="button" class="gsrow" id="go-set2"><span class="tx"><b>Game Settings</b><span class="now"></span></span><span class="chg"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 8h9M19 8h1M4 16h2M12 16h8"/><circle cx="16" cy="8" r="2.6"/><circle cx="9" cy="16" r="2.6"/></svg>Change</span></button>
-      <button type="button" class="b primary" id="go-cpu">Start a game</button></div>
+      <ul class="bots" id="cpu-foe" aria-label="Your opponent"><li class="cpu"><button type="button" data-foe="cpu" class="on" aria-pressed="true"><i></i><b>“The Colonel”</b> an aggressive attacker<span class="pick">✓</span></button></li><li class="shark"><button type="button" data-foe="shark" aria-pressed="false"><i></i><b>“Card Shark”</b> waits for the moment<span class="pick">✓</span></button></li></ul>
+      <button type="button" class="b primary" id="go-cpu">Start a game</button>
+      <button type="button" class="gsrow" id="go-set2"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><b>Game Settings</b><span class="now"></span></button></div>
     <div class="choice" id="online" role="tabpanel" aria-labelledby="pt-online" hidden>
       <div class="seg" id="on-n" role="group" aria-label="Players"><button type="button" data-n="2" class="on">2-Player</button><button type="button" data-n="3">3-Player Cutthroat</button></div>
       <input id="on-name" maxlength="14" autocomplete="nickname" placeholder="Your name" aria-label="Your name">
-      <button type="button" class="gsrow" id="go-set3"><span class="tx"><b>Game Settings</b><span class="now"></span></span><span class="chg"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 8h9M19 8h1M4 16h2M12 16h8"/><circle cx="16" cy="8" r="2.6"/><circle cx="9" cy="16" r="2.6"/></svg>Change</span></button>
       <button type="button" class="b primary" id="go-host">Start a game</button>
       <p class="onhint">You’ll get a 4-character code to send your friends.</p>
+      <button type="button" class="gsrow" id="go-set3"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><b>Game Settings</b><span class="now"></span></button>
       <div class="orline"><span>or join a friend’s game</span></div>
       <div class="joinrow"><input id="on-code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Game code"><button type="button" class="b ghost" id="go-join">Join</button></div>
       <p class="fine" id="on-msg" role="status"></p></div>
