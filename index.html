@@ -1022,6 +1022,129 @@ html,body,*{touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){.pm{animation:none}}
 @media (min-width:1000px){.pmb,.pm,.pms{display:none!important}}
 @media (max-width:999px){#start{padding-top:4px}#start .topbar{margin-bottom:-12px}#start .topbar .tlinks{gap:0;margin-right:-3px}}
+
+/* Phone settings (under 1000px; desktop keeps the pop-up) */
+#gset{--deep:#0c1f1a;--felt:#14302a;--felt2:#1f4238;--line:#3d6b5c;--cream:#f8f4ea;--ink:#1d1a16;--red:#b5301f;--gold:#f2c75c;--soft:#c9d6cf;--nar:"Archivo Narrow","Arial Narrow",sans-serif;--body:Archivo,system-ui,sans-serif;position:fixed;inset:0;z-index:28;color-scheme:dark;background:#081410;color:var(--cream);font:16px/1.4 var(--body);-webkit-tap-highlight-color:transparent}
+#gset[hidden]{display:none}
+#gset *{box-sizing:border-box;min-width:0}
+.gs-phone{position:relative;max-width:460px;height:100%;margin:0 auto;padding-top:env(safe-area-inset-top);background:radial-gradient(120% 60% at 50% 0,#24493e,#14302a 70%);display:flex;flex-direction:column;overflow:hidden}
+#gset button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+#gset :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#gset [hidden]{display:none!important}
+#gset .gs-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 4px 20px}
+#gset .gs-hd h1{font:700 30px/1 var(--nar);margin:0}
+#gset .gs-std{margin-left:auto;font-weight:600;font-size:14.5px;color:var(--gold);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px}
+#gset .gs-x{width:44px;height:44px;display:grid;place-items:center}
+#gset .gs-tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:0 20px;border-bottom:1px solid var(--line)}
+#gset .gs-tabs button{min-height:44px;font:700 17px var(--nar);color:var(--soft);border-bottom:4px solid transparent;margin-bottom:-1px}
+#gset .gs-tabs button[aria-selected=true]{color:var(--gold);border-color:var(--gold)}
+#gset .gs-pane{flex:1;overflow-y:auto;padding:16px 20px 14px;display:flex;flex-direction:column;gap:20px}
+#gset .gs-pane h2{font:700 21px/1.1 var(--nar);margin:0}
+#gset .gs-say{margin:0;color:var(--soft);font-size:15px;line-height:1.4}
+#gset .gs-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#gset .gs-num{display:flex;font:700 58px/1 var(--nar);height:58px;letter-spacing:-1px}
+#gset .gs-num .gs-d{height:58px;overflow:hidden;transition:width .3s}
+#gset .gs-num .gs-d i{display:block;font-style:normal;height:58px;text-align:center}
+#gset .gs-num .gs-d div{transition:transform .5s cubic-bezier(.2,.9,.25,1.1)}
+#gset .gs-num small{font-size:30px;align-self:flex-end;line-height:1.2;margin-left:2px}
+#gset .gs-decks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+#gset .gs-deck{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:8px 0 4px;border-radius:16px}
+#gset .gs-deck .gs-fan{position:relative;height:118px;width:150px}
+#gset .gs-pc{position:absolute;left:44px;top:10px;width:64px;height:94px;border-radius:9px;background:#fff;color:var(--ink);box-shadow:0 3px 9px rgba(0,0,0,.4);transform:translateX(var(--x)) rotate(var(--r));transition:transform .35s cubic-bezier(.3,1.5,.5,1);font:700 24px/1 var(--nar);padding:7px;text-align:left;overflow:hidden}
+#gset .gs-pc.gs-r{color:var(--red)}
+#gset .gs-pc u{position:absolute;left:0;right:0;top:0;height:24px;background:var(--c);text-decoration:none;color:#fff;font:700 10px/24px var(--nar);padding-left:6px}
+#gset .gs-pc em{position:absolute;left:7px;top:31px;font:700 13.5px/1.05 var(--nar);font-style:normal;color:var(--ink)}
+#gset .gs-deck .gs-fan{opacity:.45;transition:opacity .2s}
+#gset .gs-deck[aria-pressed=true] .gs-fan{opacity:1}
+#gset .gs-deck[aria-pressed=true] .gs-pc{transform:translate(calc(var(--x)*1.18),-6px) rotate(var(--r))}
+#gset .gs-deck b{font:700 20px/1.1 var(--nar);display:block}
+#gset .gs-deck span.gs-t{font-size:14px;line-height:1.35;color:var(--soft);display:block;margin-top:3px}
+#gset .gs-deck .gs-pick{display:inline-block;margin-top:9px;font:700 14px var(--body);border:2px solid var(--line);border-radius:99px;padding:6px 14px}
+#gset .gs-deck[aria-pressed=true] .gs-pick{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+#gset .gs-board{position:relative;height:66px;border-radius:14px;background:#6d4326;box-shadow:inset 0 2px 0 #8a5a38,0 4px 0 #42260f;touch-action:pan-y;cursor:pointer;margin:12px 0 10px}
+#gset .gs-holes{position:absolute;left:22px;right:22px;top:50%;height:6px;margin-top:-3px;display:flex;justify-content:space-between}
+#gset .gs-holes i{width:6px;height:6px;border-radius:50%;background:#2c1608;transition:background .25s}
+#gset .gs-holes i.on{background:var(--gold)}
+#gset .gs-holes i.mk{outline:2px solid #d9b98f;outline-offset:3px}
+#gset .gs-peg{position:absolute;top:50%;width:26px;height:44px;margin:-26px 0 0 -13px;pointer-events:none;transition:left .4s cubic-bezier(.3,1.3,.5,1)}
+#gset .drag .gs-peg{transition:none}
+#gset .gs-peg::before{content:"";position:absolute;left:3px;top:0;width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:inset -3px -4px 0 rgba(0,0,0,.2),0 3px 6px rgba(0,0,0,.45)}
+#gset .gs-peg::after{content:"";position:absolute;left:9px;top:17px;width:8px;height:15px;background:var(--c);border-radius:0 0 4px 4px;filter:brightness(.8)}
+#gset .gs-ends{display:flex;justify-content:space-between}
+#gset .gs-ends button{min-height:44px;font:600 15px var(--body);color:var(--soft);text-align:left;line-height:1.25}
+#gset .gs-ends button:last-child{text-align:right}
+#gset .gs-ends button:nth-child(1){margin-left:32%}
+#gset .gs-ends button[aria-pressed=true]{color:var(--gold)}
+#gset .gs-toks{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 10px;touch-action:pan-y}
+#gset .gs-toks button{aspect-ratio:1;border-radius:50%;border:2.5px dashed var(--line);max-height:46px;transition:transform .25s cubic-bezier(.3,1.7,.5,1),background .15s;display:grid;place-items:center;font:700 18px var(--nar);color:transparent}
+#gset .gs-toks button.on{background:var(--gold);border:2.5px solid #fff3cf;box-shadow:inset 0 0 0 4px var(--gold),inset 0 0 0 5.5px #a87c18,0 3px 0 #a87c18;transform:translateY(-3px);color:#6d4d08}
+#gset .gs-toks.off{opacity:.35}
+#gset .gs-every{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;text-align:left;font-weight:600;font-size:16px}
+#gset .gs-sw{position:relative;flex:none;width:68px;height:36px;border-radius:18px;background:#6d4326;box-shadow:inset 0 2px 0 #8a5a38,0 3px 0 #42260f}
+#gset .gs-sw::before,#gset .gs-sw::after{content:"";position:absolute;top:14px;width:8px;height:8px;border-radius:50%;background:#2c1608}
+#gset .gs-sw::before{left:14px}
+#gset .gs-sw::after{right:14px}
+#gset .gs-sw i{position:absolute;z-index:1;top:7px;left:7px;width:22px;height:22px;border-radius:50%;background:#d8d0c0;box-shadow:inset -3px -4px 0 rgba(0,0,0,.18),0 3px 6px rgba(0,0,0,.45);transition:left .3s cubic-bezier(.3,1.5,.5,1),background .2s}
+#gset [aria-checked=true] .gs-sw i{left:39px;background:var(--gold)}
+#gset .gs-shove{position:relative;border-radius:14px;background:#6d4326;box-shadow:inset 0 2px 0 #8a5a38,0 4px 0 #42260f;padding:10px 0 12px;margin:10px 0 14px;touch-action:pan-y;cursor:grab}
+#gset .gs-lane{position:relative;height:58px}
+#gset .gs-lane+.gs-lane{border-top:1.5px solid #8a5a38}
+#gset .gs-lane .gs-lb{position:absolute;left:14px;width:92px;top:11px;font:600 14px/1.3 var(--body);color:#f6e6d2}
+#gset .gs-lane .gs-lb span{display:block}
+#gset .gs-lane .gs-lb span+span{color:var(--gold);font-weight:700}
+#gset .gs-lane .gs-holes{top:36px;left:118px;right:22px;height:8px;margin-top:-4px}
+#gset .gs-lane .gs-holes i{width:8px;height:8px}
+#gset .gs-lane .gs-peg{top:36px}
+#gset .gs-lane.gs-opp .gs-holes i.on{background:#ff8d79}
+#gset .gs-none{margin:auto 0;text-align:center;display:grid;gap:14px;justify-items:center}
+#gset .gs-none button{border:2px solid var(--gold);color:var(--gold);border-radius:99px;min-height:46px;padding:0 20px;font-weight:700}
+#gset #gs-p2{gap:0;padding-top:4px}
+#gset .gs-row{padding:14px 0;border-bottom:1px solid var(--line)}
+#gset .gs-row:last-child{border:0}
+#gset .gs-row .gs-say{margin-top:8px;min-height:0}
+#gset .gs-opts{display:grid;gap:6px;margin-top:10px}
+#gset .gs-o4{grid-template-columns:repeat(4,1fr)}
+#gset .gs-o3{grid-template-columns:repeat(3,1fr)}
+#gset .gs-opts button{min-height:46px;border:1.5px solid var(--line);border-radius:12px;font:600 14.5px/1.15 var(--body);padding:4px;color:var(--cream)}
+#gset .gs-opts button[aria-pressed=true]{background:var(--cream);border-color:var(--cream);color:var(--ink);font-weight:700}
+#gset .gs-demo{position:relative;width:104px;height:30px;flex:none}
+#gset .gs-demo::before{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--line)}
+#gset .gs-demo i{position:absolute;bottom:4px;left:0;width:18px;height:25px;border-radius:3px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.4);animation:gsdeal var(--t) infinite}
+@keyframes gsdeal{0%,12%{left:0;transform:rotate(0)}45%,62%{left:86px;transform:rotate(360deg)}95%,100%{left:0;transform:rotate(0)}}
+#gset .gs-ring{width:38px;height:38px;flex:none;transform:rotate(-90deg)}
+#gset .gs-ring circle{fill:none;stroke-width:5;stroke:var(--felt2)}
+#gset .gs-ring .gs-f{stroke:var(--gold);stroke-dasharray:100;stroke-dashoffset:100;stroke-linecap:round;animation:gsfill var(--t) linear infinite}
+@keyframes gsfill{0%{stroke-dashoffset:100}88%,100%{stroke-dashoffset:0}}
+#gset .gs-ring.off .gs-f{animation:none;stroke-dashoffset:100}
+#gset .gs-tip{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:48px}
+#gset .gs-tip b{font:700 21px/1.1 var(--nar);display:block}
+#gset .gs-bar{background:var(--gold);color:var(--ink);padding:12px 20px max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px}
+#gset .gs-bar div{flex:1}
+#gset .gs-bar b{font:700 19px/1.15 var(--nar);display:block}
+#gset .gs-bar span{font-size:14px;line-height:1.3;display:block}
+#gset .gs-bar .gs-go{background:var(--red);color:#fff;font-weight:700;font-size:17px;border-radius:13px;min-height:50px;padding:0 24px}
+#gset .gs-deck>span:last-child{flex:1;display:flex;flex-direction:column;align-items:center}
+#gset .gs-deck span.gs-t{margin-bottom:9px}
+#gset .gs-deck .gs-pick{margin-top:auto}
+#gset .gs-hd h1,#gset .gs-std{white-space:nowrap}
+@media (max-width:380px){#gset .gs-hd h1{font-size:26px}
+#gset .gs-std{font-size:13.5px}
+#gset .gs-deck span.gs-t{font-size:13px;letter-spacing:-.1px}
+}
+@media (max-width:340px){#gset .gs-hd h1{font-size:22px}
+#gset .gs-std{font-size:13px;padding:0 2px}
+}
+@media (max-height:720px){#gset .gs-hd{padding-top:4px;padding-bottom:0}
+#gset .gs-hd h1{font-size:26px}
+#gset .gs-pane{padding-top:10px;padding-bottom:8px;gap:12px}
+#gset .gs-decks{margin-top:4px}
+#gset .gs-board{height:56px;margin-top:8px}
+#gset #gs-pushOn{gap:12px!important}
+#gset .gs-row{padding:10px 0}
+#gset .gs-bar{padding-top:9px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+#gset .gs-note{margin:0;font-size:14px;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){#gset *,#gset *::before,#gset *::after{animation:none!important;transition:none!important}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
 <div class="wrap">
   <section id="start">
@@ -1113,6 +1236,41 @@ html,body,*{touch-action:manipulation}
 <div id="fx" class="fx" hidden></div>
 <div id="gallery" hidden></div>
 <div id="win" hidden></div>
+<div id="gset" role="dialog" aria-modal="true" aria-label="Game settings" hidden>
+<div class="gs-phone">
+<header class="gs-hd"><h1>Game Settings</h1><button class="gs-std" id="gs-std">Back to standard</button><button class="gs-x" id="gs-x" aria-label="Close settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<div class="gs-tabs" role="tablist"><button role="tab" id="gs-t0" aria-controls="gs-p0">The Game</button><button role="tab" id="gs-t1" aria-controls="gs-p1">Pushing</button><button role="tab" id="gs-t2" aria-controls="gs-p2">Your Table</button></div>
+
+<section class="gs-pane" id="gs-p0" role="tabpanel" aria-labelledby="gs-t0"><p class="gs-note" hidden>These start with your next game.</p>
+<div><h2>Which cribbage?</h2><div class="gs-decks">
+<button class="gs-deck" data-game="combat"><span class="gs-fan"><span class="gs-pc" style="--x:-42px;--r:-9deg;--c:#a32817"><u>ATTACK</u><em>Steal a Hand</em></span><span class="gs-pc" style="--x:0px;--r:0deg;--c:#8a5f08"><u>UPGRADE</u><em>Bonus Five</em></span><span class="gs-pc" style="--x:42px;--r:9deg;--c:#2f5fb3"><u>DEFENSE</u><em>Missile Defense</em></span></span><span><b>Combat Cribbage</b><span class="gs-t">Action Cards and pushing</span><span class="gs-pick"></span></span></button>
+<button class="gs-deck" data-game="classic"><span class="gs-fan"><span class="gs-pc gs-r" style="--x:-42px;--r:-9deg">5<br>♥&#xFE0E;</span><span class="gs-pc" style="--x:0px;--r:0deg">J<br>♠&#xFE0E;</span><span class="gs-pc gs-r" style="--x:42px;--r:9deg">5<br>♦&#xFE0E;</span></span><span><b>Classic cribbage</b><span class="gs-t">Nothing but cribbage</span><span class="gs-pick"></span></span></button></div></div>
+<div><div class="gs-top"><h2>First one to</h2><div class="gs-num" id="gs-nLen" aria-hidden="true"></div></div>
+<div class="gs-board" id="gs-len" role="slider" tabindex="0" aria-label="Game length" aria-valuemin="61" aria-valuemax="121"><div class="gs-holes" id="gs-lenH"></div><div class="gs-peg" id="gs-lenP" style="--c:#e2503c"></div></div>
+<div class="gs-ends"><button data-len="61"><b>Sprint</b><br>half the time</button><button data-len="121"><b>Full game</b><br>the usual</button></div></div>
+</section>
+
+<section class="gs-pane" id="gs-p1" role="tabpanel" aria-labelledby="gs-t1"><p class="gs-note" hidden>These start with your next game.</p>
+<div id="gs-pushOn" style="display:grid;gap:18px">
+<div><div class="gs-top"><h2>How often can you push?</h2><div class="gs-num" id="gs-nN" aria-hidden="true"></div></div>
+<div class="gs-toks" id="gs-toks" role="group" aria-label="Pushes per game"></div>
+<button class="gs-every" id="gs-every" role="switch"><span class="gs-sw"><i></i></span>Once every hand instead</button><p class="gs-say" id="gs-nT"></p></div>
+<div><div class="gs-top"><h2>How hard can you push?</h2><div class="gs-num" id="gs-nP" aria-hidden="true"></div></div>
+<div class="gs-shove" id="gs-pct" role="slider" tabindex="0" aria-label="Push size" aria-valuemin="0" aria-valuemax="100"><div class="gs-lane gs-opp"><div class="gs-lb"><span>Opponent</span><span id="gs-oL"></span></div><div class="gs-holes" id="gs-oH"></div><div class="gs-peg" id="gs-oP" style="--c:#5b8cf0"></div></div><div class="gs-lane"><div class="gs-lb"><span>You</span><span id="gs-yL"></span></div><div class="gs-holes" id="gs-yH"></div><div class="gs-peg" id="gs-yP" style="--c:#e2503c"></div></div></div>
+<p class="gs-say" id="gs-pT"></p></div></div>
+<div class="gs-none" id="gs-pushOff" hidden><h2>No pushing in Classic cribbage</h2><p class="gs-say">Every point you score is yours to keep.</p><button id="gs-toCombat">Switch to Combat Cribbage</button></div>
+</section>
+
+<section class="gs-pane" id="gs-p2" role="tabpanel" aria-labelledby="gs-t2">
+<div class="gs-row" id="gs-askRow"><h2>When you score: keep or push?</h2><div class="gs-opts gs-o4" id="gs-split"></div><p class="gs-say" id="gs-splitT"></p></div>
+<div class="gs-row"><div class="gs-top"><h2>Computer’s pace</h2><div class="gs-demo" aria-hidden="true"><i id="gs-deal"></i></div></div><div class="gs-opts gs-o3" id="gs-speed"></div><p class="gs-say" id="gs-speedT"></p></div>
+<div class="gs-row"><div class="gs-top"><h2>Move on by itself</h2><svg class="gs-ring" id="gs-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle class="gs-f" cx="20" cy="20" r="16" pathLength="100"/></svg></div><div class="gs-opts gs-o3" id="gs-auto"></div><p class="gs-say" id="gs-autoT"></p></div>
+<div class="gs-row"><button class="gs-tip" id="gs-coach" role="switch"><span style="flex:1"><b>Coach tips</b><span class="gs-say">Hints about what to do next</span></span><span class="gs-sw"><i></i></span></button></div>
+</section>
+
+<div class="gs-bar"><div aria-live="polite"><b id="gs-sumA"></b><span id="gs-sumB"></span></div><button class="gs-go" id="gs-go">Done</button></div>
+</div>
+</div>
 <div id="modal" hidden></div>
 <div id="explainer" hidden></div>
 <div id="log" hidden><div class="panel"><div class="sh-h"><h2 style="margin:0;font:700 22px var(--nar)">What happened</h2><button type="button" class="b sm ghost" id="log-x">Close</button></div><p style="margin:0;font-size:13px;color:#5d574d">Newest first. Red is you, blue is The Colonel.</p><ul id="log-list"></ul></div></div>
@@ -2867,7 +3025,59 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   // Pushing in plain words, for the size sliders
   const pushWords = (pct, who = 'your opponent') => { const n = Math.ceil(10 * pct / 100 - 1e-9); return !pct ? 'No pushing. Every point you score is yours.' : n >= 10 ? `If you have 10 points to peg, you could push all 10 at ${who}.` : `If you have 10 points to peg, you could push up to ${n} at ${who} and peg the rest.`; };
   const pushTimes = n => `Make your opponent peg backward ${n === 0 ? 'once every hand' : n === 1 ? 'once a game' : `up to ${n} times a game`}.`;
+  // Phone settings: three tabs of cards, pegs and tokens. Closing it saves.
+  const phoneSettings=(()=>{const root=document.querySelector('#gset'),$=s=>root.querySelector(s),STD={game:'combat',len:121,n:3,every:false,pct:100,split:'big',speed:'relaxed',auto:'normal',coach:false};
+let s={...STD},tab=0,from=null,save=null;
+const O={split:[['big','Ask on 5 or more'],['ask','Always ask'],['keep','Always keep'],['max','Always push']],speed:[['relaxed','Relaxed'],['normal','Normal'],['fast','Fast']],auto:[['normal','On'],['slow','Slow'],['off','Off']]};
+const T={split:{big:'Smaller scores are kept without asking.',ask:'You choose on every score.',keep:'You always keep your points. Action Cards still work.',max:'Every score pushes the leader as hard as it can.'},speed:{relaxed:'Easy to follow each computer move.',normal:'A steady pace.',fast:'For players who know the game.'},auto:{normal:'The game moves on after a moment.',slow:'Same, with more time to read.',off:'Nothing moves on until you tap.'}};
+for(const k in O){$('#gs-'+k).innerHTML=O[k].map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');$('#gs-'+k).onclick=e=>{const b=e.target.closest('button');if(b)set({[k]:b.dataset.v})}}
+$('#gs-lenH').innerHTML='<i></i>'.repeat(25);$('#gs-lenH').children[12].className='mk';$('#gs-lenH').children[24].className='mk';
+$('#gs-oH').innerHTML=$('#gs-yH').innerHTML='<i></i>'.repeat(11);
+$('#gs-toks').innerHTML=[1,2,3,4,5,6,7].map(n=>`<button data-n="${n}" aria-label="${n} ${n>1?'pushes':'push'} a game">${n}</button>`).join('');
+const D='<div>'+[0,1,2,3,4,5,6,7,8,9].map(n=>`<i>${n}</i>`).join('')+'</div>';
+function roll(el,v,unit=''){const t=String(v).padStart(3,' ');if(!el.children.length)el.innerHTML=(`<span class="gs-d">${D}</span>`).repeat(3)+`<small>${unit}</small>`;[...t].forEach((c,i)=>{const d=el.children[i];d.style.width=c===' '?'0':(c==='1'?'.42em':'.49em');d.firstChild.style.transform=`translateY(${-58*(+c||0)}px)`})}
+const at=(el,f,l,r=l)=>{el.style.left=`calc(${l}px + (100% - ${l+r}px) * ${f})`};
+const press=(q,f)=>root.querySelectorAll(q).forEach(b=>b.setAttribute('aria-pressed',f(b)));
+function set(o){s={...s,...o};draw()}
+function draw(){
+ const c=s.game==='classic',n=Math.ceil(s.pct/10-1e-9);
+ [0,1,2].forEach(i=>{$('#gs-p'+i).hidden=i!==tab;$('#gs-t'+i).setAttribute('aria-selected',i===tab)});
+ press('.gs-deck',b=>b.dataset.game===s.game);root.querySelectorAll('.gs-pick').forEach(p=>p.textContent=p.closest('.gs-deck').dataset.game===s.game?'Playing this':'Pick this');
+ press('[data-len]',b=>+b.dataset.len===s.len);roll($('#gs-nLen'),s.len);at($('#gs-lenP'),s.len===61?.5:1,25);[...$('#gs-lenH').children].forEach((h,i)=>h.classList.toggle('on',i<=(s.len===61?12:24)));$('#gs-len').setAttribute('aria-valuenow',s.len);
+ $('#gs-pushOn').style.display=c?'none':'grid';$('#gs-pushOff').hidden=!c;$('#gs-askRow').hidden=c||!s.pct;
+ roll($('#gs-nN'),s.every?1:s.n);$('#gs-toks').className='gs-toks'+(s.every?' off':'');[...$('#gs-toks').children].forEach(b=>{b.classList.toggle('on',!s.every&&+b.dataset.n<=s.n);b.setAttribute('aria-pressed',!s.every&&+b.dataset.n===s.n)});
+ $('#gs-every').setAttribute('aria-checked',s.every);$('#gs-nT').textContent=s.every?'Make your opponent peg backward once every hand.':s.n===1?'Make your opponent peg backward once a game.':`Make your opponent peg backward up to ${s.n} times a game.`;
+ roll($('#gs-nP'),s.pct,'%');at($('#gs-oP'),1-s.pct/100,122,26);at($('#gs-yP'),1-s.pct/100,122,26);
+ [...$('#gs-oH').children].forEach((h,i)=>h.classList.toggle('on',i>=10-n&&n>0));[...$('#gs-yH').children].forEach((h,i)=>h.classList.toggle('on',i<=10-n&&n<10));
+ $('#gs-oL').textContent=n?`back ${n}`:'stays put';$('#gs-yL').textContent=n<10?`ahead ${10-n}`:'stays put';$('#gs-pct').setAttribute('aria-valuenow',s.pct);
+ $('#gs-pT').textContent=!s.pct?'No pushing. Every point you score is yours.':n>=10?'Say you score 10. You could push your opponent back all 10.':`Say you score 10. You could push your opponent back up to ${n} and peg the other ${10-n}.`;
+ for(const k in O){press(`#gs-${k} button`,b=>b.dataset.v===s[k]);$(`#gs-${k}T`).textContent=T[k][s[k]]}
+ $('#gs-deal').style.setProperty('--t',{relaxed:'3.4s',normal:'2.3s',fast:'1.2s'}[s.speed]);const r=$('#gs-ring');r.setAttribute('class','gs-ring'+(s.auto==='off'?' off':''));r.style.setProperty('--t',s.auto==='slow'?'5s':'2.6s');
+ $('#gs-coach').setAttribute('aria-checked',s.coach);
+ const std=Object.keys(STD).every(k=>s[k]===STD[k]);
+ $('#gs-sumA').textContent=`${c?'Classic':'Combat'} to ${s.len}`;$('#gs-sumB').textContent=c?'No Action Cards, no pushing':!s.pct?'Action Cards, no pushing':`${s.every?'1 push a hand':s.n+(s.n>1?' pushes':' push')} at ${s.pct}%`+(std?' (standard)':'');$('#gs-std').style.visibility=std?'hidden':'visible';
+}
+root.querySelectorAll('.gs-tabs button').forEach((b,i)=>b.onclick=()=>{tab=i;draw();$('#gs-p'+i).scrollTop=0});
+$('.gs-tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){tab=(tab+d+3)%3;draw();$('#gs-t'+tab).focus()}};
+root.querySelectorAll('.gs-deck').forEach(b=>b.onclick=()=>set({game:b.dataset.game}));root.querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>set({len:+b.dataset.len}));
+function slide(el,pad,fn,pr=pad){const go=e=>{const r=el.getBoundingClientRect();fn(Math.min(1,Math.max(0,(e.clientX-r.left-pad)/(r.width-pad-pr))))};el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);el._on=1;go(e)});el.addEventListener('pointermove',e=>{if(el._on){el.classList.add('drag');go(e)}});for(const x of['pointerup','pointercancel'])el.addEventListener(x,()=>{el._on=0;el.classList.remove('drag')})}
+slide($('#gs-len'),25,f=>set({len:f<.75?61:121}));slide($('#gs-pct'),122,f=>set({pct:Math.round((1-f)*20)*5}),26);slide($('#gs-toks'),0,f=>set({every:false,n:Math.min(7,Math.floor(f*7)+1)}));
+$('#gs-toks').onclick=e=>{const b=e.target.closest('button');if(b&&e.detail===0)set({every:false,n:+b.dataset.n})};
+$('#gs-len').onkeydown=e=>{if(/Arrow/.test(e.key)){e.preventDefault();set({len:/Left|Down/.test(e.key)?61:121})}};
+$('#gs-pct').onkeydown=e=>{if(/Arrow/.test(e.key)){e.preventDefault();set({pct:Math.min(100,Math.max(0,s.pct+(/Left|Up/.test(e.key)?5:-5)))})}};
+$('#gs-every').onclick=()=>set({every:!s.every});$('#gs-coach').onclick=()=>set({coach:!s.coach});$('#gs-toCombat').onclick=()=>set({game:'combat'});$('#gs-std').onclick=()=>set(STD);
+const close=()=>{root.hidden=true;save(s);if(from&&from.focus)from.focus()};
+$('#gs-go').onclick=$('#gs-x').onclick=close;root.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const f=[...root.querySelectorAll('button,[tabindex="0"]')].filter(x=>x.offsetParent&&getComputedStyle(x).visibility!=='hidden'),i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+return(cur,inGame,done)=>{from=document.activeElement;save=done;tab=0;root.querySelectorAll('.gs-note').forEach(x=>x.hidden=!inGame);root.hidden=false;set(cur);$('#gs-t0').focus({preventScroll:true})};
+})();
   function showSettings() {
+    if (!DESK.matches) {
+      const pk = settings.push;
+      return phoneSettings({ game: settings.classic ? 'classic' : 'combat', len: settings.sprint ? 61 : 121, n: /^tokens[1-7]$/.test(pk) ? +pk.slice(6) : 3, every: pk === 'perHand', pct: settings.pushPct, split: settings.split, speed: settings.speed || 'relaxed', auto: settings.auto || 'normal', coach: !!settings.coachOn }, !!G && !$('#game').hidden, v => {
+        Object.assign(settings, { classic: v.game === 'classic', sprint: v.len === 61, push: v.every ? 'perHand' : 'tokens' + v.n, pushPct: v.pct, split: v.split, speed: v.speed, auto: v.auto, coachOn: v.coach });
+        syncClassic(); syncCoach(); store('settings', settings); syncDesk();
+      });
+    }
     const m = $('#modal');
     m.innerHTML = `<div class="mbox stg"><h2>Settings</h2><p class="fine">Game and pushing changes start with your next game.</p><h3 class="stsec">Game</h3><label class="set">Rules<select id="st-game"><option value="combat">Combat Cribbage</option><option value="classic">Classic cribbage (old school)</option></select></label><p class="fine" id="st-game-t"></p><label class="set">Length<select id="st-len"><option value="full">Full game to 121</option><option value="sprint">Sprint to 61</option></select></label><p class="fine" id="st-len-t"></p><div id="st-combat"><h3 class="stsec">Pushing</h3><label class="set"><span>How often can you push? <b id="st-n-v"></b></span><input type="range" id="st-n" min="1" max="7" step="1" style="width:100%;accent-color:#c8962a;margin:6px 0 0;min-height:32px"></label><label class="chk"><input type="checkbox" id="st-every"><span>Once every hand instead</span></label><p class="fine" id="st-push-t"></p><div id="st-pushon"><label class="set"><span>How hard can you push? <b id="st-pct-v"></b></span><input type="range" id="st-pct" min="0" max="100" step="5" style="width:100%;accent-color:#c8962a;margin:6px 0 0;min-height:32px"></label><p class="fine" id="st-pct-t"></p><label class="set">When you score<select id="st-split"><option value="big">Ask on 5+ points (recommended)</option><option value="ask">Ask every time</option><option value="keep">Always keep</option><option value="max">Always send the most</option></select></label><p class="fine" id="st-split-t"></p></div></div><h3 class="stsec">While you play</h3><label class="set">Auto-continue<select id="st-auto"><option value="normal">On</option><option value="slow">Slow</option><option value="off">Off</option></select></label><p class="fine" id="st-auto-t"></p><label class="set">Computer pace<select id="st-speed"><option value="relaxed">Relaxed</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label><p class="fine" id="st-speed-t"></p><label class="chk"><input type="checkbox" id="st-coach"><span>Coach tips<small>Hints about what to do next, as you play.</small></span></label>${btn('Done', 'id="mx"', 'primary')}</div>`;
     m.hidden = false;
