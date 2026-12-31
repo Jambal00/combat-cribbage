@@ -3108,6 +3108,7 @@ $('#gs-go').onclick=$('#gs-x').onclick=close;root.addEventListener('keydown',e=>
 return(cur,inGame,done)=>{from=document.activeElement;save=done;tab=0;root.querySelectorAll('.gs-note').forEach(x=>x.hidden=!inGame);root.hidden=false;set(cur);$('#gs-t0').focus({preventScroll:true})};
 })();
   function showSettings() {
+    track('open-settings', { from: G && !$('#game').hidden ? 'game' : 'home', screen: DESK.matches ? 'desktop' : 'phone' });
     if (!DESK.matches) {
       const pk = settings.push;
       return phoneSettings({ game: settings.classic ? 'classic' : 'combat', len: settings.sprint ? 61 : 121, n: /^tokens[1-7]$/.test(pk) ? +pk.slice(6) : 3, every: pk === 'perHand', pct: settings.pushPct, split: settings.split, speed: settings.speed || 'relaxed', auto: settings.auto || 'normal', coach: !!settings.coachOn }, !!G && !$('#game').hidden, v => {
@@ -3555,7 +3556,7 @@ return(cur,inGame,done)=>{from=document.activeElement;save=done;tab=0;root.query
     all('[data-len]').forEach(b => { b.onclick = () => rule({ sprint: b.dataset.len === 'sprint' }); });
     const pushNow = () => rule({ push: $('#d-every').checked ? 'perHand' : 'tokens' + $('#d-n').value });
     $('#d-n').oninput = pushNow; $('#d-every').onchange = pushNow; $('#d-pct').oninput = () => rule({ pushPct: +$('#d-pct').value });
-    $('#d-change').onclick = () => { D.open = !D.open; syncDesk(); if (D.open) $('#dk-home .dbar').scrollIntoView({ block: 'nearest' }); };
+    $('#d-change').onclick = () => { D.open = !D.open; syncDesk(); if (D.open) { track('open-settings', { from: 'home', screen: 'desktop' }); $('#dk-home .dbar').scrollIntoView({ block: 'nearest' }); } };
     $('#d-std').onclick = () => rule({ classic: false, sprint: false, push: 'tokens3', pushPct: 100 });
     const names = [$('#d-name'), $('#d-name2')]; names.forEach(i => { i.value = $('#on-name').value; i.oninput = () => { names.forEach(x => { if (x !== i) x.value = i.value; }); $('#on-name').value = i.value; }; });
     $('#d-code').value = $('#on-code').value; $('#d-code').oninput = () => { $('#on-code').value = $('#d-code').value; };
