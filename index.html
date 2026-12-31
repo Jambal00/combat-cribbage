@@ -1149,11 +1149,11 @@ html,body,*{touch-action:manipulation}
 
 /* Phone home: play tabs, and Game Settings in the panel */
 @media (max-width:999px){
-#start .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 -14px;padding:0 12px}
-#start .ptabs button{min-height:50px;border:0;border-radius:14px 14px 0 0;background:#0c1f1a;color:#f4f1e8;font:700 18px var(--nar);cursor:pointer;padding:0 4px}
+#start .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 -14px;padding:0}
+#start .ptabs button{min-height:50px;border:0;border-radius:18px 18px 0 0;background:#0c1f1a;color:#f4f1e8;font:700 18px var(--nar);cursor:pointer;padding:0 4px}
 #start .ptabs button[aria-selected=true]{background:var(--paper);color:var(--pink)}
 #start .ptabs button:focus-visible,.gsrow:focus-visible{outline:3px solid #f2c75c;outline-offset:-3px}
-#start #cpu,#start #online{gap:12px}#start #cpu[hidden],#start #online[hidden]{display:none}
+#start #cpu,#start #online{gap:12px;border-radius:0 0 18px 18px}#start #cpu[hidden],#start #online[hidden]{display:none}
 #start #classic-note{display:none}
 .gsrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid #e0a92e;border-radius:14px;padding:10px 10px 10px 14px;min-height:64px;color:var(--pink);cursor:pointer;font:15px/1.3 var(--body)}
 .gsrow .tx{flex:1;min-width:0}.gsrow b{display:block;font:700 18px/1.2 var(--nar)}.gsrow .now{display:block;font-size:14px;color:#4a453d}
@@ -1163,7 +1163,7 @@ html,body,*{touch-action:manipulation}
 .orline{display:flex;align-items:center;gap:10px;color:#5d574d;font:700 16px var(--nar);margin-top:4px}.orline::before,.orline::after{content:"";flex:1;height:1px;background:#d9d0be}
 #start .topbar .tlinks{gap:0}
 }
-@media (max-width:374px){#start .ptabs{padding:0 8px;gap:4px}#start .ptabs button{font-size:16px}}
+@media (max-width:374px){#start .ptabs{gap:4px}#start .ptabs button{font-size:16px}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
 <div class="wrap">
   <section id="start">
