@@ -462,7 +462,7 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 
 /* online play */
 .fld{display:flex;flex-direction:column;gap:4px;font:600 13px var(--nar);color:#4a453d}
-.fld input,.joinrow input{font:600 17px var(--sans,system-ui);padding:11px 12px;border:1.5px solid #d8d0c2;border-radius:12px;background:#fff;color:#1d1a16;min-width:0}
+.fld input,#on-name,.joinrow input{font:600 17px var(--sans,system-ui);padding:11px 12px;border:1.5px solid #d8d0c2;border-radius:12px;background:#fff;color:#1d1a16;min-width:0}
 .joinrow{display:grid;grid-template-columns:1fr auto;gap:8px}
 .joinrow input{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-weight:800}
 #on-msg:empty{display:none}#on-msg.err{color:#b5301f}
@@ -1146,6 +1146,24 @@ html,body,*{touch-action:manipulation}
 }
 #gset .gs-note{margin:0;font-size:14px;color:var(--gold)}
 @media (prefers-reduced-motion:reduce){#gset *,#gset *::before,#gset *::after{animation:none!important;transition:none!important}}
+
+/* Phone home: play tabs, and Game Settings in the panel */
+@media (max-width:999px){
+#start .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 -14px;padding:0 12px}
+#start .ptabs button{min-height:50px;border:0;border-radius:14px 14px 0 0;background:#0c1f1a;color:#f4f1e8;font:700 18px var(--nar);cursor:pointer;padding:0 4px}
+#start .ptabs button[aria-selected=true]{background:var(--paper);color:var(--pink)}
+#start .ptabs button:focus-visible,.gsrow:focus-visible{outline:3px solid #f2c75c;outline-offset:-3px}
+#start #cpu,#start #online{gap:12px}#start #cpu[hidden],#start #online[hidden]{display:none}
+#start #classic-note{display:none}
+.gsrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid #e0a92e;border-radius:14px;padding:10px 10px 10px 14px;min-height:64px;color:var(--pink);cursor:pointer;font:15px/1.3 var(--body)}
+.gsrow .tx{flex:1;min-width:0}.gsrow b{display:block;font:700 18px/1.2 var(--nar)}.gsrow .now{display:block;font-size:14px;color:#4a453d}
+
+.gsrow .chg{display:inline-flex;align-items:center;gap:7px;background:#f2c75c;border-radius:10px;padding:10px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+#online #on-name{width:100%}#online .onhint{margin:-4px 0 0}
+.orline{display:flex;align-items:center;gap:10px;color:#5d574d;font:700 16px var(--nar);margin-top:4px}.orline::before,.orline::after{content:"";flex:1;height:1px;background:#d9d0be}
+#start .topbar .tlinks{gap:0}
+}
+@media (max-width:374px){#start .ptabs{padding:0 8px;gap:4px}#start .ptabs button{font-size:16px}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
 <div class="wrap">
   <section id="start">
@@ -1182,7 +1200,7 @@ html,body,*{touch-action:manipulation}
         <a class="dtile" href="/cribbage-calculator/"><span class="art" aria-hidden="true"><i>5<br>♣&#xFE0E;</i><i class="r">5<br>♥&#xFE0E;</i><i>5<br>♠&#xFE0E;</i><i class="r">J<br>♦&#xFE0E;</i><i class="r">5<br>♦&#xFE0E;</i><b>29</b></span><h2>Arguing over a count?</h2><p>Pick four cards and the cut. See every fifteen, pair, run and flush.</p><u>Hand calculator</u></a></div></section>
       <div class="dfoot"><div class="din"><div><h2>What is Combat Cribbage?</h2><p>Combat Cribbage is a free cribbage variant for 1–3 players. It adds a 54-card Action deck and lets you push points at an opponent to move them back. <a href="/story/" style="color:var(--ink)">Read our story</a></p></div><nav aria-label="Footer"><a href="/rules/">Rules</a><a href="/3-player-cutthroat-cribbage/">3-player cutthroat</a><a href="https://www.youtube.com/@combatcribbage">YouTube</a><a href="/action-cards/">Action Cards</a><a href="/cribbage-calculator/">Hand calculator</a><a href="https://boardgamegeek.com/boardgame/485984/combat-cribbage">BoardGameGeek</a><a href="/print-and-play/">Print &amp; Play</a><a href="https://www.instagram.com/combatcribbage/" target="_blank" rel="noopener">Instagram</a><button type="button" id="d-fb">Send feedback</button></nav></div></div>
     </div>
-    <div class="topbar"><span class="brand">COMBAT CRIBBAGE</span><nav class="tlinks"><button type="button" class="tl gear" id="go-set" aria-label="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type="button" class="pmb" id="pmb" aria-label="Menu" aria-expanded="false" aria-controls="pm"><svg class="m" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></nav></div><div class="pms" id="pms" hidden></div><nav class="pm" id="pm" aria-label="Menu" hidden><a href="/" aria-current="page">Play</a><a href="/rules/">How to Play<small>Rules and video</small></a><a href="/action-cards/">Action Cards<small>All 54</small></a><a href="/3-player-cutthroat-cribbage/">3-Player Cutthroat<small>Rules</small></a><a href="/print-and-play/">Print &amp; Play<small>Free deck</small></a><a href="/cribbage-calculator/">Hand Calculator<small>Count any hand</small></a><a href="/story/">Our Story<small>Blame Rick</small></a><a class="ig" href="https://www.instagram.com/combatcribbage/" target="_blank" rel="noopener"><img src="/insta/instagram-glyph-black.svg" alt="Instagram" width="20" height="20">@combatcribbage</a></nav>
+    <div class="topbar"><span class="brand">COMBAT CRIBBAGE</span><nav class="tlinks"><button type="button" class="pmb" id="pmb" aria-label="Menu" aria-expanded="false" aria-controls="pm"><svg class="m" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></nav></div><div class="pms" id="pms" hidden></div><nav class="pm" id="pm" aria-label="Menu" hidden><a href="/" aria-current="page">Play</a><a href="/rules/">How to Play<small>Rules and video</small></a><a href="/action-cards/">Action Cards<small>All 54</small></a><a href="/3-player-cutthroat-cribbage/">3-Player Cutthroat<small>Rules</small></a><a href="/print-and-play/">Print &amp; Play<small>Free deck</small></a><a href="/cribbage-calculator/">Hand Calculator<small>Count any hand</small></a><a href="/story/">Our Story<small>Blame Rick</small></a><a class="ig" href="https://www.instagram.com/combatcribbage/" target="_blank" rel="noopener"><img src="/insta/instagram-glyph-black.svg" alt="Instagram" width="20" height="20">@combatcribbage</a></nav>
     <h1>Deal me in.</h1>
     <p>Cribbage, with Action Cards that spice up the game. Take on Computer personas or play with friends online. 1-3 Players.</p>
     <div class="choice" id="rejoin" hidden></div>
@@ -1197,15 +1215,19 @@ html,body,*{touch-action:manipulation}
         <b>Action Cards</b><small>See all 54</small>
       </button>
     </div>
-    <div class="choice" id="cpu"><h2>Play the Computer</h2>
+    <div class="ptabs" role="tablist" aria-label="New game"><button type="button" role="tab" id="pt-cpu" aria-controls="cpu" aria-selected="true">Play the Computer</button><button type="button" role="tab" id="pt-online" aria-controls="online" aria-selected="false">Play with Friends</button></div>
+    <div class="choice" id="cpu" role="tabpanel" aria-labelledby="pt-cpu">
       <ul class="bots" id="cpu-foe" aria-label="Your opponent"><li class="cpu"><button type="button" data-foe="cpu" class="on" aria-pressed="true"><i></i><b>“The Colonel”</b> an aggressive attacker<span class="pick">✓</span></button></li><li class="shark"><button type="button" data-foe="shark" aria-pressed="false"><i></i><b>“Card Shark”</b> waits for the moment<span class="pick">✓</span></button></li></ul>
       <div class="seg" id="cpu-n" role="group" aria-label="Opponents"><button type="button" data-n="2" class="on" aria-pressed="true">2-Player</button><button type="button" data-n="3" aria-pressed="false">3-Player Cutthroat</button></div>
-      <button type="button" class="b primary" id="go-cpu">Start a game</button>
-      <p class="rulesline">Want to tweak the rules or play plain cribbage? <button type="button" id="go-set2">Settings</button></p></div>
-    <div class="choice" id="online"><h2>Play with Friends</h2>
+      <button type="button" class="gsrow" id="go-set2"><span class="tx"><b>Game Settings</b><span class="now"></span></span><span class="chg"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 8h9M19 8h1M4 16h2M12 16h8"/><circle cx="16" cy="8" r="2.6"/><circle cx="9" cy="16" r="2.6"/></svg>Change</span></button>
+      <button type="button" class="b primary" id="go-cpu">Start a game</button></div>
+    <div class="choice" id="online" role="tabpanel" aria-labelledby="pt-online" hidden>
       <div class="seg" id="on-n" role="group" aria-label="Players"><button type="button" data-n="2" class="on">2-Player</button><button type="button" data-n="3">3-Player Cutthroat</button></div>
-      <div class="hostrow"><input id="on-name" maxlength="14" autocomplete="nickname" placeholder="Your name" aria-label="Your name"><button type="button" class="b primary" id="go-host">Start a game</button></div>
-      <p class="onhint"><b>Hosting?</b> Pick 2-Player or 3-Player Cutthroat, type your name, tap <b>Start a game</b>, then send your friends the code it gives you.<br><b>Joining?</b> Type your name above, enter your friend’s code below, tap <b>Join</b>.</p>
+      <input id="on-name" maxlength="14" autocomplete="nickname" placeholder="Your name" aria-label="Your name">
+      <button type="button" class="gsrow" id="go-set3"><span class="tx"><b>Game Settings</b><span class="now"></span></span><span class="chg"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 8h9M19 8h1M4 16h2M12 16h8"/><circle cx="16" cy="8" r="2.6"/><circle cx="9" cy="16" r="2.6"/></svg>Change</span></button>
+      <button type="button" class="b primary" id="go-host">Start a game</button>
+      <p class="onhint">You’ll get a 4-character code to send your friends.</p>
+      <div class="orline"><span>or join a friend’s game</span></div>
       <div class="joinrow"><input id="on-code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Game code"><button type="button" class="b ghost" id="go-join">Join</button></div>
       <p class="fine" id="on-msg" role="status"></p></div>
     <p class="fbline">Ideas, bugs or questions? <button type="button" id="go-fb">Send feedback</button></p>
@@ -3279,7 +3301,13 @@ return(cur,inGame,done)=>{from=document.activeElement;save=done;tab=0;root.query
   function backToStart() { if (G && G.online) { store('online', null); const go = () => { location.href = location.pathname; }; try { Promise.resolve(G.online.net.leave()).then(go, go); setTimeout(go, 1500); } catch (e) { go(); } } else location.reload(); }
 
   // Start screen note while Classic cribbage is on
-  function syncClassic() { const n = $('#classic-note'); if (n) { n.hidden = !settings.classic && !settings.sprint; $('#cn-t').textContent = [settings.sprint ? 'Sprint is on: first to 61 wins.' : '', settings.classic ? 'Classic cribbage is on: no Action Cards, no pushing.' : ''].filter(Boolean).join(' '); }
+  // The Game Settings row on the phone home page always says what the next game will be
+  function syncRow() {
+    const c = settings.classic, ev = settings.push === 'perHand', n = /^tokens[1-7]$/.test(settings.push) ? +settings.push.slice(6) : 3, off = !c && !settings.pushPct;
+    const txt = `${c ? 'Classic' : 'Combat'} to ${settings.sprint ? 61 : 121}`, more = off ? 'no pushing' : ev ? '1 push a hand' : `${n} push${n > 1 ? 'es' : ''}`;
+    document.querySelectorAll('.gsrow .now').forEach(e => { e.textContent = c ? txt : `${txt}, ${more}${!off && settings.pushPct < 100 ? ` at ${settings.pushPct}%` : ''}`; });
+  }
+  function syncClassic() { syncRow(); const n = $('#classic-note'); if (n) { n.hidden = !settings.classic && !settings.sprint; $('#cn-t').textContent = [settings.sprint ? 'Sprint is on: first to 61 wins.' : '', settings.classic ? 'Classic cribbage is on: no Action Cards, no pushing.' : ''].filter(Boolean).join(' '); }
     document.querySelectorAll('.glen').forEach(e => { e.textContent = settings.sprint ? 'A sprint to 61' : 'A full game to 121'; }); }
   syncClassic();
   $('#classic-off').onclick = () => { settings.classic = false; settings.sprint = false; store('settings', settings); syncClassic(); };
@@ -3367,8 +3395,11 @@ return(cur,inGame,done)=>{from=document.activeElement;save=done;tab=0;root.query
   document.querySelectorAll('#cpu-n button').forEach(b => { b.onclick = () => { cpuN = +b.dataset.n; document.querySelectorAll('#cpu-n button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); showFoes(); }; });
   $('#go-cpu').onclick = () => startGame(false, cpuN, undefined, cpuFoe);
   $('#go-rules').onclick = () => showExplainer('start');
-  $('#go-set').onclick = showSettings;
-  $('#go-set2').onclick = showSettings;
+  $('#go-set2').onclick = $('#go-set3').onclick = showSettings;
+  const playTab = (w, keep) => { for (const k of ['cpu', 'online']) { $('#' + k).hidden = k !== w; $('#pt-' + k).setAttribute('aria-selected', String(k === w)); } if (keep) store('playtab', w); };
+  $('#pt-cpu').onclick = () => playTab('cpu', true); $('#pt-online').onclick = () => playTab('online', true);
+  $('.ptabs').addEventListener('keydown', e => { if (!/^Arrow(Left|Right)$/.test(e.key)) return; const o = $('#cpu').hidden ? 'cpu' : 'online'; playTab(o, true); $('#pt-' + o).focus(); });
+  playTab(new URLSearchParams(location.search).get('room') || store('playtab') === 'online' ? 'online' : 'cpu');
   const closeMenu = () => { $('#menu').hidden = true; $('#b-menu').setAttribute('aria-expanded', 'false'); };
   $('#b-menu').onclick = e => { e.stopPropagation(); const m = $('#menu'); m.hidden = !m.hidden; $('#b-menu').setAttribute('aria-expanded', String(!m.hidden)); };
   document.addEventListener('click', e => { if (!e.target.closest('#menu') && !e.target.closest('#b-menu')) closeMenu(); });
