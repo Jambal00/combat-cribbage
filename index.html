@@ -1530,7 +1530,7 @@ const CARD_INFO = {
   "tip": "Worth it when their hand beats yours. Sticks & Stones can’t bounce it."
  },
  "blindCrib": {
-  "when": "Before an opponent’s crib is counted",
+  "when": "Before an opponent’s crib is counted, and before they play a card on it",
   "tip": "You don’t see the crib first, so it’s a gamble."
  },
  "radioCrib": {
@@ -1886,6 +1886,7 @@ function makeGame(G, ui) {
       if (['wild', 'bonus5', 'bonusFace', 't29', 'flushFix', 'capJack'].includes(k)) return w.who === p && (w.what === 'hand' ? !c.stolenBy[p] : G.dealer === p && !c.cribTo && !c.cribRadio);
       if (k === 'steal') return w.what === 'hand' && w.who !== p && !c.stolenBy[w.who];
       if (k === 'prisoner') return w.index === 0;
+      if (k === 'blindCrib' && c.cribSafe) return false;
       if (k === 'blindCrib' || k === 'radioCrib') return w.what === 'crib' && G.dealer !== p && !c.cribTo && !c.cribRadio;
       if (k === 'skipDeal') return nextP(G.dealer) !== p && !G.nextDealer;
       if (k === 'nuke') return others(p).some(q => G.scores[q] > G.scores[p]);
@@ -1910,6 +1911,8 @@ function makeGame(G, ui) {
     spend(p, card);
     await played(p, card.key);
     const k = card.key, c = G.counting;
+    // Once the crib's owner plays a card on this count, it's too late for Blind Crib Theft
+    if (w && w.what === 'crib' && p === G.dealer) c.cribSafe = true;
     if (ACTION[k].type === 'Boost') return boost(p, card);
     if (ACTION[k].type === 'Attack') { const t = await attackTarget(p, k, w, choice); return applyAttack(k, await resolveAttack(p, card, t)); }
     // An Upgrade changes your hand, or your crib when it's played before your crib is counted
