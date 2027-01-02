@@ -422,6 +422,7 @@ body.shakebig .wrap{animation:shakebig .9s ease-in-out .35s}
 #opp.n3 .sc .l1{display:contents}#opp.n3 .sc .l1 b{grid-area:nm;font:700 12px var(--body)}#opp.n3 .sc .l1 em{grid-area:sc;margin:0;font-size:22px}#opp.n3 .sc .sub{grid-area:sc;grid-area:sub;justify-content:flex-end;align-self:center}
 #opp.n3 .sc .pips{gap:1px}#opp.n3 .sc .pips i{width:4px;height:8px;border-radius:1px}#opp.n3 .sc .sub{gap:4px}
 #b-coach{display:flex!important;align-items:center;gap:10px}#b-coach .sw{margin-left:auto;width:34px;height:20px;border-radius:99px;background:#5c645f;position:relative;flex:none;transition:background .2s}#b-coach .sw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}#b-coach[aria-checked="true"] .sw{background:#2f7d4f}#b-coach[aria-checked="true"] .sw i{transform:translateX(14px)}#b-coach .st{font-size:12px;opacity:.75;width:22px}
+#b-sort{display:flex!important;align-items:center;gap:10px}#b-sort .sw{margin-left:auto;width:34px;height:20px;border-radius:99px;background:#5c645f;position:relative;flex:none;transition:background .2s}#b-sort .sw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}#b-sort[aria-checked="true"] .sw{background:#2f7d4f}#b-sort[aria-checked="true"] .sw i{transform:translateX(14px)}#b-sort .st{font-size:12px;opacity:.75;width:22px}
 /* score change: swell in place, then fade (stays on the page) */
 .sc .l1 em{position:relative;display:inline-block}
 .sc .flashv{position:absolute;top:50%;left:auto;right:calc(100% + 5px);margin:0;transform:translateY(-50%);animation:swell 1.9s ease-out forwards;font-size:13px;z-index:6}
@@ -1176,6 +1177,12 @@ html,body,*{touch-action:manipulation}
 .shp .fine{margin:0;color:#a32817;font-size:14px}.shp .fine:empty{display:none}
 .shx{position:absolute;right:10px;top:12px;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:#1d1a16;cursor:pointer}
 @media (max-width:1180px){#start .dtabs #sh-desk{padding:0 14px;font-size:15px}}
+
+/* drag to rearrange your hand */
+#hand .card{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hand .card:not(.slot){cursor:grab}#hand.dragging .card{transition:transform .16s ease-out}#hand.dragging .card.drag{transition:none;z-index:5;position:relative;cursor:grabbing;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.hand-h span{font-weight:400}
+@media (prefers-reduced-motion:reduce){#hand.dragging .card{transition:none}}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="a25c0819-b609-417f-a6d0-81f1c0771624" data-domains="combatcribbage.com,www.combatcribbage.com"></script></head><body>
 <div class="wrap">
   <section id="start">
@@ -1254,7 +1261,7 @@ html,body,*{touch-action:manipulation}
       <div class="desk dgl"><button type="button" id="dg-rules">How to play</button><button type="button" id="dg-cards">All cards</button><button type="button" id="dg-set">Settings</button></div>
       <button type="button" class="ib" id="b-menu" aria-label="Menu: log, rules, settings" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </header>
-    <div id="menu" hidden><button type="button" id="b-fb" class="fbk">Send feedback</button><button type="button" id="b-log">Log: what happened</button><button type="button" id="b-cards">Action Card gallery</button><button type="button" id="b-rules">Rules</button><button type="button" id="b-coach" role="switch" aria-checked="false"><span>Coach tips</span><span class="sw"><i></i></span><span class="st">Off</span></button><button type="button" id="b-set">Settings</button></div>
+    <div id="menu" hidden><button type="button" id="b-fb" class="fbk">Send feedback</button><button type="button" id="b-log">Log: what happened</button><button type="button" id="b-cards">Action Card gallery</button><button type="button" id="b-rules">Rules</button><button type="button" id="b-coach" role="switch" aria-checked="false"><span>Coach tips</span><span class="sw"><i></i></span><span class="st">Off</span></button><button type="button" id="b-sort" role="switch" aria-checked="true"><span>Sort my cards</span><span class="sw"><i></i></span><span class="st">On</span></button><button type="button" id="b-set">Settings</button></div>
     <div id="main">
       <div id="opp"></div>
       <div id="ticker" aria-live="polite"></div>
@@ -2411,7 +2418,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     const idle = $('#sheet .idle'); if (idle) idle.innerHTML = idleText();
     const counting = G.phase === 'count' || G.phase === 'handover';
     $('#hand').hidden = counting && UIS.mode !== 'wild';
-    $('#hand').innerHTML = handHTML();
+    if (!drag) $('#hand').innerHTML = handHTML();
     const live = UIS.live, nLive = live ? G.action.you.filter(a => live.has(a.id)).length : 0;
     $('#tray').innerHTML = G.action.you.length ? `<div class="tray-h">Your Action Cards${nLive ? ` <span class="trlive"><i class="adot on"></i>${DESK.matches ? nLive + ' playable' : (nLive === 1 ? '1 can' : nLive + ' can') + ' be played now'}</span>` : ''}</div><div class="acts">${G.action.you.map(a => DESK.matches ? deskAct(a, !!(live && live.has(a.id))) : actHTML(a, live && live.has(a.id) ? 'live' : 'notnow', `data-info="${a.id}"`)).join('')}</div>` : G.classic ? '' : '<div class="tray-h">No Action Cards left</div>';
   }
@@ -2462,8 +2469,8 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       const title = `${Whose(w.who)} ${w.what}`;
       const order = c.windows.map((x, i) => `<li class="${i === w.index ? 'on' : (c.done[i] ? 'done' : '')}">${i + 1} · ${G.n === 3 ? (x.what === 'crib' ? 'Crib' : x.who === 'you' ? 'You' : SHORT[x.who]) : (x.who === 'you' ? 'Your' : SHORT[x.who] + '\u2019s') + ' ' + x.what}</li>`).join('');
       let cards;
-      if (v) cards = v.cards.map(x => cardHTML(x, 'sm')).join('');
-      else cards = w.what === 'crib' && w.who !== 'you' ? backHTML(c.hands.crib.length) : c.hands[w.what === 'crib' ? 'crib' : w.who].map(x => cardHTML(x, 'sm')).join('');
+      if (v) cards = inOrder(v.cards).map(x => cardHTML(x.c, 'sm')).join('');
+      else cards = w.what === 'crib' && w.who !== 'you' ? backHTML(c.hands.crib.length) : (w.what !== 'crib' && w.who === 'you' ? myOrder : inOrder)(c.hands[w.what === 'crib' ? 'crib' : w.who]).map(x => cardHTML(x.c, 'sm')).join('');
       const pre = !v && w.what === 'hand' && c.stolenBy[w.who] ? `<p class="note">${c.stolenBy[w.who] === 'you' ? 'Stolen: when this hand is counted, the points go to you' : `Stolen: when this hand is counted, the points go to ${OBJ[c.stolenBy[w.who]]}`}</p>` : '';
       const brk = v ? `<div class="brk"><div class="tot">${v.res.total} point${v.res.total === 1 ? '' : 's'}</div>${v.res.items.length ? '<ul>' + v.res.items.map(i => `<li><span>${esc(i.kind)}${i.cards ? ' · ' + i.cards.map(cardLabel).join(' ') : ''}</span><b>${i.pts}</b></li>`).join('') + '</ul>' : '<p class="msg">Nothing scores. Zero!</p>'}${v.note ? `<p class="note">${esc(v.note)}</p>` : ''}</div>` : `<p class="msg">Not counted yet</p>${pre}`;
       return `<ol class="order">${order}</ol><div class="countbox"><div class="cb-h">${title}</div><div class="cards">${cards}<div class="starter">${cardHTML(G.starter, 'sm')}<small>Cut card</small></div></div>${brk}</div>`;
@@ -2473,10 +2480,20 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     return '';
   }
 
+  // Low to high (ace to king) or as dealt. Only the picture changes: data-i keeps each card's real place, so moves and online games aren't affected.
+  let sorted = store('sorthand') !== false;
+  const inOrder = list => { const a = list.map((c, i) => ({ c, i })); return sorted ? a.sort((x, y) => x.c.r - y.c.r || x.c.s - y.c.s || x.i - y.i) : a; };
+  // Your own hand can also be dragged into any order; that lasts until the next deal.
+  let arranged = null, shownHand = [], drag = null;
+  const myOrder = list => {
+    const a = inOrder(list), m = arranged && arranged.g === G && arranged.hand === G.handNo ? arranged.cards : null;
+    if (m) { const at = x => { const k = m.indexOf(x.c); return k < 0 ? 99 : k; }; a.sort((x, y) => at(x) - at(y)); }
+    return a;
+  };
   function handHTML() {
     let cards = G.hands.you;
     if (G.phase === 'peg' && G.kept.you.length) {
-      return `<div class="hand-h">Your hand</div><div class="cards">${G.kept.you.map(c => {
+      return `<div class="hand-h">Your hand <span>· drag to rearrange</span></div><div class="cards">${(shownHand = myOrder(G.kept.you)).map(({ c }) => {
         const i = G.hands.you.indexOf(c);
         if (i < 0) return '<div class="card slot" aria-hidden="true"></div>';
         const cls = UIS.mode === 'peg' ? (G.peg.count + val(c) <= 31 ? 'tap ok' : 'dim') : '';
@@ -2486,7 +2503,7 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
     if (G.phase === 'count' || G.phase === 'handover') cards = G.counting ? G.counting.hands.you : G.kept.you;
     if (UIS.mode === 'wild' && UIS.wildCards) cards = UIS.wildCards;
     const P = G.peg;
-    return `<div class="hand-h">Your hand</div><div class="cards">${cards.map((c, i) => {
+    return `<div class="hand-h">Your hand <span>· drag to rearrange</span></div><div class="cards">${(shownHand = myOrder(cards)).map(({ c, i }) => {
       let cls = '';
       if (UIS.mode === 'discard') cls = UIS.sel.includes(i) ? 'sel tap' : 'tap';
       if (UIS.mode === 'peg') cls = P.count + val(c) <= 31 ? 'tap ok' : 'dim';
@@ -2868,6 +2885,39 @@ const ICONS = {"flushFix": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
       });
     }
   };
+
+  // drag a card along your hand to move it; a tap still picks or plays it
+  {
+    const el = $('#hand'); let down = null, swallow = false;
+    const end = drop => {
+      const d = drag; down = null; if (!d) return;
+      drag = null; swallow = true; setTimeout(() => { swallow = false; }, 60);
+      if (drop && d.to !== d.from && d.g === G && d.hand === G.handNo) { const l = d.cards.slice(); l.splice(d.to, 0, l.splice(d.from, 1)[0]); arranged = { g: G, hand: G.handNo, cards: l }; }
+      render();
+    };
+    el.addEventListener('pointerdown', e => { const c = e.target.closest('.card'); if (!c || c.classList.contains('slot') || !G || drag || e.button) return; down = { c, id: e.pointerId, x: e.clientX, y: e.clientY }; });
+    addEventListener('pointermove', e => {
+      if (!down || e.pointerId !== down.id) return;
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!drag) {
+        if (Math.hypot(dx, dy) < 9) return;
+        const all = [...el.querySelectorAll('.cards > *')], from = all.indexOf(down.c);
+        if (from < 0 || all.length !== shownHand.length) { down = null; return; } // the hand was redrawn under the finger
+        drag = { all, from, to: from, g: G, hand: G.handNo, cards: shownHand.map(x => x.c), box: all.map(x => x.getBoundingClientRect()) };
+        el.classList.add('dragging'); down.c.classList.add('drag');
+      }
+      const d = drag, x = d.box[d.from].left + d.box[d.from].width / 2 + dx;
+      d.to = d.box.reduce((best, b, k) => Math.abs(b.left + b.width / 2 - x) < Math.abs(d.box[best].left + d.box[best].width / 2 - x) ? k : best, 0);
+      d.all.forEach((c, k) => {
+        if (k === d.from) { c.style.transform = `translate(${dx}px,${Math.max(-26, Math.min(14, dy)) - 6}px) rotate(2deg)`; return; }
+        const to = k > d.from && k <= d.to ? k - 1 : k < d.from && k >= d.to ? k + 1 : k;
+        c.style.transform = to === k ? '' : `translate(${d.box[to].left - d.box[k].left}px,${d.box[to].top - d.box[k].top}px)`;
+      });
+    });
+    addEventListener('pointerup', e => { if (down && e.pointerId === down.id) { el.classList.remove('dragging'); end(true); } });
+    addEventListener('pointercancel', e => { if (down && e.pointerId === down.id) { el.classList.remove('dragging'); end(false); } });
+    document.addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  }
 
   // taps on your hand and your Action Cards
   document.addEventListener('click', e => {
@@ -3509,6 +3559,9 @@ return(cur,inGame,done)=>{from=document.activeElement;save=done;tab=0;root.query
   }
   $('#b-coach').onclick = e => { e.stopPropagation(); settings.coachOn = !settings.coachOn; store('settings', settings); if (settings.coachOn) seen = {}; syncCoach(); };
   syncCoach();
+  const syncSort = () => { const b = $('#b-sort'); b.setAttribute('aria-checked', String(sorted)); b.querySelector('.st').textContent = sorted ? 'On' : 'Off'; };
+  $('#b-sort').onclick = e => { e.stopPropagation(); sorted = !sorted; arranged = null; store('sorthand', sorted); syncSort(); if (G) render(); };
+  syncSort();
   $('#b-log').onclick = () => { closeMenu(); $('#log').hidden = false; };
   $('#b-fb').onclick = () => { closeMenu(); showFeedback(); };
   $('#go-fb').onclick = () => showFeedback();
